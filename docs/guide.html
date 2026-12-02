@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Run a GenLayer Clarke validator from zero: a field guide</title><meta name="description" content="Step-by-step tutorial for standing up a GenLayer Clarke testnet validator on a fresh Ubuntu server: wallets, registration, node install, keys, monitoring, identity and delegation.">
+<link rel="icon" href="foreignriches-capital-512.jpg"><link rel="stylesheet" href="site.css?v=ebace8686f"></head>
+<body><div class="wrap">
+<header class="top"><a class="brand" href="stake.html"><img src="foreignriches-capital-512.jpg" alt="">ForeignRiches Capital</a>
+<nav class="links"><a href="index.html">Network dashboard</a><a href="guide.html">Validator guide</a><a href="diagrams.html">Diagrams</a><a href="research.html">Research</a><a href="blog-two-validators.html">Blog</a><a href="stake.html">Stake</a></nav></header>
+<h1>Run a GenLayer Clarke validator from zero</h1>
+<p class="lede">A field guide written while bringing two Clarke validators online on Hetzner Cloud in December 2026. Every step here was run for real, and every error box is one we actually hit.</p>
+<p class="meta">By 3books (ForeignRiches Capital) · Clarke testnet, chain ID 4221 · node v0.6.1</p>
+
+<div class="card note"><b>Who this is for:</b> you're comfortable pasting commands into a terminal, but you've never run a validator. About an hour of hands-on time, then the node syncs on its own.</div>
+
+<div class="toc">
+<ol>
+<li><a href="#concepts">The four addresses you'll deal with</a></li>
+<li><a href="#server">Get a server</a></li>
+<li><a href="#wallets">Install the CLI and create wallets</a></li>
+<li><a href="#join">Register as a validator</a></li>
+<li><a href="#install">Install the node</a></li>
+<li><a href="#keys">Add the RPC key, LLM key and passwords</a></li>
+<li><a href="#start">Start it and read the logs</a></li>
+<li><a href="#selfheal">Make it self-healing</a></li>
+<li><a href="#alerts">Get phone alerts</a></li>
+<li><a href="#identity">Publish your validator identity</a></li>
+<li><a href="#delegation">How delegation works</a></li>
+<li><a href="#errors">Errors you will probably meet</a></li>
+</ol>
+</div>
+
+<h2 id="concepts">1. The four addresses you'll deal with</h2>
+<p>Clarke separates who owns the stake from who signs blocks. Getting these straight first saves a lot of confusion later.</p>
+<table>
+<tr><th>Address</th><th>What it is</th><th>Where it lives</th></tr>
+<tr><td><b>Owner</b></td><td>Your money wallet. It pays the stake and controls the validator: deposits, withdrawals, identity, and changing the operator.</td><td>Keep it offline or on a server you control. Never on the node itself if you can avoid it.</td></tr>
+<tr><td><b>Operator</b></td><td>The hot key the node uses to sign consensus work. It holds no stake.</td><td>Imported into the node's keystore.</td></tr>
+<tr><td><b>Validator wallet</b></td><td>A contract created when you register. Your stake sits here, and this is the address everyone else (dashboards, delegators) sees.</td><td>On-chain. You get its address from the join transaction.</td></tr>
+<tr><td><b>Staking contract</b></td><td>The network's staking contract on Clarke: <code>0x711d111510Af2Bb35c3929b709677a1E9f8ffce2</code>.</td><td>On-chain.</td></tr>
+</table>
+
+<h2 id="server">2. Get a server</h2>
+<ul>
+<li>Ubuntu 22.04 or 24.04, <b>at least 8 vCPU and 16 GB RAM</b>, logged in as root. We used Hetzner Cloud.</li>
+<li>Use SSH key login. On Windows, <code>ssh-keygen</code> works in PowerShell, and you paste the <code>.pub</code> file into the provider's console when you create the server.</li>
+<li>No inbound ports other than SSH need to be open. The node's RPC (9151), ops (9153) and admin (9155) ports stay on localhost.</li>
+</ul>
+
+<h2 id="wallets">3. Install the CLI and create wallets</h2>
+<p>Install Node.js, then the GenLayer CLI (see the <a href="https://docs.genlayer.com">GenLayer docs</a> for the current install line). Then:</p>
+<pre><code>genlayer account create --name owner
+genlayer account create --name operator
+genlayer account list</code></pre>
+<div class="card warn"><b>There is no seed phrase.</b> A CLI wallet is an encrypted keystore file plus its password. Lose either one and the wallet is gone. Copy <code>~/.genlayer/keystores/</code> and the passwords somewhere safe that is <i>not</i> the server, and keep each password in a different place from its keystore.</div>
+<p>Fund the owner wallet with testnet GEN. You need <b>42,000 GEN</b> of self-stake to be active, plus a little for gas.</p>
+
+<h2 id="join">4. Register as a validator</h2>
+<pre><code>genlayer staking validator-join \
+  --amount 42000gen \
+  --operator &lt;OPERATOR_ADDRESS&gt; \
+  --account owner \
+  --network testnet-clarke</code></pre>
+<p>Write down the <b>validator wallet</b> address it prints. Everything from here on uses it. If you join with less than 42,000 GEN (the CLI asks for <code>--force</code>), you can top up later with <code>genlayer staking validator-deposit</code>, but you won't be active until you're at the minimum.</p>
+
+<h2 id="install">5. Install the node</h2>
+<p>You can follow the official manual steps, or use the open-source <a href="https://github.com/yoyoblair333-wq/clarke-validator-kit">clarke-validator-kit</a>, which bakes in every fix below:</p>
+<pre><code>git clone https://github.com/yoyoblair333-wq/clarke-validator-kit.git
+cd clarke-validator-kit
+sudo bash install.sh &lt;VALIDATOR_WALLET&gt; &lt;OPERATOR_ADDRESS&gt;</code></pre>
+<p>What it does, so you know what's happening on your box:</p>
+<ol>
+<li>Installs Docker, <code>python3-yaml</code> and <b><code>patchelf</code></b>. GenVM's setup can't finish without patchelf, and Ubuntu cloud images don't include it.</li>
+<li>Adds 16 GB of swap and an SSH-only firewall.</li>
+<li>Downloads the node release and <b>checks its SHA256</b> before unpacking it into <code>/opt/genlayer/v0.6.1</code>, then points <code>/opt/genlayer/current</code> at it.</li>
+<li>Runs GenVM's <code>setup.py</code> <b>from the real versioned folder</b>, not through the <code>current</code> symlink. Running it through the symlink is what causes the "interpreter path is stale" crash.</li>
+<li>Writes the Clarke <code>config.yaml</code>: chain ID 4221, the consensus address, the protocol manifest, and <code>rollup.provider: conduit</code>.</li>
+<li>Starts the GenVM webdriver (headless Chrome) container and installs a systemd service that starts on boot and restarts on crash.</li>
+</ol>
+
+<h2 id="keys">6. Add the RPC key, LLM key and passwords</h2>
+<p>The node needs three secrets. Each helper script hides your input and writes to <code>/opt/genlayer/node.env</code> (root-only, mode 600):</p>
+<pre><code>bash /root/setkey.sh         # Conduit RPC key (app.conduit.xyz → Nodes)
+bash /root/setllm.sh         # LLM provider key, e.g. OpenRouter
+bash /root/setnodepass.sh    # password for the node's own keystore
+bash /root/import-operator.sh /root/.genlayer/keystores/operator.json</code></pre>
+<div class="card note"><b>Why a Conduit key?</b> The CLI talks to Clarke over plain HTTP without a key, but the node's WebSocket connection gets a <code>401 Unauthorized</code> without one. That catches a lot of people, because "the CLI works" makes the RPC look fine.</div>
+<div class="card note"><b>Why an LLM key?</b> Intelligent Contracts ask validators to run LLM prompts and read the web. Your node uses this key for the prompts and the webdriver container for the web.</div>
+
+<h2 id="start">7. Start it and read the logs</h2>
+<pre><code>systemctl start genlayer-node
+journalctl -u genlayer-node -f</code></pre>
+<p>Healthy startup looks like GenVM precompiling (this can take a few minutes the first time), then lines such as <code>all metrics collectors started successfully mode=validator network=clarke</code>. Check the chain's view of you with:</p>
+<pre><code>genlayer staking validator-info &lt;VALIDATOR_WALLET&gt; --network testnet-clarke
+genlayer staking epoch-info --network testnet-clarke</code></pre>
+
+<h2 id="selfheal">8. Make it self-healing</h2>
+<p>We found one failure that systemd doesn't catch. The headless Chrome inside the webdriver container can hang. Docker marks the container <i>unhealthy</i> but never restarts it, because <code>restart: unless-stopped</code> only reacts when a container exits. Contracts then fail with <code>WEBDRIVER_UNAVAILABLE</code> while everything looks "up". On one of our servers this lasted about 46 hours before we noticed.</p>
+<p>The fix is a five-minute cron watchdog that restarts the container whenever it's unhealthy or missing. The kit installs it as <code>/root/webdriver-watchdog.sh</code>.</p>
+
+<h2 id="alerts">9. Get phone alerts</h2>
+<p>Install the free <a href="https://ntfy.sh">ntfy</a> app, subscribe to a long random topic name, then on the server run:</p>
+<pre><code>echo your-long-random-topic &gt; /root/.ntfy_topic</code></pre>
+<p>The monitor runs every 5 minutes and pushes an alert when the node goes <b>down</b>, <b>stalls</b> (no log output for 15 minutes) or <b>recovers</b>, plus one alert when your self-stake reaches 42,000 GEN.</p>
+
+<h2 id="identity">10. Publish your validator identity</h2>
+<p>Delegators and dashboards see an address until you publish a profile. The owner wallet sets it in one call:</p>
+<pre><code>genlayer staking set-identity &lt;VALIDATOR_WALLET&gt; \
+  --moniker "Your Name" \
+  --logo-uri "https://…/logo.jpg" \
+  --website "https://…" \
+  --description "What you offer delegators" \
+  --account owner --network testnet-clarke</code></pre>
+<div class="card warn"><b>It replaces the whole profile.</b> Any field you leave out gets cleared, so always pass every field you want to keep.</div>
+
+<h2 id="delegation">11. How delegation works</h2>
+<ul>
+<li>Anyone can delegate <b>42 GEN or more</b> to a validator wallet. Delegation is non-custodial: the GEN goes into the validator's stake through the staking contract, and the delegator can exit later.</li>
+<li>Delegators call <code>delegatorJoin(validator)</code> with GEN attached, <code>delegatorExit(validator, shares)</code> to leave, and <code>delegatorClaim(delegator, validator)</code> to collect the withdrawn GEN once it becomes claimable.</li>
+<li>Our <a href="stake.html">staking page</a> wraps these calls for MetaMask users. It adds the Clarke network, shows your positions and handles withdraw/claim.</li>
+</ul>
+
+<h2 id="errors">12. Errors you will probably meet</h2>
+<table>
+<tr><th>You see</th><th>Cause</th><th>Fix</th></tr>
+<tr><td><code>genvm interpreter path is stale</code></td><td>GenVM setup was run through the <code>current</code> symlink</td><td>Re-run <code>setup.py</code> from <code>/opt/genlayer/v0.6.1</code>, then restart the node</td></tr>
+<tr><td><code>patchelf is not on PATH</code></td><td>Missing package</td><td><code>apt-get install -y patchelf</code>, then re-run the setup</td></tr>
+<tr><td><code>401 Unauthorized</code> from the RPC</td><td>No Conduit key for the WebSocket</td><td><code>rollup.provider: conduit</code> plus your key in <code>node.env</code></td></tr>
+<tr><td><code>WEBDRIVER_UNAVAILABLE</code> / GenVM internal error</td><td>Hung headless Chrome</td><td><code>docker restart genlayer-node-webdriver</code>, and install the watchdog</td></tr>
+<tr><td><code>validator-deposit</code> silently does nothing</td><td>Locked owner keystore with no interactive prompt</td><td>Pass <code>--password "$(cat /root/owner-password.txt)"</code> from a root-only file</td></tr>
+<tr><td>Commands get mangled from Windows PowerShell</td><td>PowerShell strips inner quotes and splits on <code>|</code></td><td>Single-quote the remote command, or <code>scp</code> a script and run it with <code>bash</code></td></tr>
+</table>
+<p>More detail lives in the kit's <a href="https://github.com/yoyoblair333-wq/clarke-validator-kit/blob/main/docs/TROUBLESHOOTING.md">TROUBLESHOOTING.md</a> and the <a href="https://github.com/yoyoblair333-wq/clarke-validator-kit/blob/main/docs/OPERATIONS.md">operations runbook</a>.</p>
+<footer>ForeignRiches Capital · GenLayer Clarke testnet validators · open source: <a href="https://github.com/yoyoblair333-wq/clarke-validator-kit">clarke-validator-kit</a> · <a href="https://github.com/yoyoblair333-wq/clarke-network-dashboard">dashboard source</a></footer>
+</div></body></html>

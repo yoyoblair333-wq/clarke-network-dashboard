@@ -1,0 +1,137 @@
+<!--TITLE: Clarke validator set analysis: stake concentration, delegation, readiness and key hygiene (Dec 2026)-->
+<!--DESC: On-chain research on the GenLayer Clarke testnet validator set at block 799,243: 47 validators, stake distribution, Nakamoto coefficients, zero delegation, activation gap, identity coverage and owner/operator key separation, with recommendations.-->
+<h1>The Clarke validator set, measured</h1>
+<p class="lede">An on-chain snapshot of every validator registered on the GenLayer Clarke testnet: how stake is spread, how decentralized the set really is, what isn't being used yet, and what that means before epochs start rotating.</p>
+<p class="meta">By 3books (ForeignRiches Capital) · Snapshot: block 799,243, 2 December 2026, ~21:10 UTC · Source: staking contract <code>0x711d…ffce2</code>, read through the <a href="index.html">Clarke Network Dashboard</a> · Raw data: <a href="clarke-validators-snapshot-2026-12-02.csv">CSV</a></p>
+
+<div class="card note"><b>Headline findings</b>
+<ol>
+<li><b>47 validators have registered. 32 meet the 42,000 GEN minimum, and 15 (32%) don't</b>, most of them holding under 100 GEN.</li>
+<li><b>Stake is almost perfectly flat.</b> Among the 32 eligible validators, the largest holds 3.19% of stake and the smallest 3.12%. The effective number of validators (1/HHI) is <b>32.0</b>, the same as the head count.</li>
+<li><b>Nakamoto coefficients are 11 (⅓), 16 (½) and 22 (⅔).</b> That's healthy on paper, but it only holds because nobody has delegated yet.</li>
+<li><b>Delegated stake is exactly 0 GEN on all 47 validators.</b> This is the biggest single risk to the current distribution. Because everyone sits at the minimum, the first large delegations will decide who leads.</li>
+<li><b>The current epoch is 0 and no epoch has finalized with validators in it yet.</b> Epoch 0 runs at least 336 hours, so every eligible validator still shows "pending activation".</li>
+<li><b>Identity coverage is 89%</b> (42 of 47 have a moniker), and <b>1 validator appears to use the same address as owner and operator</b>, which puts the stake-controlling key on the node.</li>
+</ol></div>
+
+<h2>1. Method</h2>
+<ul>
+<li>I read every validator from the Clarke staking contract (<code>0x711d111510Af2Bb35c3929b709677a1E9f8ffce2</code>, chain ID 4221) through the open-source <a href="https://github.com/yoyoblair333-wq/clarke-network-dashboard">Clarke Network Dashboard</a>. For each one I took the validator wallet, identity moniker, self-stake, delegated stake, pending deposit, operator and owner.</li>
+<li>"Eligible" means self-stake ≥ 42,000 GEN, the validator minimum. The delegator minimum is 42 GEN.</li>
+<li>Concentration metrics use eligible stake only (1,347,024 GEN). Below-minimum validators hold just 857 GEN in total, so including them changes nothing.</li>
+<li>Network context from the same read: average block time 12.05 s over the last 20 blocks, 0.188 tx/s (43 transactions in 20 blocks), RPC latency 158 ms.</li>
+<li>Owner and operator matching uses the addresses as the contract returns them. Every row links to the explorer, so anyone can check it.</li>
+</ul>
+
+<h2>2. Registration vs. readiness</h2>
+<table>
+<tr><th></th><th>Validators</th><th>Self-stake (GEN)</th></tr>
+<tr><td>At or above 42,000 GEN (pending activation)</td><td>32 (68%)</td><td>1,347,024</td></tr>
+<tr><td>Below minimum</td><td>15 (32%)</td><td>857</td></tr>
+<tr><td><b>Total</b></td><td><b>47</b></td><td><b>1,347,881</b></td></tr>
+</table>
+<p>The below-minimum group is bimodal. Eleven hold 50–99 GEN, which looks like a placeholder join made while waiting for funding. Four hold 1–5 GEN. Activating all 15 would take <b>629,143 GEN</b> of additional self-stake. For context, I'm in this group myself: my second validator is waiting on a 42,000 GEN top-up.</p>
+<p><b>Why it matters:</b> about a third of the people who did the work of registering can't take part yet. If the faucet or grant pipeline is what's holding them back, then funding them is the cheapest decentralization lever the network has: 15 more independent operators for about 0.63M testnet GEN.</p>
+
+<h2>3. Stake distribution: flat by construction</h2>
+<figure><svg viewBox="0 0 760 346" width="100%" role="img" aria-label="Self-stake above the 42,000 GEN minimum"><text x="182" y="35" fill="#eef2f7" font-size="12.5" text-anchor="end">Synergy_Nodes</text><rect x="190" y="23" width="500.0" height="15" rx="3" fill="#d9b25c"/><text x="696.0" y="35" fill="#97a6ba" font-size="12">+1,000</text><text x="182" y="57" fill="#eef2f7" font-size="12.5" text-anchor="end">Ethernodes</text><rect x="190" y="45" width="350.0" height="15" rx="3" fill="#d9b25c"/><text x="546.0" y="57" fill="#97a6ba" font-size="12">+700</text><text x="182" y="79" fill="#eef2f7" font-size="12.5" text-anchor="end">Vicky_Pulsican</text><rect x="190" y="67" width="242.5" height="15" rx="3" fill="#d9b25c"/><text x="438.5" y="79" fill="#97a6ba" font-size="12">+485</text><text x="182" y="101" fill="#eef2f7" font-size="12.5" text-anchor="end">validatorsg</text><rect x="190" y="89" width="185.0" height="15" rx="3" fill="#d9b25c"/><text x="381.0" y="101" fill="#97a6ba" font-size="12">+370</text><text x="182" y="123" fill="#eef2f7" font-size="12.5" text-anchor="end">5ElementsNodes</text><rect x="190" y="111" width="111.0" height="15" rx="3" fill="#d9b25c"/><text x="307.0" y="123" fill="#97a6ba" font-size="12">+222</text><text x="182" y="145" fill="#eef2f7" font-size="12.5" text-anchor="end">Brilliant Nodes</text><rect x="190" y="133" width="40.0" height="15" rx="3" fill="#d9b25c"/><text x="236.0" y="145" fill="#97a6ba" font-size="12">+80</text><text x="182" y="167" fill="#eef2f7" font-size="12.5" text-anchor="end">ForeignRiches Capital | I</text><rect x="190" y="155" width="25.0" height="15" rx="3" fill="#d9b25c"/><text x="221.0" y="167" fill="#97a6ba" font-size="12">+50</text><text x="182" y="189" fill="#eef2f7" font-size="12.5" text-anchor="end">Chainbase</text><rect x="190" y="177" width="25.0" height="15" rx="3" fill="#d9b25c"/><text x="221.0" y="189" fill="#97a6ba" font-size="12">+50</text><text x="182" y="211" fill="#eef2f7" font-size="12.5" text-anchor="end">Deket Infrastructure</text><rect x="190" y="199" width="25.0" height="15" rx="3" fill="#d9b25c"/><text x="221.0" y="211" fill="#97a6ba" font-size="12">+50</text><text x="182" y="233" fill="#eef2f7" font-size="12.5" text-anchor="end">ITRocket</text><rect x="190" y="221" width="5.0" height="15" rx="3" fill="#d9b25c"/><text x="201.0" y="233" fill="#97a6ba" font-size="12">+10</text><text x="182" y="255" fill="#eef2f7" font-size="12.5" text-anchor="end">VladimirSkalp</text><rect x="190" y="243" width="2.5" height="15" rx="3" fill="#d9b25c"/><text x="198.5" y="255" fill="#97a6ba" font-size="12">+5</text><text x="182" y="277" fill="#eef2f7" font-size="12.5" text-anchor="end">ValidatorVN</text><rect x="190" y="265" width="0.5" height="15" rx="3" fill="#d9b25c"/><text x="196.5" y="277" fill="#97a6ba" font-size="12">+1</text><text x="182" y="299" fill="#eef2f7" font-size="12.5" text-anchor="end">unnamed</text><rect x="190" y="287" width="0.5" height="15" rx="3" fill="#d9b25c"/><text x="196.5" y="299" fill="#97a6ba" font-size="12">+1</text><text x="190" y="324" fill="#97a6ba" font-size="12">GEN above the 42,000 minimum (scale 0–1,000). The other 19 eligible validators hold exactly 42,000.</text></svg><figcaption>Only 13 of the 32 eligible validators hold anything above the minimum, and together the excess is 3,024 GEN, or 0.22% of eligible stake.</figcaption></figure>
+<table>
+<tr><th>Metric</th><th>Value</th><th>Reading</th></tr>
+<tr><td>Largest share</td><td>3.19% (43,000 GEN)</td><td>No validator stands out</td></tr>
+<tr><td>Smallest share</td><td>3.12% (42,000 GEN)</td><td>19 validators sit exactly at the minimum</td></tr>
+<tr><td>Herfindahl–Hirschman index</td><td>0.03125</td><td>Effectively the theoretical floor for 32 validators (1/32 = 0.03125)</td></tr>
+<tr><td>Effective number (1/HHI)</td><td>32.0</td><td>Equal to the head count</td></tr>
+<tr><td>Nakamoto coefficient, ⅓ of stake</td><td>11</td><td>Validators needed to exceed ⅓</td></tr>
+<tr><td>Nakamoto coefficient, ½ of stake</td><td>16</td><td></td></tr>
+<tr><td>Nakamoto coefficient, ⅔ of stake</td><td>22</td><td></td></tr>
+</table>
+<p>This distribution comes from the rules, not from the market. Operators stake the minimum because nothing yet rewards staking more. It's a good starting point, but it's fragile.</p>
+
+<h2>4. Zero delegation, and why it's the real risk</h2>
+<p>All 47 validators show <b>0 GEN delegated</b>. With every operator at about 42,000 GEN, a fairly small delegation decides the ranking:</p>
+<ul>
+<li>A single <b>1,001 GEN</b> delegation makes any eligible validator the largest in the set.</li>
+<li>A single validator that attracts about <b>611,000 GEN</b> of delegation would hold more than ⅓ of total stake on its own (it needs x where 42,000 + x &gt; ⅓ × (1,347,024 + x)), and the ⅓ Nakamoto coefficient would drop from 11 to <b>1</b>.</li>
+<li>Delegation usually piles up with the operators people recognize. Without a validator-neutral way to compare and delegate, the first wave of delegators will probably concentrate.</li>
+</ul>
+<p><b>Recommendations</b></p>
+<ol>
+<li>Ship or endorse a <b>validator-neutral delegation interface</b> that shows every validator with identity, stake and health, in random or rotated order, not sorted by stake. I've proposed this as a contribution type (<a href="proposal-delegation-tooling.html">proposal</a>).</li>
+<li>Consider a <b>soft per-validator cap</b>, or diminishing rewards above a stake share (for example 5%). That's common in delegated-PoS networks to stop runaway concentration.</li>
+<li>Track the Nakamoto coefficient publicly every epoch, so the community sees concentration as it forms.</li>
+</ol>
+
+<h2>5. Activation timeline</h2>
+<p>The current epoch is <b>0</b>. Epoch 0's minimum length is <b>336 hours (14 days)</b>, and the finalized-epoch view shows 0 validators in an epoch. So today every eligible validator is "pending activation", and the first real rotation is the first time liveness and correct GenVM execution start to matter for bans and rewards.</p>
+<p><b>Why it matters:</b> operators have a window right now to harden their nodes before it counts. One failure mode we documented, a headless-Chrome webdriver that hangs while the node stays "up", is invisible to process-uptime monitoring. It produced about 46 hours of <code>WEBDRIVER_UNAVAILABLE</code> on one of our servers. Running a watchdog before activation is cheap insurance (<a href="https://github.com/yoyoblair333-wq/clarke-validator-kit">clarke-validator-kit</a>).</p>
+
+<h2>6. Identity coverage</h2>
+<ul>
+<li><b>42 of 47 (89%)</b> validators have published a moniker. Of the 32 eligible ones, only <b>1</b> is unnamed.</li>
+<li>4 of the 5 unnamed validators are below the minimum, so missing identity tracks with being less ready overall.</li>
+</ul>
+<p>Identity is what delegators will choose by. <code>genlayer staking set-identity</code> replaces the whole profile in one call, so operators should always pass every field. If you leave one out, it gets cleared.</p>
+
+<h2>7. Key hygiene: owner = operator</h2>
+<p><b>1 of 47</b> validators appears to use the same address as both owner and operator. The operator key has to live on the node to sign. When it's also the owner, a compromised server exposes the key that controls the stake (withdrawals, operator changes, identity). Everyone else separates the two.</p>
+<p><b>Recommendation:</b> move the operator role to a separate key through the staking contract's operator-transfer flow, and keep the owner key off the node. Validator docs could flag this at join time. A one-line CLI warning when <code>--operator</code> equals the signer would prevent it.</p>
+
+<h2>8. Limitations</h2>
+<ul>
+<li>This is a single snapshot taken before activation. Stake, delegation and status will change once epochs rotate, so the CSV is dated for comparison.</li>
+<li>Stake is self-reported through the contract and doesn't show common ownership. Several validators could belong to one entity, which would make the real Nakamoto coefficient lower than measured here.</li>
+<li>Owner/operator matching compares the addresses as returned. It doesn't detect different addresses controlled by one person.</li>
+<li>The data was read through the public RPC, which rate-limits. Every value can be checked on the explorer.</li>
+</ul>
+
+<h2>Appendix: full validator list at block 799,243</h2>
+<table>
+<tr><th>#</th><th>Moniker</th><th>Validator wallet</th><th>Status</th><th>Self-stake (GEN)</th><th>Delegated</th></tr>
+<tr><td>1</td><td>Synergy_Nodes</td><td><a href="https://scan.testnet-chain.genlayer.com/address/0x163dEAa25D563C1980d0ab74121e676B47A48B1E"><code>0x163d…8B1E</code></a></td><td>≥ min</td><td>43,000</td><td>0</td></tr>
+<tr><td>2</td><td>Ethernodes</td><td><a href="https://scan.testnet-chain.genlayer.com/address/0x827427548fc0db4056f858098F116cBC17185165"><code>0x8274…5165</code></a></td><td>≥ min</td><td>42,700</td><td>0</td></tr>
+<tr><td>3</td><td>Vicky_Pulsican</td><td><a href="https://scan.testnet-chain.genlayer.com/address/0xEA450A4d4C0F34275dD3457921E7444Acf287be2"><code>0xEA45…7be2</code></a></td><td>≥ min</td><td>42,485</td><td>0</td></tr>
+<tr><td>4</td><td>validatorsg</td><td><a href="https://scan.testnet-chain.genlayer.com/address/0x16A9A54b0b965A7F3fB45884f8031C8a0210A1E1"><code>0x16A9…A1E1</code></a></td><td>≥ min</td><td>42,370</td><td>0</td></tr>
+<tr><td>5</td><td>5ElementsNodes</td><td><a href="https://scan.testnet-chain.genlayer.com/address/0x3003cb29E447E63154eDc54806Bc17dacff3199B"><code>0x3003…199B</code></a></td><td>≥ min</td><td>42,222</td><td>0</td></tr>
+<tr><td>6</td><td>Brilliant Nodes</td><td><a href="https://scan.testnet-chain.genlayer.com/address/0xBa10FC68b3402d85bdcb7Fe0D05e250DdD94673f"><code>0xBa10…673f</code></a></td><td>≥ min</td><td>42,080</td><td>0</td></tr>
+<tr><td>7</td><td>ForeignRiches Capital | I</td><td><a href="https://scan.testnet-chain.genlayer.com/address/0x0C1200dEDB4B2663a9ff082EFfC7183BA652d261"><code>0x0C12…d261</code></a></td><td>≥ min</td><td>42,050</td><td>0</td></tr>
+<tr><td>8</td><td>Chainbase</td><td><a href="https://scan.testnet-chain.genlayer.com/address/0xcc6085B9821c89A1a4A8CA96146700b945b8f5bA"><code>0xcc60…f5bA</code></a></td><td>≥ min</td><td>42,050</td><td>0</td></tr>
+<tr><td>9</td><td>Deket Infrastructure</td><td><a href="https://scan.testnet-chain.genlayer.com/address/0xD97886C8Eb9A33B2CB2c180AF27cB1dc49f6B201"><code>0xD978…B201</code></a></td><td>≥ min</td><td>42,050</td><td>0</td></tr>
+<tr><td>10</td><td>ITRocket</td><td><a href="https://scan.testnet-chain.genlayer.com/address/0xa51682aD7173E63192039861BEB1987874C903CE"><code>0xa516…03CE</code></a></td><td>≥ min</td><td>42,010</td><td>0</td></tr>
+<tr><td>11</td><td>VladimirSkalp</td><td><a href="https://scan.testnet-chain.genlayer.com/address/0x639B6264c259340Ab64eBEED44911e147c6D1762"><code>0x639B…1762</code></a></td><td>≥ min</td><td>42,005</td><td>0</td></tr>
+<tr><td>12</td><td>ValidatorVN</td><td><a href="https://scan.testnet-chain.genlayer.com/address/0x906d6f7D9b0ddDc80262B250BDe46C85c1bfa8dE"><code>0x906d…a8dE</code></a></td><td>≥ min</td><td>42,001</td><td>0</td></tr>
+<tr><td>13</td><td><i>unnamed</i></td><td><a href="https://scan.testnet-chain.genlayer.com/address/0x5Cc89D2aEcB66B7B571b224bEA7D701E95C5a6Cb"><code>0x5Cc8…a6Cb</code></a></td><td>≥ min</td><td>42,001</td><td>0</td></tr>
+<tr><td>14</td><td>GenLayer Foundation</td><td><a href="https://scan.testnet-chain.genlayer.com/address/0x80f49656BA8640F213c803a307E6924b60f64C32"><code>0x80f4…4C32</code></a></td><td>≥ min</td><td>42,000</td><td>0</td></tr>
+<tr><td>15</td><td>Tecnodes</td><td><a href="https://scan.testnet-chain.genlayer.com/address/0x15BDD9Ed404E8cf50F47f6352b71edbcde76C5E2"><code>0x15BD…C5E2</code></a></td><td>≥ min</td><td>42,000</td><td>0</td></tr>
+<tr><td>16</td><td>HusoNode</td><td><a href="https://scan.testnet-chain.genlayer.com/address/0xed1fd29b658c9421BCd2FDcD2d10Fa00889D52C3"><code>0xed1f…52C3</code></a></td><td>≥ min</td><td>42,000</td><td>0</td></tr>
+<tr><td>17</td><td>BlackNodes</td><td><a href="https://scan.testnet-chain.genlayer.com/address/0x0299447D906155d394758988DdF4C4A54107b4e7"><code>0x0299…b4e7</code></a></td><td>≥ min</td><td>42,000</td><td>0</td></tr>
+<tr><td>18</td><td>Encapsulate</td><td><a href="https://scan.testnet-chain.genlayer.com/address/0xa80B99e79CD5bE707e15304C8bCDDF5292Ec7727"><code>0xa80B…7727</code></a></td><td>≥ min</td><td>42,000</td><td>0</td></tr>
+<tr><td>19</td><td>CroutonDigital</td><td><a href="https://scan.testnet-chain.genlayer.com/address/0x0024774f3F02CadBA6Da3335dF7b936D5761a2c5"><code>0x0024…a2c5</code></a></td><td>≥ min</td><td>42,000</td><td>0</td></tr>
+<tr><td>20</td><td>Stakely</td><td><a href="https://scan.testnet-chain.genlayer.com/address/0xdD65B29Dbdceccd01d437bA6FC0df579e4D5AAB0"><code>0xdD65…AAB0</code></a></td><td>≥ min</td><td>42,000</td><td>0</td></tr>
+<tr><td>21</td><td>PathrockNetwork</td><td><a href="https://scan.testnet-chain.genlayer.com/address/0x0bee5Fd3fbEf70532a9fAC75e7439F9815273E62"><code>0x0bee…3E62</code></a></td><td>≥ min</td><td>42,000</td><td>0</td></tr>
+<tr><td>22</td><td>0xHub</td><td><a href="https://scan.testnet-chain.genlayer.com/address/0xD15DDF75A32A13c6D6A9bA1FD7b93b37a4F76843"><code>0xD15D…6843</code></a></td><td>≥ min</td><td>42,000</td><td>0</td></tr>
+<tr><td>23</td><td>Node.Monster</td><td><a href="https://scan.testnet-chain.genlayer.com/address/0xdf67a379a52e33730a3ee136a63586E52E323b5b"><code>0xdf67…3b5b</code></a></td><td>≥ min</td><td>42,000</td><td>0</td></tr>
+<tr><td>24</td><td>01node</td><td><a href="https://scan.testnet-chain.genlayer.com/address/0x60D25091Eb3c483b1fe06AB2D3e727Ab0A86631e"><code>0x60D2…631e</code></a></td><td>≥ min</td><td>42,000</td><td>0</td></tr>
+<tr><td>25</td><td>AuroraX Labs</td><td><a href="https://scan.testnet-chain.genlayer.com/address/0xaA9FbCB12c2Ef4D4e0c1Cd3b9B4cd141E12Ec3FA"><code>0xaA9F…c3FA</code></a></td><td>≥ min</td><td>42,000</td><td>0</td></tr>
+<tr><td>26</td><td>Unity Nodes</td><td><a href="https://scan.testnet-chain.genlayer.com/address/0xbA32a0E406a6b69a2547b296B317D5184ff0775f"><code>0xbA32…775f</code></a></td><td>≥ min</td><td>42,000</td><td>0</td></tr>
+<tr><td>27</td><td>NodeStake</td><td><a href="https://scan.testnet-chain.genlayer.com/address/0xd6DC11864E56D7a1E46873d8179198b5b258FB2A"><code>0xd6DC…FB2A</code></a></td><td>≥ min</td><td>42,000</td><td>0</td></tr>
+<tr><td>28</td><td>Nansen</td><td><a href="https://scan.testnet-chain.genlayer.com/address/0x920F7892A4Dfd1c4B8fdBCe43B0ce43f9e3bFDc9"><code>0x920F…FDc9</code></a></td><td>≥ min</td><td>42,000</td><td>0</td></tr>
+<tr><td>29</td><td>FairStaking</td><td><a href="https://scan.testnet-chain.genlayer.com/address/0x97295871438Ab46718a15C6371435b2b10dFF582"><code>0x9729…F582</code></a></td><td>≥ min</td><td>42,000</td><td>0</td></tr>
+<tr><td>30</td><td>BitCtrl</td><td><a href="https://scan.testnet-chain.genlayer.com/address/0x8A818108f83b794F080AE0F3E2284094B8AF756d"><code>0x8A81…756d</code></a></td><td>≥ min</td><td>42,000</td><td>0</td></tr>
+<tr><td>31</td><td>Validatrium</td><td><a href="https://scan.testnet-chain.genlayer.com/address/0xdF4E957A01263ea0EAc26c32113C004cB6b1Af26"><code>0xdF4E…Af26</code></a></td><td>≥ min</td><td>42,000</td><td>0</td></tr>
+<tr><td>32</td><td>globalneturion</td><td><a href="https://scan.testnet-chain.genlayer.com/address/0xB127bffF2b05874C7170D2c01759f0fd5D22d027"><code>0xB127…d027</code></a></td><td>≥ min</td><td>42,000</td><td>0</td></tr>
+<tr><td>33</td><td>oceanus</td><td><a href="https://scan.testnet-chain.genlayer.com/address/0xAaF819A729ef93E81aA5d72641423CEA8C86109d"><code>0xAaF8…109d</code></a></td><td>below min</td><td>99</td><td>0</td></tr>
+<tr><td>34</td><td><i>unnamed</i></td><td><a href="https://scan.testnet-chain.genlayer.com/address/0x042E6ddcC66BF5D5e276E38457599FBF985873B2"><code>0x042E…73B2</code></a></td><td>below min</td><td>98</td><td>0</td></tr>
+<tr><td>35</td><td>TeoViTeoVi</td><td><a href="https://scan.testnet-chain.genlayer.com/address/0xdcd4A26c93c3847B4c07cE8918eCFc967fA14933"><code>0xdcd4…4933</code></a></td><td>below min</td><td>98</td><td>0</td></tr>
+<tr><td>36</td><td>StardustStaking</td><td><a href="https://scan.testnet-chain.genlayer.com/address/0x654b198439144FdA9ABf9dFdC4a133A283cd5038"><code>0x654b…5038</code></a></td><td>below min</td><td>95</td><td>0</td></tr>
+<tr><td>37</td><td>MagicBean Nodes</td><td><a href="https://scan.testnet-chain.genlayer.com/address/0xA919f27A1CA5eBEB708B532248986Dc983718567"><code>0xA919…8567</code></a></td><td>below min</td><td>90</td><td>0</td></tr>
+<tr><td>38</td><td><i>unnamed</i></td><td><a href="https://scan.testnet-chain.genlayer.com/address/0x6f5dCBb93F502e20753cf3d0eD816D45578A971a"><code>0x6f5d…971a</code></a></td><td>below min</td><td>88</td><td>0</td></tr>
+<tr><td>39</td><td>BitNordic</td><td><a href="https://scan.testnet-chain.genlayer.com/address/0x0A5f711cA1c1CF104a3c6eB1e1b851BD3Fd789F9"><code>0x0A5f…89F9</code></a></td><td>below min</td><td>80</td><td>0</td></tr>
+<tr><td>40</td><td><i>unnamed</i></td><td><a href="https://scan.testnet-chain.genlayer.com/address/0xE4e644F82A63d0691CDDc94cE72c53d567cDFf86"><code>0xE4e6…Ff86</code></a></td><td>below min</td><td>51</td><td>0</td></tr>
+<tr><td>41</td><td>dropper7</td><td><a href="https://scan.testnet-chain.genlayer.com/address/0x0FF444C2316222e30D1390207E0b40a5A4889637"><code>0x0FF4…9637</code></a></td><td>below min</td><td>50</td><td>0</td></tr>
+<tr><td>42</td><td>tumhi4</td><td><a href="https://scan.testnet-chain.genlayer.com/address/0x0b4783D1Da84D6156b03b289760E0DB2c72b704F"><code>0x0b47…704F</code></a></td><td>below min</td><td>50</td><td>0</td></tr>
+<tr><td>43</td><td>ForeignRiches Capital | II</td><td><a href="https://scan.testnet-chain.genlayer.com/address/0x74BA5d8A0dc03c48BC2dD102C716816D400ADF7F"><code>0x74BA…DF7F</code></a></td><td>below min</td><td>50</td><td>0</td></tr>
+<tr><td>44</td><td>2xStake</td><td><a href="https://scan.testnet-chain.genlayer.com/address/0x05C4E87d6db48A1a80feD26DFF83e5a0C6EC94bc"><code>0x05C4…94bc</code></a></td><td>below min</td><td>5</td><td>0</td></tr>
+<tr><td>45</td><td><i>unnamed</i></td><td><a href="https://scan.testnet-chain.genlayer.com/address/0x308e6daB18fB508d2FBda3Ca94A8661993F617c4"><code>0x308e…17c4</code></a></td><td>below min</td><td>1</td><td>0</td></tr>
+<tr><td>46</td><td>Gaucon Validator</td><td><a href="https://scan.testnet-chain.genlayer.com/address/0xFd24F8A2374EE17c771AB5CbADBcF03776bd1f04"><code>0xFd24…1f04</code></a></td><td>below min</td><td>1</td><td>0</td></tr>
+<tr><td>47</td><td>ESER Validator</td><td><a href="https://scan.testnet-chain.genlayer.com/address/0xfE10AC715641135fC0D5BdE24f1404F6b163821c"><code>0xfE10…821c</code></a></td><td>below min</td><td>1</td><td>0</td></tr>
+</table>

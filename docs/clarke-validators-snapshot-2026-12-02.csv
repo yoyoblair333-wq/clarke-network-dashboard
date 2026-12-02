@@ -1,0 +1,48 @@
+rank,moniker,validator_wallet,status,self_stake_gen,delegated_gen,operator_short,owner_short
+1,Synergy_Nodes,0x163dEAa25D563C1980d0ab74121e676B47A48B1E,pending activation (>= min),43000,0,0xDb61…1196,0xb15e…b401
+2,Ethernodes,0x827427548fc0db4056f858098F116cBC17185165,pending activation (>= min),42700,0,0xfADc…cB26,0x5034…2C6b
+3,Vicky_Pulsican,0xEA450A4d4C0F34275dD3457921E7444Acf287be2,pending activation (>= min),42485,0,0x8633…4CaB,0x1bB7…4B1D
+4,validatorsg,0x16A9A54b0b965A7F3fB45884f8031C8a0210A1E1,pending activation (>= min),42370,0,0x40a3…ca09,0x12Af…2BF4
+5,5ElementsNodes,0x3003cb29E447E63154eDc54806Bc17dacff3199B,pending activation (>= min),42222,0,0xb4DB…D65A,0x3488…4a78
+6,Brilliant Nodes,0xBa10FC68b3402d85bdcb7Fe0D05e250DdD94673f,pending activation (>= min),42080,0,0xAd81…43c5,0xbb15…9dCC
+7,ForeignRiches Capital | I,0x0C1200dEDB4B2663a9ff082EFfC7183BA652d261,pending activation (>= min),42050,0,0x9DBD…DcDc,0x0639…442d
+8,Chainbase,0xcc6085B9821c89A1a4A8CA96146700b945b8f5bA,pending activation (>= min),42050,0,0x9Ce1…77d6,0x73aB…5a80
+9,Deket Infrastructure,0xD97886C8Eb9A33B2CB2c180AF27cB1dc49f6B201,pending activation (>= min),42050,0,0x95b5…8F37,0x95b5…8F37
+10,ITRocket,0xa51682aD7173E63192039861BEB1987874C903CE,pending activation (>= min),42010,0,0xCA27…02A6,0xE40c…cd84
+11,VladimirSkalp,0x639B6264c259340Ab64eBEED44911e147c6D1762,pending activation (>= min),42005,0,0x4593…D318,0xd17D…1897
+12,ValidatorVN,0x906d6f7D9b0ddDc80262B250BDe46C85c1bfa8dE,pending activation (>= min),42001,0,0x183b…4957,0xAC7B…76d6
+13,,0x5Cc89D2aEcB66B7B571b224bEA7D701E95C5a6Cb,pending activation (>= min),42001,0,0xa6d8…F384,0x5025…1e1E
+14,GenLayer Foundation,0x80f49656BA8640F213c803a307E6924b60f64C32,pending activation (>= min),42000,0,0xbb8e…a5f9,0xF24d…6E20
+15,Tecnodes,0x15BDD9Ed404E8cf50F47f6352b71edbcde76C5E2,pending activation (>= min),42000,0,0x335A…04AB,0x138C…F779
+16,HusoNode,0xed1fd29b658c9421BCd2FDcD2d10Fa00889D52C3,pending activation (>= min),42000,0,0xB1F5…5A94,0x48d7…b89d
+17,BlackNodes,0x0299447D906155d394758988DdF4C4A54107b4e7,pending activation (>= min),42000,0,0xAC17…9201,0x6e5a…f172
+18,Encapsulate,0xa80B99e79CD5bE707e15304C8bCDDF5292Ec7727,pending activation (>= min),42000,0,0x0b81…f79A,0xd6BB…7A11
+19,CroutonDigital,0x0024774f3F02CadBA6Da3335dF7b936D5761a2c5,pending activation (>= min),42000,0,0xae65…B0b5,0xe8AF…3027
+20,Stakely,0xdD65B29Dbdceccd01d437bA6FC0df579e4D5AAB0,pending activation (>= min),42000,0,0x5955…bAEd,0x75Ce…6878
+21,PathrockNetwork,0x0bee5Fd3fbEf70532a9fAC75e7439F9815273E62,pending activation (>= min),42000,0,0x2234…9A87,0x594F…7F35
+22,0xHub,0xD15DDF75A32A13c6D6A9bA1FD7b93b37a4F76843,pending activation (>= min),42000,0,0xC577…c729,0xde6F…B1Cc
+23,Node.Monster,0xdf67a379a52e33730a3ee136a63586E52E323b5b,pending activation (>= min),42000,0,0xD6f8…e806,0x6FA1…c76d
+24,01node,0x60D25091Eb3c483b1fe06AB2D3e727Ab0A86631e,pending activation (>= min),42000,0,0x6A51…59aa,0x261a…D481
+25,AuroraX Labs,0xaA9FbCB12c2Ef4D4e0c1Cd3b9B4cd141E12Ec3FA,pending activation (>= min),42000,0,0xbFbc…8B1c,0x0C84…E232
+26,Unity Nodes,0xbA32a0E406a6b69a2547b296B317D5184ff0775f,pending activation (>= min),42000,0,0xfbb9…095F,0x0450…4adb
+27,NodeStake,0xd6DC11864E56D7a1E46873d8179198b5b258FB2A,pending activation (>= min),42000,0,0x0744…0e65,0x1090…acA0
+28,Nansen,0x920F7892A4Dfd1c4B8fdBCe43B0ce43f9e3bFDc9,pending activation (>= min),42000,0,0xDFB2…B04F,0x6c7C…a723
+29,FairStaking,0x97295871438Ab46718a15C6371435b2b10dFF582,pending activation (>= min),42000,0,0x6986…b5bc,0x06e0…1E2c
+30,BitCtrl,0x8A818108f83b794F080AE0F3E2284094B8AF756d,pending activation (>= min),42000,0,0x72AD…B6f1,0x562a…1EC5
+31,Validatrium,0xdF4E957A01263ea0EAc26c32113C004cB6b1Af26,pending activation (>= min),42000,0,0x1e97…B86b,0x1773…1992
+32,globalneturion,0xB127bffF2b05874C7170D2c01759f0fd5D22d027,pending activation (>= min),42000,0,0xBF06…91F1,0xEaD2…5098
+33,oceanus,0xAaF819A729ef93E81aA5d72641423CEA8C86109d,below min stake,99,0,0x63F8…0940,0xA824…d87a
+34,,0x042E6ddcC66BF5D5e276E38457599FBF985873B2,below min stake,98,0,0xF3C6…b1C2,0x84dC…23c5
+35,TeoViTeoVi,0xdcd4A26c93c3847B4c07cE8918eCFc967fA14933,below min stake,98,0,0x97e9…8807,0x0dd3…416a
+36,StardustStaking,0x654b198439144FdA9ABf9dFdC4a133A283cd5038,below min stake,95,0,0x5ADF…C163,0x1e01…58ed
+37,MagicBean Nodes,0xA919f27A1CA5eBEB708B532248986Dc983718567,below min stake,90,0,0x5380…869B,0x5a0F…2edc
+38,,0x6f5dCBb93F502e20753cf3d0eD816D45578A971a,below min stake,88,0,0x5dFB…Ca66,0xcd1D…07f9
+39,BitNordic,0x0A5f711cA1c1CF104a3c6eB1e1b851BD3Fd789F9,below min stake,80,0,0xa494…939E,0xcf4f…60a7
+40,,0xE4e644F82A63d0691CDDc94cE72c53d567cDFf86,below min stake,51,0,0x25fe…41a7,0xe9aE…230C
+41,dropper7,0x0FF444C2316222e30D1390207E0b40a5A4889637,below min stake,50,0,0x0e40…Cd78,0x84b0…5f98
+42,tumhi4,0x0b4783D1Da84D6156b03b289760E0DB2c72b704F,below min stake,50,0,0xB954…3EBd,0x9014…C9e9
+43,ForeignRiches Capital | II,0x74BA5d8A0dc03c48BC2dD102C716816D400ADF7F,below min stake,50,0,0xB2e1…2BDc,0x2C97…e41c
+44,2xStake,0x05C4E87d6db48A1a80feD26DFF83e5a0C6EC94bc,below min stake,5,0,0x153f…3ff3,0x5D71…9BA7
+45,,0x308e6daB18fB508d2FBda3Ca94A8661993F617c4,below min stake,1,0,0xb1f5…0f04,0xf215…18e7
+46,Gaucon Validator,0xFd24F8A2374EE17c771AB5CbADBcF03776bd1f04,below min stake,1,0,0xdF2B…69F4,0x4C7c…8Dcb
+47,ESER Validator,0xfE10AC715641135fC0D5BdE24f1404F6b163821c,below min stake,1,0,0x3A3D…fe6A,0xac41…9F78

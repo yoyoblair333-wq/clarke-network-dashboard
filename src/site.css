@@ -1,0 +1,29 @@
+:root{--bg:#06111d;--panel:#0d1f33;--line:#1c3550;--text:#eef2f7;--muted:#97a6ba;--gold:#d9b25c;--gold2:#f2d68a;--ok:#3dd6b0;--bad:#ff7b7b;--warn:#ffc46b}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.65 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--text);background:radial-gradient(1200px 600px at 50% -10%,#14344f,transparent),var(--bg)}
+a{color:var(--gold2)}
+.wrap{max-width:860px;margin:0 auto;padding:24px}
+header.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;font-family:Georgia,'Times New Roman',serif;letter-spacing:.06em;font-size:19px;color:var(--text);text-decoration:none}
+.brand img{width:40px;height:40px;border-radius:50%}
+nav.links{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}
+nav.links a{color:var(--muted);text-decoration:none}nav.links a:hover{color:var(--gold2)}
+h1{font-family:Georgia,'Times New Roman',serif;font-size:34px;line-height:1.2;margin:28px 0 8px}
+h2{font-family:Georgia,'Times New Roman',serif;font-size:24px;margin:38px 0 10px;border-bottom:1px solid var(--line);padding-bottom:6px}
+h3{font-size:18px;margin:24px 0 6px}
+.lede{color:var(--muted);font-size:18px}
+.meta{color:var(--muted);font-size:14px}
+pre{background:#081626;border:1px solid var(--line);border-radius:10px;padding:14px;overflow-x:auto;font:13.5px/1.5 ui-monospace,Menlo,Consolas,monospace}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;background:#0b1c2e;border-radius:5px;padding:1px 5px}
+pre code{background:none;padding:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:16px 0}
+.note{border-left:4px solid var(--gold)}.warn{border-left:4px solid var(--warn)}.ok{border-left:4px solid var(--ok)}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:14.5px}
+th,td{text-align:left;border-bottom:1px solid var(--line);padding:8px 6px;vertical-align:top}th{color:var(--muted);font-weight:600}
+ol li,ul li{margin:5px 0}
+.toc{columns:2;font-size:15px}.toc a{text-decoration:none}
+figure{margin:22px 0;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+figcaption{color:var(--muted);font-size:14px;margin-top:10px}
+svg text{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+footer{color:var(--muted);font-size:13px;margin:40px 0 20px;border-top:1px solid var(--line);padding-top:14px}
+@media(max-width:640px){.toc{columns:1}h1{font-size:27px}}

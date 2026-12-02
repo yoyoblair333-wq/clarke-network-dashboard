@@ -1,9 +1,23 @@
 #!/bin/bash
-# Build: bundle the dashboard and the staking page, stamping cache-busting versions into the HTML
+# Build: bundle the dashboard and the staking page, stamping cache-busting versions into the HTML,
+# and wrap the static pages in src/pages/ with the shared header and footer.
 set -e
 npx esbuild src/app.js --bundle --minify --format=iife --target=es2020 --outfile=docs/app.js
 npx esbuild src/stake.js --bundle --minify --format=iife --target=es2020 --outfile=docs/stake.js
 v=$(sha256sum docs/app.js | cut -c1-10); s=$(sha256sum docs/stake.js | cut -c1-10)
 sed "s#src=\"app.js\"#src=\"app.js?v=$v\"#" src/index.html > docs/index.html
 sed "s#src=\"stake.js\"#src=\"stake.js?v=$s\"#" src/stake.html > docs/stake.html
-echo "built app.js?v=$v stake.js?v=$s"
+cp src/site.css docs/site.css; c=$(sha256sum docs/site.css | cut -c1-10)
+for p in src/pages/*.html; do
+  n=$(basename "$p")
+  t=$(sed -n 's/^<!--TITLE: \(.*\)-->$/\1/p' "$p"); d=$(sed -n 's/^<!--DESC: \(.*\)-->$/\1/p' "$p")
+  python3 - "$p" "docs/$n" "$t" "$d" "$c" <<'PY'
+import sys,html
+src,out,t,d,c=sys.argv[1:]
+head=open('src/_head.txt').read().replace('__TITLE__',html.escape(t)).replace('__DESC__',html.escape(d,quote=True)).replace('__CSSV__',c)
+body='\n'.join(l for l in open(src).read().splitlines() if not l.startswith('<!--TITLE:') and not l.startswith('<!--DESC:'))
+foot='\n<footer>ForeignRiches Capital · GenLayer Clarke testnet validators · open source: <a href="https://github.com/yoyoblair333-wq/clarke-validator-kit">clarke-validator-kit</a> · <a href="https://github.com/yoyoblair333-wq/clarke-network-dashboard">dashboard source</a></footer>\n</div></body></html>\n'
+open(out,'w').write(head+body+foot)
+PY
+done
+echo "built app.js?v=$v stake.js?v=$s site.css?v=$c pages: $(ls src/pages | tr '\n' ' ')"

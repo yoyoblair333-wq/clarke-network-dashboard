@@ -1,0 +1,49 @@
+<!--TITLE: Two Clarke validators in one week: what broke, what I automated, what I'd tell the next operator-->
+<!--DESC: A validator operator's notes from bringing two GenLayer Clarke testnet validators online: the three failures that cost the most time, the fixes, and the tooling that came out of it.-->
+<h1>Two Clarke validators in one week: what broke, and what I'd tell the next operator</h1>
+<p class="meta">By 3books · ForeignRiches Capital · December 2, 2026</p>
+
+<p class="lede">I've run nodes before: hundreds of them across PAC, Presearch and Strong back in 2021–22. GenLayer's Clarke testnet still taught me things. Here's what happened when I stood up two validators on Hetzner, written for whoever is about to do the same.</p>
+
+<h2>Why Clarke is different from the nodes I ran before</h2>
+<p>Most nodes I've run were "keep the process up and synced". A GenLayer validator does more than that. When an Intelligent Contract asks a question, validators each run an LLM prompt and read real web pages, and the network reaches agreement on the answer. So one box is really three moving parts: the consensus node, the GenVM that executes contracts, and a headless Chrome that browses the web for them. Each of those parts can fail on its own, and each fails differently.</p>
+
+<h2>Failure 1: the node that wouldn't start</h2>
+<p>On my second server, the node died instantly with <code>genvm interpreter path is stale</code>. GenVM's setup script patches its own binaries to point at a bundled loader. I had run it through the <code>/opt/genlayer/current</code> symlink, so the patched path didn't match where the files really were. When I re-ran it from the real folder (<code>/opt/genlayer/v0.6.1</code>), it failed again, this time with <code>patchelf is not on PATH</code>, because Ubuntu cloud images don't ship patchelf.</p>
+<p><b>Lesson:</b> install <code>patchelf</code> before you start, and always run the GenVM setup from the real versioned folder. I filed both as bug reports and baked both fixes into my install script.</p>
+
+<h2>Failure 2: "up" but useless for 46 hours</h2>
+<p>This is the one that worries me most for the network. The webdriver container's headless Chrome hung. Docker correctly marked it <i>unhealthy</i>… and then did nothing, because <code>restart: unless-stopped</code> only fires when a container exits. The node process stayed up, systemd was happy, and any contract that needed the web got <code>WEBDRIVER_UNAVAILABLE</code>. It stayed that way for about 46 hours before I caught it.</p>
+<p>If that's happening on my box, it's happening on other people's. A validator that is online but can't read the web is quietly worse for consensus than one that is honestly offline.</p>
+<p><b>Lesson:</b> monitor the parts systemd can't see. I now run a five-minute watchdog that restarts the container whenever it's unhealthy, plus a monitor that pushes DOWN / STALLED / RECOVERED alerts to my phone through ntfy.</p>
+
+<h2>Failure 3: the RPC that worked… until it didn't</h2>
+<p>The CLI talked to Clarke fine over HTTP, so I assumed the RPC was sorted. The node's WebSocket, though, returned <code>401 Unauthorized</code>. You need your own Conduit key and <code>rollup.provider: conduit</code> in the config. "The CLI works" is not proof the node will connect.</p>
+
+<h2>The boring stuff that saved me</h2>
+<ul>
+<li><b>Separate the money key from the signing key.</b> The owner wallet holds the stake and the authority. The operator key on the node can sign but can't move funds.</li>
+<li><b>There's no seed phrase.</b> CLI wallets are a keystore file plus a password. I back up both, in different places, and never on the node.</li>
+<li><b>Passwords never go on screen.</b> Commands read them from a root-only file with <code>--password "$(cat …)"</code>, so nothing lands in shell history or a screenshot.</li>
+<li><b>Windows PowerShell will mangle your SSH commands.</b> It strips inner quotes and splits on pipes. I stopped fighting it: <code>scp</code> a script over, then run it with <code>bash</code>.</li>
+</ul>
+
+<h2>What came out of it</h2>
+<p>Everything I learned is open source, so the next operator doesn't spend the hours I did:</p>
+<ul>
+<li><a href="https://github.com/yoyoblair333-wq/clarke-validator-kit">clarke-validator-kit</a>: a one-command install with the fixes above, plus the watchdog, phone alerts, an <a href="https://github.com/yoyoblair333-wq/clarke-validator-kit/blob/main/docs/OPERATIONS.md">operations runbook</a>, and fenced active/standby failover with simulation tests.</li>
+<li><a href="index.html">Clarke Network Dashboard</a>: live validator set, stake, epochs and RPC latency, built to survive the public RPC's rate limits.</li>
+<li><a href="guide.html">A from-zero validator guide</a> and <a href="diagrams.html">architecture diagrams</a>.</li>
+</ul>
+
+<h2>If you're starting tomorrow</h2>
+<ol>
+<li>Size the box properly: 8 vCPU, 16 GB RAM, plus swap.</li>
+<li>Get a Conduit key and an LLM key before you start, not halfway through.</li>
+<li>Install patchelf, and run GenVM setup from the real folder.</li>
+<li>Put a watchdog on the webdriver from day one.</li>
+<li>Wire alerts to your phone. You won't stare at <code>journalctl</code> all day, and you shouldn't have to.</li>
+<li>Publish your validator identity, so delegators see a name and not a hex string.</li>
+</ol>
+<p>See you on the validator set.</p>
+<p>3books</p>

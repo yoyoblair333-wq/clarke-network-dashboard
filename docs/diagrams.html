@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GenLayer Clarke validator diagrams: architecture, staking roles, self-healing, failover</title><meta name="description" content="Four visual explainers for GenLayer Clarke validators: what runs on a validator server, how owner/operator/validator wallet/delegators relate, the self-healing loop, and fenced active/standby failover.">
+<link rel="icon" href="foreignriches-capital-512.jpg"><link rel="stylesheet" href="site.css?v=ebace8686f"></head>
+<body><div class="wrap">
+<header class="top"><a class="brand" href="stake.html"><img src="foreignriches-capital-512.jpg" alt="">ForeignRiches Capital</a>
+<nav class="links"><a href="index.html">Network dashboard</a><a href="guide.html">Validator guide</a><a href="diagrams.html">Diagrams</a><a href="research.html">Research</a><a href="blog-two-validators.html">Blog</a><a href="stake.html">Stake</a></nav></header>
+<h1>Clarke validators, drawn out</h1>
+<p class="lede">Four diagrams that explain what a GenLayer Clarke validator actually is: what runs on the box, who holds which key, how the node keeps itself alive, and how failover avoids double-signing. Free to reuse (MIT).</p>
+<p class="meta">By 3books (ForeignRiches Capital) · drawn from two production Clarke validators, December 2026</p>
+
+<h2>1. What runs on a validator server</h2>
+<figure>
+<svg viewBox="0 0 820 470" width="100%" role="img" aria-label="Validator server architecture">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#d9b25c"/></marker></defs>
+<rect x="20" y="20" width="520" height="430" rx="16" fill="#0a1a2b" stroke="#1c3550" stroke-width="2"/>
+<text x="40" y="50" fill="#97a6ba" font-size="14">Ubuntu server (8 vCPU / 16 GB, SSH-only firewall)</text>
+<rect x="50" y="70" width="300" height="200" rx="12" fill="#0d1f33" stroke="#d9b25c"/>
+<text x="66" y="98" fill="#f2d68a" font-size="16" font-weight="700">genlayer-node (systemd)</text>
+<text x="66" y="120" fill="#eef2f7" font-size="13">Restart=always · starts on boot</text>
+<rect x="66" y="134" width="268" height="58" rx="8" fill="#081626" stroke="#1c3550"/>
+<text x="80" y="158" fill="#eef2f7" font-size="13">Consensus client (operator key)</text>
+<text x="80" y="178" fill="#97a6ba" font-size="12">RPC :9151 · ops/metrics :9153 · admin :9155</text>
+<rect x="66" y="200" width="268" height="58" rx="8" fill="#081626" stroke="#1c3550"/>
+<text x="80" y="224" fill="#eef2f7" font-size="13">GenVM manager :3999</text>
+<text x="80" y="244" fill="#97a6ba" font-size="12">runs Intelligent Contracts</text>
+<rect x="370" y="70" width="150" height="120" rx="12" fill="#0d1f33" stroke="#1c3550"/>
+<text x="384" y="96" fill="#eef2f7" font-size="14" font-weight="700">webdriver</text>
+<text x="384" y="116" fill="#97a6ba" font-size="12">Docker container</text>
+<text x="384" y="136" fill="#97a6ba" font-size="12">headless Chrome</text>
+<text x="384" y="156" fill="#97a6ba" font-size="12">127.0.0.1:4444</text>
+<rect x="50" y="292" width="470" height="62" rx="10" fill="#081626" stroke="#1c3550"/>
+<text x="66" y="318" fill="#eef2f7" font-size="13">/opt/genlayer/node.env (mode 600)</text>
+<text x="66" y="338" fill="#97a6ba" font-size="12">Conduit RPC key · LLM key · node keystore password</text>
+<rect x="50" y="370" width="225" height="62" rx="10" fill="#081626" stroke="#3dd6b0"/>
+<text x="64" y="396" fill="#3dd6b0" font-size="13">cron: webdriver watchdog</text>
+<text x="64" y="416" fill="#97a6ba" font-size="12">every 5 min</text>
+<rect x="295" y="370" width="225" height="62" rx="10" fill="#081626" stroke="#3dd6b0"/>
+<text x="309" y="396" fill="#3dd6b0" font-size="13">cron: health monitor</text>
+<text x="309" y="416" fill="#97a6ba" font-size="12">every 5 min → ntfy</text>
+<line x1="334" y1="228" x2="370" y2="150" stroke="#d9b25c" stroke-width="2" marker-end="url(#a)"/>
+<rect x="600" y="70" width="200" height="70" rx="12" fill="#0d1f33" stroke="#1c3550"/>
+<text x="614" y="98" fill="#eef2f7" font-size="14" font-weight="700">Clarke chain RPC</text>
+<text x="614" y="120" fill="#97a6ba" font-size="12">Conduit, chain ID 4221</text>
+<rect x="600" y="170" width="200" height="70" rx="12" fill="#0d1f33" stroke="#1c3550"/>
+<text x="614" y="198" fill="#eef2f7" font-size="14" font-weight="700">LLM provider</text>
+<text x="614" y="220" fill="#97a6ba" font-size="12">e.g. OpenRouter</text>
+<rect x="600" y="270" width="200" height="70" rx="12" fill="#0d1f33" stroke="#1c3550"/>
+<text x="614" y="298" fill="#eef2f7" font-size="14" font-weight="700">The web</text>
+<text x="614" y="320" fill="#97a6ba" font-size="12">pages contracts read</text>
+<rect x="600" y="370" width="200" height="62" rx="12" fill="#0d1f33" stroke="#1c3550"/>
+<text x="614" y="396" fill="#eef2f7" font-size="14" font-weight="700">Your phone</text>
+<text x="614" y="416" fill="#97a6ba" font-size="12">ntfy push alerts</text>
+<line x1="350" y1="110" x2="598" y2="105" stroke="#d9b25c" stroke-width="2" marker-end="url(#a)"/>
+<line x1="350" y1="240" x2="598" y2="205" stroke="#d9b25c" stroke-width="2" marker-end="url(#a)"/>
+<line x1="520" y1="160" x2="598" y2="300" stroke="#d9b25c" stroke-width="2" marker-end="url(#a)"/>
+<line x1="520" y1="400" x2="598" y2="400" stroke="#d9b25c" stroke-width="2" marker-end="url(#a)"/>
+</svg>
+<figcaption>Only SSH is open inbound. The node talks out to the chain over Conduit (a key is required for the WebSocket), to an LLM provider for prompts, and to the web through the local headless Chrome. Two cron jobs watch the parts that systemd can't.</figcaption>
+</figure>
+
+<h2>2. Who holds what: owner, operator, validator wallet, delegators</h2>
+<figure>
+<svg viewBox="0 0 820 400" width="100%" role="img" aria-label="Staking roles">
+<defs><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#d9b25c"/></marker><marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#3dd6b0"/></marker></defs>
+<rect x="30" y="40" width="210" height="110" rx="14" fill="#0d1f33" stroke="#d9b25c" stroke-width="2"/>
+<text x="50" y="72" fill="#f2d68a" font-size="17" font-weight="700">Owner wallet</text>
+<text x="50" y="96" fill="#eef2f7" font-size="13">cold-ish · pays the stake</text>
+<text x="50" y="116" fill="#97a6ba" font-size="12">join · deposit · withdraw</text>
+<text x="50" y="134" fill="#97a6ba" font-size="12">set identity · set operator</text>
+<rect x="305" y="130" width="230" height="130" rx="14" fill="#0d1f33" stroke="#f2d68a" stroke-width="3"/>
+<text x="325" y="164" fill="#f2d68a" font-size="17" font-weight="700">Validator wallet</text>
+<text x="325" y="188" fill="#eef2f7" font-size="13">contract made at join</text>
+<text x="325" y="208" fill="#eef2f7" font-size="13">self-stake ≥ 42,000 GEN</text>
+<text x="325" y="228" fill="#eef2f7" font-size="13">+ delegated stake</text>
+<text x="325" y="248" fill="#97a6ba" font-size="12">public face: moniker, logo</text>
+<rect x="590" y="40" width="200" height="110" rx="14" fill="#0d1f33" stroke="#3dd6b0" stroke-width="2"/>
+<text x="610" y="72" fill="#3dd6b0" font-size="17" font-weight="700">Operator key</text>
+<text x="610" y="96" fill="#eef2f7" font-size="13">hot · on the node</text>
+<text x="610" y="116" fill="#97a6ba" font-size="12">signs consensus work</text>
+<text x="610" y="134" fill="#97a6ba" font-size="12">holds no stake</text>
+<rect x="30" y="260" width="210" height="110" rx="14" fill="#0d1f33" stroke="#1c3550" stroke-width="2"/>
+<text x="50" y="292" fill="#eef2f7" font-size="17" font-weight="700">Delegators</text>
+<text x="50" y="316" fill="#eef2f7" font-size="13">anyone · min 42 GEN</text>
+<text x="50" y="336" fill="#97a6ba" font-size="12">join · exit · claim</text>
+<text x="50" y="354" fill="#97a6ba" font-size="12">non-custodial</text>
+<rect x="590" y="260" width="200" height="110" rx="14" fill="#0d1f33" stroke="#1c3550" stroke-width="2"/>
+<text x="610" y="292" fill="#eef2f7" font-size="17" font-weight="700">Staking contract</text>
+<text x="610" y="316" fill="#97a6ba" font-size="11.5">0x711d…ffce2</text>
+<text x="610" y="336" fill="#97a6ba" font-size="12">epochs · validator set</text>
+<text x="610" y="354" fill="#97a6ba" font-size="12">bans · rewards</text>
+<line x1="240" y1="110" x2="303" y2="165" stroke="#d9b25c" stroke-width="2.5" marker-end="url(#b)"/>
+<text x="232" y="160" fill="#d9b25c" font-size="12">stake + control</text>
+<line x1="240" y1="310" x2="303" y2="235" stroke="#d9b25c" stroke-width="2.5" marker-end="url(#b)"/>
+<text x="196" y="252" fill="#d9b25c" font-size="12">delegate GEN</text>
+<line x1="590" y1="110" x2="537" y2="165" stroke="#3dd6b0" stroke-width="2.5" marker-end="url(#g)"/>
+<text x="548" y="160" fill="#3dd6b0" font-size="12">signs for</text>
+<line x1="537" y1="225" x2="590" y2="295" stroke="#d9b25c" stroke-width="2.5" marker-end="url(#b)"/>
+<text x="560" y="250" fill="#d9b25c" font-size="12">registered in</text>
+</svg>
+<figcaption>Keep the money key (owner) away from the signing key (operator). If the node server is compromised, the attacker gets a key that can sign but can't move your stake, and the owner can rotate the operator.</figcaption>
+</figure>
+
+<h2>3. The self-healing loop</h2>
+<figure>
+<svg viewBox="0 0 820 300" width="100%" role="img" aria-label="Self-healing loop">
+<defs><marker id="c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#d9b25c"/></marker></defs>
+<g font-size="13">
+<rect x="20" y="30" width="170" height="80" rx="12" fill="#0d1f33" stroke="#1c3550"/><text x="36" y="62" fill="#eef2f7" font-weight="700">Node crashes</text><text x="36" y="84" fill="#97a6ba">process exits</text>
+<rect x="250" y="30" width="200" height="80" rx="12" fill="#0d1f33" stroke="#3dd6b0"/><text x="266" y="62" fill="#3dd6b0" font-weight="700">systemd restarts it</text><text x="266" y="84" fill="#97a6ba">Restart=always</text>
+<rect x="20" y="170" width="170" height="90" rx="12" fill="#0d1f33" stroke="#1c3550"/><text x="36" y="202" fill="#eef2f7" font-weight="700">Chrome hangs</text><text x="36" y="224" fill="#97a6ba">container "unhealthy"</text><text x="36" y="244" fill="#97a6ba">but still running</text>
+<rect x="250" y="170" width="200" height="90" rx="12" fill="#0d1f33" stroke="#3dd6b0"/><text x="266" y="202" fill="#3dd6b0" font-weight="700">watchdog (5 min)</text><text x="266" y="224" fill="#97a6ba">docker restart</text><text x="266" y="244" fill="#97a6ba">genlayer-node-webdriver</text>
+<rect x="520" y="90" width="280" height="110" rx="12" fill="#0d1f33" stroke="#d9b25c"/><text x="536" y="122" fill="#f2d68a" font-weight="700">monitor (5 min) → phone</text><text x="536" y="146" fill="#eef2f7">DOWN · STALLED (15 min silent)</text><text x="536" y="168" fill="#eef2f7">RECOVERED · stake ≥ 42k</text><text x="536" y="188" fill="#97a6ba">alerts on change, not every run</text>
+</g>
+<line x1="190" y1="70" x2="248" y2="70" stroke="#d9b25c" stroke-width="2" marker-end="url(#c)"/>
+<line x1="190" y1="215" x2="248" y2="215" stroke="#d9b25c" stroke-width="2" marker-end="url(#c)"/>
+<line x1="450" y1="70" x2="518" y2="125" stroke="#d9b25c" stroke-width="2" marker-end="url(#c)"/>
+<line x1="450" y1="215" x2="518" y2="170" stroke="#d9b25c" stroke-width="2" marker-end="url(#c)"/>
+</svg>
+<figcaption>systemd only reacts when a process exits. A hung headless Chrome never exits; Docker marks it unhealthy and leaves it there. In our case that lasted about 46 hours. The watchdog closes that gap, and the monitor tells a human either way.</figcaption>
+</figure>
+
+<h2>4. Fenced failover: never sign from two places</h2>
+<figure>
+<svg viewBox="0 0 820 420" width="100%" role="img" aria-label="Failover decision flow">
+<defs><marker id="d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#d9b25c"/></marker></defs>
+<g font-size="13">
+<rect x="290" y="16" width="240" height="50" rx="10" fill="#0d1f33" stroke="#1c3550"/><text x="306" y="46" fill="#eef2f7">Standby checks primary (1 min)</text>
+<polygon points="410,92 540,132 410,172 280,132" fill="#0d1f33" stroke="#d9b25c"/><text x="350" y="128" fill="#eef2f7">active + logged</text><text x="356" y="146" fill="#eef2f7">in last 10 min?</text>
+<rect x="600" y="107" width="200" height="50" rx="10" fill="#0d1f33" stroke="#3dd6b0"/><text x="616" y="137" fill="#3dd6b0">yes → reset counter</text>
+<polygon points="410,198 540,238 410,278 280,238" fill="#0d1f33" stroke="#d9b25c"/><text x="345" y="234" fill="#eef2f7">5 failures</text><text x="345" y="252" fill="#eef2f7">in a row?</text>
+<rect x="20" y="213" width="200" height="50" rx="10" fill="#0d1f33" stroke="#1c3550"/><text x="36" y="243" fill="#97a6ba">no → wait, count +1</text>
+<rect x="250" y="300" width="320" height="50" rx="10" fill="#0d1f33" stroke="#d9b25c"/><text x="266" y="322" fill="#f2d68a">FENCE: SSH stop + mask primary,</text><text x="266" y="340" fill="#f2d68a">else Hetzner API power-off</text>
+<rect x="600" y="300" width="200" height="50" rx="10" fill="#0d1f33" stroke="#3dd6b0"/><text x="616" y="330" fill="#3dd6b0">confirmed → start standby</text>
+<rect x="20" y="300" width="200" height="50" rx="10" fill="#0d1f33" stroke="#ff7b7b"/><text x="36" y="322" fill="#ff7b7b">not confirmed → BLOCK</text><text x="36" y="340" fill="#ff7b7b">+ urgent alert</text>
+<rect x="250" y="370" width="320" height="40" rx="10" fill="#081626" stroke="#1c3550"/><text x="266" y="395" fill="#97a6ba">Failback is manual: stop standby first, then primary</text>
+</g>
+<line x1="410" y1="66" x2="410" y2="90" stroke="#d9b25c" stroke-width="2" marker-end="url(#d)"/>
+<line x1="540" y1="132" x2="598" y2="132" stroke="#d9b25c" stroke-width="2" marker-end="url(#d)"/>
+<line x1="410" y1="172" x2="410" y2="196" stroke="#d9b25c" stroke-width="2" marker-end="url(#d)"/>
+<line x1="280" y1="238" x2="222" y2="238" stroke="#d9b25c" stroke-width="2" marker-end="url(#d)"/>
+<line x1="410" y1="278" x2="410" y2="298" stroke="#d9b25c" stroke-width="2" marker-end="url(#d)"/>
+<line x1="570" y1="325" x2="598" y2="325" stroke="#d9b25c" stroke-width="2" marker-end="url(#d)"/>
+<line x1="250" y1="325" x2="222" y2="325" stroke="#d9b25c" stroke-width="2" marker-end="url(#d)"/>
+</svg>
+<figcaption>The rule that matters: the standby only starts after the primary is <i>proven</i> stopped. If that can't be proven, a few minutes of downtime is the safe outcome. Implementation and 17 simulation tests: <a href="https://github.com/yoyoblair333-wq/clarke-validator-kit/tree/main/failover">clarke-validator-kit/failover</a>.</figcaption>
+</figure>
+<footer>ForeignRiches Capital · GenLayer Clarke testnet validators · open source: <a href="https://github.com/yoyoblair333-wq/clarke-validator-kit">clarke-validator-kit</a> · <a href="https://github.com/yoyoblair333-wq/clarke-network-dashboard">dashboard source</a></footer>
+</div></body></html>

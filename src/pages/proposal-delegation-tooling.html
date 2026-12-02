@@ -1,0 +1,40 @@
+<!--TITLE: Proposal: a "Delegation & Validator Health Transparency" contribution type for GenLayer-->
+<!--DESC: Meta contribution proposing new Validator contribution paths: delegation/staking UX tooling, and validator health transparency (webdriver/GenVM liveness beyond process uptime).-->
+<h1>Proposal: two new Validator contribution types</h1>
+<p class="meta">Meta contribution · submitted by 3books (ForeignRiches Capital) · December 2026</p>
+<p class="lede">Clarke has a working validator set, but two things that decide whether a decentralized network stays healthy have no contribution path yet: helping ordinary holders <b>delegate</b>, and proving validators are <b>actually able to do their job</b>, not just running.</p>
+
+<h2>Proposal A: Delegation &amp; Staking UX</h2>
+<h3>The gap</h3>
+<p>Delegation needs a 42 GEN minimum and three contract calls (<code>delegatorJoin</code>, <code>delegatorExit</code>, <code>delegatorClaim</code>). Today a non-technical holder has no obvious way to choose a validator, delegate, see their position or claim. Stake therefore tends to pile up with operators people already know, which hurts decentralization.</p>
+<h3>What would qualify</h3>
+<ul>
+<li>Non-custodial staking front-ends: wallet connect, add the Clarke network, delegate, show positions, exit and claim.</li>
+<li>Validator comparison views built from on-chain data: identity, self-stake vs delegated, ban history, uptime.</li>
+<li>Delegator education: risks, the exit/claim lifecycle, how to pick a validator.</li>
+<li>CLI/SDK helpers for delegators and integrators.</li>
+</ul>
+<h3>Suggested points</h3>
+<p>50–600, weighted by real delegator usage and by whether the tool is validator-neutral. Tools that list every validator fairly should score higher than single-operator pages.</p>
+<h3>Example that exists today</h3>
+<p><a href="stake.html">ForeignRiches Capital staking page</a>: a non-custodial MetaMask flow for delegate, positions, withdraw and claim, plus an owner-only identity editor. A validator-neutral version is the natural next step.</p>
+
+<h2>Proposal B: Validator Health Transparency</h2>
+<h3>The gap</h3>
+<p>"Online" isn't the same as "able to validate". On Clarke we saw a validator stay up with systemd happy while its headless Chrome had been unhealthy for about 46 hours, so every web-reading contract failed with <code>WEBDRIVER_UNAVAILABLE</code>. Docker never restarted it, because <code>restart: unless-stopped</code> ignores health status. Process-uptime metrics can't see this failure.</p>
+<h3>What would qualify</h3>
+<ul>
+<li>Liveness probes that test the real pipeline: GenVM manager up, webdriver able to load a page, LLM provider reachable.</li>
+<li>Exporters and dashboards that publish those signals (opt-in) per validator.</li>
+<li>Self-healing and alerting tooling for each failure mode, with reproduction steps.</li>
+<li>Write-ups of real incidents with root cause and fix (post-mortems).</li>
+</ul>
+<h3>Suggested points</h3>
+<p>30–800, weighted by how many operators adopt the tool, and by verified incidents found or prevented.</p>
+
+<h2>Why both belong in the Validator track</h2>
+<ul>
+<li>They directly improve the two health numbers that matter before mainnet: how widely stake is spread, and how many validators can really execute Intelligent Contracts.</li>
+<li>Both are measurable: delegations made through a tool, operators who adopted a probe, incidents caught.</li>
+<li>Neither overlaps cleanly with existing types. "Network Dashboard" covers status display, not delegation flows. "Tooling for running a Validator" covers deployment, not health that delegators can see.</li>
+</ul>
