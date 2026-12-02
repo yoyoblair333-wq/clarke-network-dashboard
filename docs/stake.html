@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stake with ForeignRiches Capital · GenLayer Clarke validators</title>
+<meta name="description" content="Delegate GEN to ForeignRiches Capital validators on GenLayer Clarke. Non-custodial: you sign with your own wallet.">
+<meta property="og:title" content="Stake with ForeignRiches Capital">
+<meta property="og:description" content="GenLayer Clarke validators with dual-server failover, 24/7 monitoring and open-source tooling.">
+<meta property="og:image" content="foreignriches-capital.png">
+<link rel="icon" href="foreignriches-capital.png">
+<style>
+:root{--bg:#06111d;--panel:#0d1f33;--line:#1c3550;--text:#eef2f7;--muted:#97a6ba;--gold:#d9b25c;--gold2:#f2d68a;--ok:#3dd6b0;--bad:#ff7b7b}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--text);background:radial-gradient(1200px 600px at 50% -10%,#14344f,transparent),var(--bg)}
+a{color:var(--gold2)}.muted{color:var(--muted)}.small{font-size:13px}.mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+.wrap{max-width:980px;margin:0 auto;padding:24px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{display:flex;align-items:center;gap:12px;font-family:Georgia,'Times New Roman',serif;letter-spacing:.06em;font-size:20px}
+.brand img{width:44px;height:44px;border-radius:50%}
+button{font:inherit;border:1px solid var(--gold);background:transparent;color:var(--gold2);border-radius:10px;padding:9px 16px;cursor:pointer}
+button:hover{background:rgba(217,178,92,.12)}button.primary{background:linear-gradient(135deg,#f2d68a,#b8893a);color:#1a1205;border:0;font-weight:700}
+button.on{border-color:var(--ok);color:var(--ok)}button:disabled{opacity:.5;cursor:wait}
+.hero{display:grid;grid-template-columns:220px 1fr;gap:28px;align-items:center;margin:28px 0}
+.hero img{width:220px;height:220px;border-radius:50%;box-shadow:0 0 60px rgba(217,178,92,.25)}
+h1{font-family:Georgia,'Times New Roman',serif;font-size:36px;margin:0 0 8px;letter-spacing:.02em}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.pill{border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.row{display:flex;gap:12px;align-items:center}.mini{width:40px;height:40px;border-radius:50%}
+h3{margin:0;font-size:17px}h2{font-size:18px;margin:0 0 12px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.stats span{display:block;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+section{margin:22px 0}
+form{display:grid;gap:12px}label{display:grid;gap:5px;font-size:13px;color:var(--muted)}
+input,select{font:inherit;color:var(--text);background:#081626;border:1px solid var(--line);border-radius:10px;padding:10px}
+.pos{display:flex;justify-content:space-between;gap:12px;align-items:center;border-top:1px solid var(--line);padding:12px 0}.btns{display:flex;gap:8px}
+.idform{border-top:1px solid var(--line);padding-top:14px;margin-top:14px;grid-template-columns:1fr 1fr}.idform button{grid-column:1/-1}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);max-width:92vw;padding:12px 16px;border-radius:12px;background:#10263d;border:1px solid var(--line)}
+.toast.ok{border-color:var(--ok)}.toast.error{border-color:var(--bad)}
+ul.why{margin:0;padding-left:18px}ul.why li{margin:6px 0}
+footer{color:var(--muted);font-size:12px;margin:30px 0}
+@media(max-width:640px){.hero{grid-template-columns:1fr;text-align:center}.hero img{margin:0 auto;width:160px;height:160px}.idform{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><img src="foreignriches-capital.png" alt="">ForeignRiches Capital</div>
+    <button id="connect">Connect wallet</button>
+  </header>
+
+  <div class="hero">
+    <img src="foreignriches-capital.png" alt="ForeignRiches Capital crest">
+    <div>
+      <h1>Stake with ForeignRiches Capital</h1>
+      <div class="muted">Validators on the GenLayer Clarke testnet. You delegate from your own wallet and keep control the whole time. We never hold your GEN.</div>
+      <div class="pills"><span class="pill">Dual-server failover</span><span class="pill">24/7 monitoring &amp; alerts</span><span class="pill">Self-healing node</span><span class="pill">Open-source tooling</span></div>
+    </div>
+  </div>
+
+  <section><h2>Our validators</h2><div class="grid" id="vals"><div class="card muted">Loading from the staking contract…</div></div></section>
+
+  <section class="grid">
+    <div class="panel">
+      <h2>Delegate</h2>
+      <form id="delegateForm">
+        <label>Validator<select id="valSelect"></select></label>
+        <label>Amount (GEN)<input id="amount" inputmode="decimal" placeholder="42" value="42"></label>
+        <button class="primary" id="delegateBtn" type="submit">Delegate</button>
+        <div class="small muted"><span id="minNote"></span> <span id="bal"></span></div>
+      </form>
+    </div>
+    <div class="panel">
+      <h2>Why delegate here</h2>
+      <ul class="why small">
+        <li><b>Built not to go down:</b> a warm standby server takes over if the primary fails. It fences the primary first, so it never double-signs.</li>
+        <li><b>Watched around the clock:</b> health checks every 5 minutes with instant phone alerts, plus a watchdog that self-heals the GenVM webdriver.</li>
+        <li><b>Transparent:</b> the tooling we run is open source, and our status is public on the <a href="./">Clarke Network Dashboard</a>.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="panel"><h2>Your delegations</h2><div id="positions"><p class="muted">Connect your wallet to see your delegations, withdraw or claim.</p></div></section>
+
+  <section class="panel" id="owner" hidden></section>
+
+  <footer>
+    Testnet only: Clarke GEN has no monetary value, and rewards depend on the network and are not guaranteed. Withdrawals go through the protocol's unbonding period.
+    Staking contract <a class="mono" href="https://scan.testnet-chain.genlayer.com/address/0x711d111510Af2Bb35c3929b709677a1E9f8ffce2" target="_blank" rel="noopener">0x711d…fce2</a> ·
+    Tooling: <a href="https://github.com/yoyoblair333-wq/clarke-validator-kit">clarke-validator-kit</a> · Code for this page: <a href="https://github.com/yoyoblair333-wq/clarke-network-dashboard">github</a>
+  </footer>
+</div>
+<div id="toast" class="toast" hidden></div>
+<script src="stake.js?v=d5740935b8"></script>
+</body>
+</html>
