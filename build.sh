@@ -3,10 +3,12 @@
 # and wrap the static pages in src/pages/ with the shared header and footer.
 set -e
 npx esbuild src/app.js --bundle --minify --format=iife --target=es2020 --outfile=docs/app.js
+npx esbuild src/widget.js --bundle --minify --format=iife --target=es2020 --outfile=docs/widget.js
 npx esbuild src/stake.js --bundle --minify --format=iife --target=es2020 --outfile=docs/stake.js
 v=$(sha256sum docs/app.js | cut -c1-10); s=$(sha256sum docs/stake.js | cut -c1-10)
 sed "s#src=\"app.js\"#src=\"app.js?v=$v\"#" src/index.html > docs/index.html
 sed "s#src=\"stake.js\"#src=\"stake.js?v=$s\"#" src/stake.html > docs/stake.html
+w=$(sha256sum docs/widget.js | cut -c1-10); sed "s#src=\"widget.js\"#src=\"widget.js?v=$w\"#" src/widget.html > docs/widget.html
 cp src/site.css docs/site.css; c=$(sha256sum docs/site.css | cut -c1-10)
 for p in src/pages/*.html; do
   n=$(basename "$p")
