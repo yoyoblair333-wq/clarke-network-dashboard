@@ -8,7 +8,7 @@ const RPC = (new URLSearchParams(location.search).get('rpc')) || (() => { try { 
 const EXPLORER = 'https://scan.testnet-chain.genlayer.com';
 const STAKING = ABIS.staking;
 const REFRESH_MS = 60000;
-const HISTORY_KEY = 'clarke-dash-history-v1';
+const HISTORY_KEY = 'clarke-dash-history-v2';
 const UPTIME_KEY = 'clarke-dash-uptime-v1';
 
 const chain = { id: 4221, name: 'GenLayer Clarke Testnet', nativeCurrency: { name: 'GEN', symbol: 'GEN', decimals: 18 }, rpcUrls: { default: { http: [RPC] } } };
