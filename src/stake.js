@@ -59,7 +59,7 @@ async function loadValidators() {
 function renderValidators() {
   $('#vals').innerHTML = state.vals.map((v) => `
     <article class="card">
-      <div class="row"><img src="foreignriches-capital.png" alt="" class="mini"><div><h3>${esc(v.name)}</h3>
+      <div class="row"><img src="foreignriches-capital-512.jpg" alt="" class="mini"><div><h3>${esc(v.name)}</h3>
       <a class="mono small" href="${EXPLORER}/address/${v.address}" target="_blank" rel="noopener">${short(v.address)}</a></div></div>
       <div class="stats">
         <div><span>Status</span><b>${esc(v.status)}</b></div>
@@ -155,7 +155,7 @@ function renderOwnerTools() {
   const box = $('#owner');
   if (!mine.length) { box.hidden = true; return; }
   box.hidden = false;
-  const logo = new URL('foreignriches-capital.png', location.href).href;
+  const logo = new URL('foreignriches-capital-512.jpg', location.href).href;
   box.innerHTML = `<h2>Validator owner tools</h2><p class="muted small">You're connected with the owner wallet of ${mine.map((v) => esc(v.name)).join(', ')}. Publish its public profile on-chain (name, logo, links). This is one transaction, signed by you.</p>` +
     mine.map((v, i) => { const id = v.identity || {}; const idx = state.vals.indexOf(v); return `
     <form class="idform" data-v="${v.address}">
