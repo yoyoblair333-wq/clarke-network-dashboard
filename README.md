@@ -27,7 +27,7 @@ A live, real-time monitoring dashboard for the **GenLayer Clarke testnet** (chai
 
 - `viem` with batched JSON-RPC calls to `https://rpc.testnet-chain.genlayer.com`
 - Staking contract `0x711d111510Af2Bb35c3929b709677a1E9f8ffce2`, plus each validator wallet's `owner()`, `operator()` and `getIdentity()`. The ABIs and addresses are taken from the official `genlayer-js` SDK (`testnetClarke` chain).
-- Auto-refreshes every 20 seconds. Nothing is sent anywhere except read-only RPC calls.
+- Auto-refreshes every 60 seconds; calls are throttled with retry/backoff because the public RPC is rate-limited, and owner/operator/identity are cached for 30 min. You can paste your own Conduit RPC URL in the page for faster refreshes. Nothing is sent anywhere except read-only RPC calls.
 
 ## Run or build it yourself
 

@@ -29,7 +29,7 @@ table{width:100%;border-collapse:collapse}th,td{padding:9px 8px;border-bottom:1p
 th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em}.num{text-align:right;font-variant-numeric:tabular-nums}
 .name img{width:18px;height:18px;border-radius:50%;vertical-align:-4px;margin-right:6px}
 .st{padding:2px 8px;border-radius:999px;font-size:12px;white-space:nowrap;border:1px solid var(--line)}
-.st.active{color:var(--accent2);border-color:var(--accent2)}.st.pending{color:var(--accent)}.st.below-min{color:var(--warn);border-color:var(--warn)}.st.quarantined{color:var(--warn)}.st.banned{color:var(--bad);border-color:var(--bad)}
+.st.active{color:var(--accent2);border-color:var(--accent2)}.st.pending{color:var(--accent)}.st.below-min{color:var(--warn);border-color:var(--warn)}.st.quarantined{color:var(--warn)}.st.unknown{color:var(--muted)}.st.banned{color:var(--bad);border-color:var(--bad)}
 tr.watched{background:color-mix(in srgb,var(--accent) 10%,transparent)}.tag{font-size:11px;color:var(--accent);border:1px solid var(--accent);border-radius:6px;padding:0 5px}
 #err{background:color-mix(in srgb,var(--bad) 15%,transparent);border:1px solid var(--bad);border-radius:10px;padding:10px}
 .scroll{overflow-x:auto}footer{padding:0 24px 30px;color:var(--muted);font-size:12px}
@@ -59,6 +59,12 @@ tr.watched{background:color-mix(in srgb,var(--accent) 10%,transparent)}.tag{font
       <thead><tr><th>#</th><th>Validator</th><th>Status</th><th class="num">Self stake (GEN)</th><th class="num">Delegated (GEN)</th><th class="num">Pending deposit</th><th>Operator</th><th>Owner</th></tr></thead>
       <tbody id="rows"><tr><td colspan="8" class="muted">Loading validators from the staking contract…</td></tr></tbody>
     </table></div>
+  </section>
+  <section class="panel">
+    <h2>Faster refresh (optional)</h2>
+    <div class="muted small" id="rpcInfo"></div>
+    <div class="toolbar" style="margin-top:8px"><input id="rpcInput" size="60" placeholder="Your Conduit Clarke RPC URL with API key (stored only in this browser)"><button id="rpcSave">Save</button></div>
+    <div class="muted small">Get a free key at app.conduit.xyz → Nodes. Leave blank and press Save to go back to the public RPC.</div>
   </section>
 </main>
 <footer>
