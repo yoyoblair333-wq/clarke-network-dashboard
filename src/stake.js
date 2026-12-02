@@ -162,7 +162,7 @@ function renderOwnerTools() {
       <label>Name<input name="moniker" required maxlength="64" value="${esc(id.moniker || `${BRAND.name} | ${BRAND.roman[idx] || idx + 1}`)}"></label>
       <label>Logo URL<input name="logoUri" value="${esc(id.logoUri || logo)}"></label>
       <label>Website<input name="website" value="${esc(id.website || 'https://foreignriches.com')}"></label>
-      <label>Description<input name="description" maxlength="280" value="${esc(id.description || 'Institutional-grade GenLayer validators: dual-server failover, 24/7 monitoring and alerts, open-source tooling.')}"></label>
+      <label>Description<input name="description" maxlength="280" value="${esc(id.description || 'Institutional-grade GenLayer validators: 24/7 monitoring and alerts, self-healing nodes, open-source tooling.')}"></label>
       <label>Email<input name="email" value="${esc(id.email || 'info@foreignriches.com')}"></label>
       <label>X / Twitter<input name="twitter" value="${esc(id.twitter || '')}" placeholder="handle (optional)"></label>
       <label>Telegram<input name="telegram" value="${esc(id.telegram || '')}" placeholder="handle (optional)"></label>

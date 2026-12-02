@@ -65,7 +65,7 @@ ${Ml(h)}`);super(r.shortMessage,{cause:r,docsPath:o,metaMessages:[...r.metaMessa
       <label>Name<input name="moniker" required maxlength="64" value="${Te(s.moniker||`${w0.name} | ${w0.roman[i]||i+1}`)}"></label>
       <label>Logo URL<input name="logoUri" value="${Te(s.logoUri||r)}"></label>
       <label>Website<input name="website" value="${Te(s.website||"https://foreignriches.com")}"></label>
-      <label>Description<input name="description" maxlength="280" value="${Te(s.description||"Institutional-grade GenLayer validators: dual-server failover, 24/7 monitoring and alerts, open-source tooling.")}"></label>
+      <label>Description<input name="description" maxlength="280" value="${Te(s.description||"Institutional-grade GenLayer validators: 24/7 monitoring and alerts, self-healing nodes, open-source tooling.")}"></label>
       <label>Email<input name="email" value="${Te(s.email||"info@foreignriches.com")}"></label>
       <label>X / Twitter<input name="twitter" value="${Te(s.twitter||"")}" placeholder="handle (optional)"></label>
       <label>Telegram<input name="telegram" value="${Te(s.telegram||"")}" placeholder="handle (optional)"></label>

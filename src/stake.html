@@ -6,7 +6,7 @@
 <title>Stake with ForeignRiches Capital · GenLayer Clarke validators</title>
 <meta name="description" content="Delegate GEN to ForeignRiches Capital validators on GenLayer Clarke. Non-custodial: you sign with your own wallet.">
 <meta property="og:title" content="Stake with ForeignRiches Capital">
-<meta property="og:description" content="GenLayer Clarke validators with dual-server failover, 24/7 monitoring and open-source tooling.">
+<meta property="og:description" content="GenLayer Clarke validators with 24/7 monitoring, self-healing nodes and open-source tooling.">
 <meta property="og:image" content="foreignriches-capital.png">
 <link rel="icon" href="foreignriches-capital.png">
 <style>
@@ -53,7 +53,7 @@ footer{color:var(--muted);font-size:12px;margin:30px 0}
     <div>
       <h1>Stake with ForeignRiches Capital</h1>
       <div class="muted">Validators on the GenLayer Clarke testnet. You delegate from your own wallet and keep control the whole time. We never hold your GEN.</div>
-      <div class="pills"><span class="pill">Dual-server failover</span><span class="pill">24/7 monitoring &amp; alerts</span><span class="pill">Self-healing node</span><span class="pill">Open-source tooling</span></div>
+      <div class="pills"><span class="pill">Two independent servers</span><span class="pill">24/7 monitoring &amp; alerts</span><span class="pill">Self-healing node</span><span class="pill">Open-source tooling</span></div>
     </div>
   </div>
 
@@ -72,7 +72,7 @@ footer{color:var(--muted);font-size:12px;margin:30px 0}
     <div class="panel">
       <h2>Why delegate here</h2>
       <ul class="why small">
-        <li><b>Built not to go down:</b> a warm standby server takes over if the primary fails. It fences the primary first, so it never double-signs.</li>
+        <li><b>Built not to go down:</b> each node auto-restarts on crash and on reboot, and we wrote open-source <a href="https://github.com/yoyoblair333-wq/clarke-validator-kit/tree/main/failover">failover tooling</a> that fences a failed node before a standby takes over, so the key never double-signs.</li>
         <li><b>Watched around the clock:</b> health checks every 5 minutes with instant phone alerts, plus a watchdog that self-heals the GenVM webdriver.</li>
         <li><b>Transparent:</b> the tooling we run is open source, and our status is public on the <a href="./">Clarke Network Dashboard</a>.</li>
       </ul>
