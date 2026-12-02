@@ -1,0 +1,133 @@
+<!-- ForeignRiches Capital: GenLayer validators page. Paste into one Elementor "HTML" widget (or a Gutenberg "Custom HTML" block) on a full-width / canvas page. Everything is scoped under .frv so it won't affect the rest of the site. -->
+<style>
+.frv{--bg:#06111d;--panel:#0d1f33;--line:#1c3550;--text:#eef2f7;--muted:#a3b1c4;--gold:#d9b25c;--gold2:#f2d68a;--ok:#3dd6b0;
+  background:radial-gradient(1200px 600px at 50% -10%,#14344f,transparent),var(--bg);color:var(--text);
+  font:16px/1.65 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;padding:0}
+.frv *{box-sizing:border-box}
+.frv a{color:var(--gold2)}
+.frv .w{max-width:1040px;margin:0 auto;padding:56px 22px}
+.frv h1,.frv h2,.frv h3{font-family:Georgia,'Times New Roman',serif;color:var(--text);letter-spacing:.01em;margin:0}
+.frv h1{font-size:44px;line-height:1.15;margin:10px 0 14px}
+.frv h2{font-size:30px;margin:0 0 14px}
+.frv h3{font-size:19px;margin:0 0 6px}
+.frv p{margin:0 0 12px}
+.frv .eyebrow{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:5px 14px;font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold2)}
+.frv .lede{color:var(--muted);font-size:18.5px;max-width:640px}
+.frv .hero{display:grid;grid-template-columns:1.25fr 1fr;gap:40px;align-items:center}
+.frv .crest{width:100%;max-width:360px;border-radius:50%;box-shadow:0 0 90px rgba(217,178,92,.28);display:block;margin:0 auto}
+.frv .btns{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+.frv .btn{display:inline-block;text-decoration:none;border-radius:12px;padding:13px 22px;font-weight:700;border:1px solid var(--gold);color:var(--gold2)}
+.frv .btn.primary{background:linear-gradient(135deg,#f2d68a,#b8893a);color:#1a1205;border:0}
+.frv .btn:hover{filter:brightness(1.08)}
+.frv .pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.frv .pill{border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13px;color:var(--muted)}
+.frv .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.frv .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px}
+.frv .card p{color:var(--muted);font-size:15px}
+.frv .val{display:flex;gap:14px;align-items:center;margin-bottom:12px}
+.frv .val img{width:52px;height:52px;border-radius:50%}
+.frv .mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;word-break:break-all;color:var(--muted)}
+.frv .tag{display:inline-block;font-size:12px;border-radius:999px;padding:2px 10px;border:1px solid var(--line);color:var(--muted)}
+.frv .tag.ok{border-color:var(--ok);color:var(--ok)}
+.frv .sec{border-top:1px solid var(--line)}
+.frv ol.steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.frv ol.steps li{counter-increment:s;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px 16px 62px;position:relative}
+.frv ol.steps li:before{content:counter(s);position:absolute;left:18px;top:15px;width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#f2d68a,#b8893a);color:#1a1205;font-weight:800;display:flex;align-items:center;justify-content:center}
+.frv details{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:10px 0}
+.frv summary{cursor:pointer;font-weight:600}
+.frv details p{color:var(--muted);margin-top:10px}
+.frv .fine{color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:18px}
+@media(max-width:760px){.frv h1{font-size:33px}.frv .hero{grid-template-columns:1fr}.frv .crest{max-width:230px}.frv .w{padding:40px 18px}}
+</style>
+
+<div class="frv">
+
+<section class="w hero">
+  <div>
+    <span class="eyebrow">GenLayer Validators</span>
+    <h1>ForeignRiches Capital</h1>
+    <p class="lede">We run independent validators on GenLayer's Clarke testnet, the network where AI-powered "Intelligent Contracts" reach agreement. Our nodes are monitored around the clock, repair themselves, and are built on tooling we publish openly.</p>
+    <div class="btns">
+      <a class="btn primary" href="https://yoyoblair333-wq.github.io/clarke-network-dashboard/stake.html" target="_blank" rel="noopener">Stake with us</a>
+      <a class="btn" href="https://yoyoblair333-wq.github.io/clarke-network-dashboard/" target="_blank" rel="noopener">Live network dashboard</a>
+    </div>
+    <div class="pills"><span class="pill">Non-custodial delegation</span><span class="pill">24/7 monitoring &amp; alerts</span><span class="pill">Self-healing nodes</span><span class="pill">Open-source tooling</span></div>
+  </div>
+  <img class="crest" src="https://foreignriches.com/wp-content/uploads/2026/12/foreignriches-capital-crest.jpg" alt="ForeignRiches Capital crest">
+</section>
+
+<section class="sec"><div class="w">
+  <h2>Our validators</h2>
+  <p class="lede">Two validators, each on its own server. Their names, logo and links are published on-chain, so you can verify who you're delegating to.</p>
+  <div class="grid" style="margin-top:18px">
+    <div class="card">
+      <div class="val"><img src="https://foreignriches.com/wp-content/uploads/2026/12/foreignriches-capital-crest.jpg" alt=""><div><h3>ForeignRiches Capital | I</h3><span class="tag ok">Registered · min. self-stake met</span></div></div>
+      <p class="mono">0x0C1200dEDB4B2663a9ff082EFfC7183BA652d261</p>
+      <p><a href="https://scan.testnet-chain.genlayer.com/address/0x0C1200dEDB4B2663a9ff082EFfC7183BA652d261" target="_blank" rel="noopener">View on explorer</a> · <a href="https://yoyoblair333-wq.github.io/clarke-network-dashboard/stake.html" target="_blank" rel="noopener">Delegate</a></p>
+    </div>
+    <div class="card">
+      <div class="val"><img src="https://foreignriches.com/wp-content/uploads/2026/12/foreignriches-capital-crest.jpg" alt=""><div><h3>ForeignRiches Capital | II</h3><span class="tag">Registered · self-stake top-up pending</span></div></div>
+      <p class="mono">0x74BA5d8A0dc03c48BC2dD102C716816D400ADF7F</p>
+      <p><a href="https://scan.testnet-chain.genlayer.com/address/0x74BA5d8A0dc03c48BC2dD102C716816D400ADF7F" target="_blank" rel="noopener">View on explorer</a> · <a href="https://yoyoblair333-wq.github.io/clarke-network-dashboard/?watch=0x0C1200dEDB4B2663a9ff082EFfC7183BA652d261,0x74BA5d8A0dc03c48BC2dD102C716816D400ADF7F" target="_blank" rel="noopener">Live status</a></p>
+    </div>
+  </div>
+</div></section>
+
+<section class="sec"><div class="w">
+  <h2>How we run them</h2>
+  <div class="grid" style="margin-top:14px">
+    <div class="card"><h3>Watched 24/7</h3><p>Every 5 minutes a monitor checks each node. If one goes down, stalls, or recovers, we get a push alert on our phones.</p></div>
+    <div class="card"><h3>Self-healing</h3><p>The node restarts itself if it crashes. A watchdog also catches the failure most setups miss: the built-in web browser hanging while the node still looks "up".</p></div>
+    <div class="card"><h3>Keys kept apart</h3><p>The wallet that controls the stake is kept off the node. The node only holds a signing key, which can't move funds.</p></div>
+    <div class="card"><h3>Verified installs</h3><p>Every node release is checked against its published checksum before it runs, and we upgrade side by side so rollback takes one step.</p></div>
+  </div>
+</div></section>
+
+<section class="sec"><div class="w">
+  <h2>How delegation works</h2>
+  <p class="lede">Delegating means adding your GEN to a validator's stake. You keep control: your GEN goes into the network's staking contract, not to us, and you sign every step in your own wallet.</p>
+  <ol class="steps" style="margin-top:18px">
+    <li><b>Open the staking page and connect MetaMask.</b> It adds the GenLayer Clarke network (chain ID 4221) to your wallet for you.</li>
+    <li><b>Choose a ForeignRiches Capital validator and enter at least 42 GEN.</b> That's the network's minimum delegation.</li>
+    <li><b>Confirm in your wallet.</b> Your position then shows on the staking page.</li>
+    <li><b>Leave whenever you want.</b> Withdraw from the same page, then claim your GEN once the network makes it available.</li>
+  </ol>
+  <div class="btns"><a class="btn primary" href="https://yoyoblair333-wq.github.io/clarke-network-dashboard/stake.html" target="_blank" rel="noopener">Go to the staking page</a></div>
+</div></section>
+
+<section class="sec"><div class="w">
+  <h2>Built in the open</h2>
+  <p class="lede">We publish what we learn so the whole network gets stronger.</p>
+  <div class="grid" style="margin-top:14px">
+    <div class="card"><h3>Validator kit</h3><p>One-command setup, watchdog, phone alerts, an operations runbook and fenced failover, all open source.</p><p><a href="https://github.com/yoyoblair333-wq/clarke-validator-kit" target="_blank" rel="noopener">GitHub →</a></p></div>
+    <div class="card"><h3>Network dashboard</h3><p>A live view of every Clarke validator: status, stake, epochs, block time and RPC health.</p><p><a href="https://yoyoblair333-wq.github.io/clarke-network-dashboard/" target="_blank" rel="noopener">Open →</a></p></div>
+    <div class="card"><h3>Research</h3><p>An on-chain study of all 47 Clarke validators: how stake is spread, how much has been delegated, and key safety.</p><p><a href="https://yoyoblair333-wq.github.io/clarke-network-dashboard/research.html" target="_blank" rel="noopener">Read →</a></p></div>
+    <div class="card"><h3>Guides</h3><p>A step-by-step guide to running a validator from scratch, plus diagrams of how a validator works.</p><p><a href="https://yoyoblair333-wq.github.io/clarke-network-dashboard/guide.html" target="_blank" rel="noopener">Read →</a></p></div>
+  </div>
+</div></section>
+
+<section class="sec"><div class="w">
+  <h2>Verify us yourself</h2>
+  <p class="lede">You shouldn't have to take our word for anything. Here's how to check each claim on this page.</p>
+  <div class="grid" style="margin-top:14px">
+    <div class="card"><h3>On-chain identity</h3><p>Open either validator address on the GenLayer explorer. Its published name is "ForeignRiches Capital", with this crest and foreignriches.com as the website, all set by our own owner wallet.</p></div>
+    <div class="card"><h3>Same people, public code</h3><p>The staking page, dashboard and validator kit are all published under one GitHub account, <a href="https://github.com/yoyoblair333-wq" target="_blank" rel="noopener">yoyoblair333-wq</a>, so you can read the code before you connect a wallet.</p></div>
+    <div class="card"><h3>Network contributions</h3><p>Our work is reported publicly, including a test-suite issue filed with GenLayer Labs (<a href="https://github.com/genlayerlabs/genlayer-fee-distribution-simulator/issues/41" target="_blank" rel="noopener">issue #41</a>) and an open study of the whole validator set.</p></div>
+    <div class="card"><h3>Your wallet, your call</h3><p>The staking page only asks your wallet to sign the network's own staking calls. Check the contract address in MetaMask before you confirm: <span class="mono">0x711d111510Af2Bb35c3929b709677a1E9f8ffce2</span>.</p></div>
+  </div>
+</div></section>
+
+<section class="sec"><div class="w">
+  <h2>Questions</h2>
+  <details><summary>What is GenLayer?</summary><p>GenLayer is a blockchain whose "Intelligent Contracts" can read the web and use AI models. Validators like ours each run the work independently and the network agrees on the result. Clarke is its current testnet.</p></details>
+  <details><summary>Can you access my GEN?</summary><p>No. Delegation goes through GenLayer's staking contract from your own wallet. We never hold your tokens, and only you can withdraw your position.</p></details>
+  <details><summary>Will I earn rewards?</summary><p>Clarke is a testnet, and testnet GEN has no market value. Rewards and penalties follow the network's rules, which can change before mainnet. We make no promises about returns.</p></details>
+  <details><summary>What are the risks?</summary><p>Like any validator, ours could be penalized by the network if it's offline or misbehaves, and that can affect delegated stake. Our monitoring and self-healing setup exists to keep that risk low.</p></details>
+  <details><summary>How do I reach you?</summary><p>Email <a href="mailto:info@foreignriches.com">info@foreignriches.com</a>.</p></details>
+</div></section>
+
+<div class="w" style="padding-top:0">
+  <p class="fine">ForeignRiches Capital operates validators on the GenLayer Clarke testnet. This page is information, not financial or investment advice. Testnet tokens have no monetary value. ForeignRiches Capital is not affiliated with or endorsed by the GenLayer Foundation. See our <a href="https://foreignriches.com/risk-disclosure/">Risk Disclosure</a>, <a href="https://foreignriches.com/terms-of-service/">Terms of Service</a> and <a href="https://foreignriches.com/privacy-policy/">Privacy Policy</a>, or <a href="https://foreignriches.com/contact/">contact us</a>.</p>
+</div>
+
+</div>
