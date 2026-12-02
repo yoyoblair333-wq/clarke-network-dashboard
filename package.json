@@ -1,0 +1,1 @@
+{ "name": "clarke-network-dashboard", "private": true, "scripts": { "build": "./build.sh" }, "devDependencies": { "esbuild": "^0.24.0", "viem": "^2.21.0" } }
