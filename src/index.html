@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GenLayer Clarke Network Dashboard</title>
+<meta name="description" content="Live validator status, stake, epochs, block time, throughput and RPC latency for the GenLayer Clarke testnet.">
+<style>
+:root{--bg:#0c0f14;--panel:#141922;--line:#232a36;--text:#e7ebf2;--muted:#8b95a7;--accent:#7c9cff;--accent2:#3dd6b0;--warn:#f5b84b;--bad:#ff6b6b}
+@media (prefers-color-scheme: light){:root{--bg:#f6f7fb;--panel:#fff;--line:#e3e6ee;--text:#151a23;--muted:#5f6b7e;--accent:#3b5bdb;--accent2:#0ca678;--warn:#d9480f;--bad:#e03131}}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+header{padding:20px 24px 8px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between}
+h1{font-size:20px;margin:0}h2{font-size:15px;margin:0 0 10px}
+main{padding:8px 24px 40px;display:grid;gap:16px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}.v{font-size:22px;font-weight:650;margin:4px 0}.s{color:var(--muted);font-size:12px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.spark{width:100%;height:48px;display:block;margin:4px 0 12px}
+#history{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.muted{color:var(--muted)}.small{font-size:12px}.mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.chip{border:1px solid var(--line);background:transparent;color:var(--text);border-radius:999px;padding:5px 11px;cursor:pointer}.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+input,select,button{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+button{cursor:pointer}
+table{width:100%;border-collapse:collapse}th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em}.num{text-align:right;font-variant-numeric:tabular-nums}
+.name img{width:18px;height:18px;border-radius:50%;vertical-align:-4px;margin-right:6px}
+.st{padding:2px 8px;border-radius:999px;font-size:12px;white-space:nowrap;border:1px solid var(--line)}
+.st.active{color:var(--accent2);border-color:var(--accent2)}.st.pending{color:var(--accent)}.st.below-min{color:var(--warn);border-color:var(--warn)}.st.quarantined{color:var(--warn)}.st.banned{color:var(--bad);border-color:var(--bad)}
+tr.watched{background:color-mix(in srgb,var(--accent) 10%,transparent)}.tag{font-size:11px;color:var(--accent);border:1px solid var(--accent);border-radius:6px;padding:0 5px}
+#err{background:color-mix(in srgb,var(--bad) 15%,transparent);border:1px solid var(--bad);border-radius:10px;padding:10px}
+.scroll{overflow-x:auto}footer{padding:0 24px 30px;color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <h1>GenLayer Clarke Network Dashboard</h1>
+  <div class="muted small" id="updated">Loading…</div>
+</header>
+<main>
+  <div id="err" hidden></div>
+  <section class="kpis" id="kpis"></section>
+  <section class="two">
+    <div class="panel"><h2>Recent blocks</h2><div id="blockChart"></div></div>
+    <div class="panel"><h2>History (saved in your browser)</h2><div id="history"></div></div>
+  </section>
+  <section class="panel">
+    <h2>Validators</h2>
+    <div class="toolbar" id="statusBar"></div>
+    <div class="toolbar">
+      <input id="search" placeholder="Search name, validator, owner or operator…" size="38">
+      <select id="sort"><option value="stake">Sort: total stake</option><option value="name">Sort: name</option><option value="status">Sort: status</option></select>
+      <span class="muted small" id="watchHint"></span>
+    </div>
+    <div class="scroll"><table>
+      <thead><tr><th>#</th><th>Validator</th><th>Status</th><th class="num">Self stake (GEN)</th><th class="num">Delegated (GEN)</th><th class="num">Pending deposit</th><th>Operator</th><th>Owner</th></tr></thead>
+      <tbody id="rows"><tr><td colspan="8" class="muted">Loading validators from the staking contract…</td></tr></tbody>
+    </table></div>
+  </section>
+</main>
+<footer>
+  Reads live from the public Clarke RPC (rpc.testnet-chain.genlayer.com) and the staking contract. No backend, no tracking.
+  Status comes from on-chain data: <b>Active</b> = in the selectable validator set; <b>Pending activation</b> = joined with enough stake, waiting for the next epoch; <b>Below min stake</b> = self stake under the validator minimum; <b>Quarantined</b>/<b>Banned</b> from the staking contract.
+  Open source: <a href="https://github.com/yoyoblair333-wq/clarke-network-dashboard">github.com/yoyoblair333-wq/clarke-network-dashboard</a>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>

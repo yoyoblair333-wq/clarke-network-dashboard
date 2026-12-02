@@ -1,0 +1,43 @@
+# GenLayer Clarke Network Dashboard
+
+A live, real-time monitoring dashboard for the **GenLayer Clarke testnet** (chainId 4221). It is a single static page with no backend. It reads straight from the public Clarke RPC and the on-chain staking contract.
+
+**Live:** https://yoyoblair333-wq.github.io/clarke-network-dashboard/
+
+## What it shows
+
+**Network**
+- Latest block, average block time and transactions per block over the last 30 blocks, with sparklines
+- Throughput (tx/s) and RPC latency
+- Current epoch, epoch minimum length, finalized epoch, and how many validators are in the epoch
+- Validator and delegator minimum stake
+- RPC availability (%) measured from your browser
+
+**Validators** (every validator that has joined, from `getValidatorsJoined`)
+- Name and logo from the on-chain validator identity, plus the validator, operator and owner addresses
+- **Status**: Active (in the selectable set), Pending activation, Below minimum stake, Quarantined, or Banned
+- Self stake, delegated stake, delegator count and pending deposits
+- Search, status filters with counts, and sorting
+- **Watch your own validators:** add `?watch=0xValidator,0xOwner` to the URL to pin and highlight them
+
+**History**
+- Every refresh saves a snapshot in your browser (active validators, total stake, epoch, block time, RPC latency). This builds historical charts over time and can be exported as **CSV**.
+
+## How it works
+
+- `viem` with batched JSON-RPC calls to `https://rpc.testnet-chain.genlayer.com`
+- Staking contract `0x711d111510Af2Bb35c3929b709677a1E9f8ffce2`, plus each validator wallet's `owner()`, `operator()` and `getIdentity()`. The ABIs and addresses are taken from the official `genlayer-js` SDK (`testnetClarke` chain).
+- Auto-refreshes every 20 seconds. Nothing is sent anywhere except read-only RPC calls.
+
+## Run or build it yourself
+
+```bash
+npm i viem esbuild
+npx esbuild src/app.js --bundle --minify --format=iife --outfile=docs/app.js
+cp src/index.html docs/index.html
+# open docs/index.html, or serve the docs/ folder (GitHub Pages: Settings → Pages → main /docs)
+```
+
+## License
+
+MIT
