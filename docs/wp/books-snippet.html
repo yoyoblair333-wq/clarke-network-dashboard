@@ -32,6 +32,29 @@
 .frb ul.facts{margin:6px 0 0;padding-left:18px;color:var(--muted)}.frb ul.facts li{margin:4px 0}
 .frb .fine{color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:18px}
 @media(max-width:700px){.frb h1{font-size:32px}.frb .author{grid-template-columns:1fr}.frb .w{padding:40px 18px}}
+
+/* --- graphics upgrade --- */
+.frb .hero2{display:grid;grid-template-columns:1.05fr 1fr;gap:30px;align-items:center}
+.frb .fan{position:relative;height:420px;perspective:1400px}
+.frb .fan img{position:absolute;top:40px;width:200px;aspect-ratio:5/8;object-fit:cover;border-radius:3px 7px 7px 3px;box-shadow:24px 30px 50px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.06);transition:transform .5s}
+.frb .fan img:nth-child(1){left:0;transform:rotateY(28deg) rotateZ(-8deg) translateZ(-60px)}
+.frb .fan img:nth-child(2){left:16%;transform:rotateY(20deg) rotateZ(-4deg) translateZ(-20px)}
+.frb .fan img:nth-child(3){left:32%;transform:rotateY(10deg) translateZ(30px);top:20px;z-index:3}
+.frb .fan img:nth-child(4){left:48%;transform:rotateY(-6deg) rotateZ(4deg) translateZ(0)}
+.frb .fan img:nth-child(5){left:62%;transform:rotateY(-16deg) rotateZ(8deg) translateZ(-50px)}
+.frb .fan:hover img:nth-child(3){transform:rotateY(0) translateZ(70px) scale(1.04)}
+.frb .fan:before{content:"";position:absolute;left:10%;right:5%;bottom:20px;height:60px;background:radial-gradient(closest-side,rgba(217,178,92,.35),transparent);filter:blur(10px)}
+.frb .stats{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.frb .stat{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:rgba(13,26,44,.7)}
+.frb .stat b{display:block;font-family:Georgia,serif;font-size:22px;color:var(--gold2)}.frb .stat span{font-size:12.5px;color:var(--muted);letter-spacing:.04em}
+.frb .b3d{perspective:900px;display:block;padding:6px 10px 14px 4px}
+.frb .b3d .cover{transform:rotateY(-16deg);transform-origin:left center;border-radius:2px 6px 6px 2px;box-shadow:16px 18px 30px rgba(0,0,0,.6),inset 6px 0 10px rgba(0,0,0,.35);transition:transform .45s ease,box-shadow .45s ease}
+.frb .book:hover .b3d .cover{transform:rotateY(-4deg) translateY(-4px);box-shadow:22px 26px 44px rgba(0,0,0,.7),0 0 40px rgba(217,178,92,.18)}
+.frb .b3d{position:relative}.frb .b3d:after{content:"";position:absolute;left:4px;top:6px;bottom:14px;width:10px;background:linear-gradient(90deg,rgba(255,255,255,.18),rgba(0,0,0,.25));border-radius:2px 0 0 2px;pointer-events:none}
+.frb .book{background:linear-gradient(180deg,#112239,#0b1626);transition:border-color .3s,transform .3s}
+.frb .book:hover{border-color:#3a5a85;transform:translateY(-3px)}
+.frb h2{display:flex;align-items:center;gap:12px}.frb h2:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--gold),transparent);opacity:.5}
+@media(max-width:820px){.frb .hero2{grid-template-columns:1fr}.frb .fan{height:330px}.frb .fan img{width:150px}}
 </style>
 
 <div class="frb">
@@ -46,31 +69,31 @@
   <p class="lede">The Assassin's Blueprint series, a complete visual system for trading futures and forex taught one idea at a time, plus the two-book Wall Street Code forex method.</p>
   <div class="shelf">
     <div class="book">
-      <img class="cover" src="__COVER_assassins-field-manual__" alt="The Assassin's Blueprint: The Field Manual cover" loading="lazy">
+      <span class="b3d"><img class="cover" src="__COVER_assassins-field-manual__" alt="The Assassin's Blueprint: The Field Manual cover" loading="lazy"></span>
       <h3>The Assassin's Blueprint: The Field Manual</h3><span class="tag live">On Amazon</span>
       <p>The reference: every concept as an illustrated plate, bullish and bearish, from the first candle to a complete trading model.</p>
       <a class="btn primary" href="https://www.amazon.com/s?k=The+Assassin%27s+Blueprint+Blair+White&amp;i=stripbooks" target="_blank" rel="noopener">Find on Amazon</a>
     </div>
     <div class="book">
-      <img class="cover" src="__COVER_assassins-first-steps__" alt="The Assassin's Blueprint: First Steps cover" loading="lazy">
+      <span class="b3d"><img class="cover" src="__COVER_assassins-first-steps__" alt="The Assassin's Blueprint: First Steps cover" loading="lazy"></span>
       <h3>The Assassin's Blueprint: First Steps</h3><span class="tag live">On Amazon</span>
       <p>Click by click from zero: your first chart, the tools, sessions and practice trades. Start here if you've never opened a chart.</p>
       <a class="btn primary" href="https://www.amazon.com/s?k=The+Assassin%27s+Blueprint%3A+First+Steps+Blair+White&amp;i=stripbooks" target="_blank" rel="noopener">Find on Amazon</a>
     </div>
     <div class="book">
-      <img class="cover" src="__COVER_assassins-workbook__" alt="The Assassin's Blueprint: The Workbook cover" loading="lazy">
+      <span class="b3d"><img class="cover" src="__COVER_assassins-workbook__" alt="The Assassin's Blueprint: The Workbook cover" loading="lazy"></span>
       <h3>The Assassin's Blueprint: The Workbook</h3><span class="tag live">On Amazon</span>
       <p>Fifty-seven lessons with drawn examples, unmarked practice charts and answer keys, so you learn to spot setups yourself.</p>
       <a class="btn primary" href="https://www.amazon.com/s?k=The+Assassin%27s+Blueprint%3A+The+Workbook+Blair+White&amp;i=stripbooks" target="_blank" rel="noopener">Find on Amazon</a>
     </div>
     <div class="book">
-      <img class="cover" src="__COVER_wall-street-code-1__" alt="Wall Street Code: The Method cover" loading="lazy">
+      <span class="b3d"><img class="cover" src="__COVER_wall-street-code-1__" alt="Wall Street Code: The Method cover" loading="lazy"></span>
       <h3>Wall Street Code: The Method</h3><span class="tag live">On Amazon</span>
       <p>Book 1. Forex price action and day trading, laid out as one complete method from the ground up.</p>
       <a class="btn primary" href="https://www.amazon.com/s?k=Wall+Street+Code%3A+The+Method+Blair+White&amp;i=stripbooks" target="_blank" rel="noopener">Find on Amazon</a>
     </div>
     <div class="book">
-      <img class="cover" src="__COVER_wall-street-code-2__" alt="Wall Street Code: Execution &amp; Mastery cover" loading="lazy">
+      <span class="b3d"><img class="cover" src="__COVER_wall-street-code-2__" alt="Wall Street Code: Execution &amp; Mastery cover" loading="lazy"></span>
       <h3>Wall Street Code: Execution &amp; Mastery</h3><span class="tag live">On Amazon</span>
       <p>Book 2. Turning the method into execution: entries, management and the habits that make it repeatable.</p>
       <a class="btn primary" href="https://www.amazon.com/s?k=Wall+Street+Code+Execution+Mastery+Blair+White&amp;i=stripbooks" target="_blank" rel="noopener">Find on Amazon</a>
@@ -83,55 +106,55 @@
   <p class="lede">The Now What? Playbooks: calm, step-by-step guides for the moments when money gets complicated.</p>
   <div class="shelf">
     <div class="book">
-      <img class="cover" src="__COVER_charitable-trust-playbook__" alt="The Charitable Trust Playbook cover" loading="lazy">
+      <span class="b3d"><img class="cover" src="__COVER_charitable-trust-playbook__" alt="The Charitable Trust Playbook cover" loading="lazy"></span>
       <h3>The Charitable Trust Playbook</h3><span class="tag live">On Amazon</span>
       <p>Every type of charitable remainder and lead trust, the rules that trip people up, and the documents needed at each step.</p>
       <a class="btn primary" href="https://www.amazon.com/s?k=The+Charitable+Trust+Playbook+Blair+White&amp;i=stripbooks" target="_blank" rel="noopener">Find on Amazon</a>
     </div>
     <div class="book">
-      <img class="cover" src="__COVER_inheritance-playbook-05__" alt="The Inheritance Playbook cover" loading="lazy">
+      <span class="b3d"><img class="cover" src="__COVER_inheritance-playbook-05__" alt="The Inheritance Playbook cover" loading="lazy"></span>
       <h3>The Inheritance Playbook</h3><span class="tag live">On Amazon</span>
       <p>What to do in the first year after you inherit money: the estate, the taxes, inherited IRAs and the house.</p>
       <a class="btn primary" href="https://www.amazon.com/s?k=The+Inheritance+Playbook+Blair+White&amp;i=stripbooks" target="_blank" rel="noopener">Find on Amazon</a>
     </div>
     <div class="book">
-      <img class="cover" src="__COVER_successor-trustees-playbook__" alt="The Successor Trustee's Playbook cover" loading="lazy">
+      <span class="b3d"><img class="cover" src="__COVER_successor-trustees-playbook__" alt="The Successor Trustee's Playbook cover" loading="lazy"></span>
       <h3>The Successor Trustee's Playbook</h3><span class="tag live">On Amazon</span>
       <p>You've been named trustee. Here's the order of operations, the deadlines and the taxes, and how to protect yourself.</p>
       <a class="btn primary" href="https://www.amazon.com/s?k=The+Successor+Trustee%27s+Playbook+Blair+White&amp;i=stripbooks" target="_blank" rel="noopener">Find on Amazon</a>
     </div>
     <div class="book">
-      <img class="cover" src="__COVER_power-of-attorney-playbook__" alt="The Power of Attorney Playbook cover" loading="lazy">
+      <span class="b3d"><img class="cover" src="__COVER_power-of-attorney-playbook__" alt="The Power of Attorney Playbook cover" loading="lazy"></span>
       <h3>The Power of Attorney Playbook</h3><span class="tag live">On Amazon</span>
       <p>Managing an aging parent's money, banks and paperwork as their agent, with scripts and worksheets.</p>
       <a class="btn primary" href="https://www.amazon.com/s?k=The+Power+of+Attorney+Playbook+Blair+White&amp;i=stripbooks" target="_blank" rel="noopener">Find on Amazon</a>
     </div>
     <div class="book">
-      <img class="cover" src="__COVER_paying-for-care-playbook__" alt="The Paying for Care Playbook cover" loading="lazy">
+      <span class="b3d"><img class="cover" src="__COVER_paying-for-care-playbook__" alt="The Paying for Care Playbook cover" loading="lazy"></span>
       <h3>The Paying for Care Playbook</h3><span class="tag live">On Amazon</span>
       <p>How to afford assisted living, memory care and nursing homes without going broke.</p>
       <a class="btn primary" href="https://www.amazon.com/s?k=The+Paying+for+Care+Playbook+Blair+White&amp;i=stripbooks" target="_blank" rel="noopener">Find on Amazon</a>
     </div>
     <div class="book">
-      <img class="cover" src="__COVER_scam-survival-playbook__" alt="The Scam Survival Playbook cover" loading="lazy">
+      <span class="b3d"><img class="cover" src="__COVER_scam-survival-playbook__" alt="The Scam Survival Playbook cover" loading="lazy"></span>
       <h3>The Scam Survival Playbook</h3><span class="tag live">On Amazon</span>
       <p>Protect yourself and the people you love from today's scams, and exactly what to do in the first hour if you've been hit.</p>
       <a class="btn primary" href="https://www.amazon.com/s?k=The+Scam+Survival+Playbook+Blair+White&amp;i=stripbooks" target="_blank" rel="noopener">Find on Amazon</a>
     </div>
     <div class="book">
-      <img class="cover" src="__COVER_widows-playbook__" alt="The Widow's Playbook cover" loading="lazy">
+      <span class="b3d"><img class="cover" src="__COVER_widows-playbook__" alt="The Widow's Playbook cover" loading="lazy"></span>
       <h3>The Widow's Playbook</h3><span class="tag live">On Amazon</span>
       <p>A plain-English first-year guide after losing a spouse: the paperwork, Social Security, taxes and money steps.</p>
       <a class="btn primary" href="https://www.amazon.com/s?k=The+Widow%27s+Playbook+Blair+White&amp;i=stripbooks" target="_blank" rel="noopener">Find on Amazon</a>
     </div>
     <div class="book">
-      <img class="cover" src="__COVER_special-needs-turning-18__" alt="The Special Needs Turning 18 Playbook cover" loading="lazy">
+      <span class="b3d"><img class="cover" src="__COVER_special-needs-turning-18__" alt="The Special Needs Turning 18 Playbook cover" loading="lazy"></span>
       <h3>The Special Needs Turning 18 Playbook</h3><span class="tag live">On Amazon</span>
       <p>Guardianship, supported decision-making, SSI, ABLE accounts and special needs trusts, in the right order.</p>
       <a class="btn primary" href="https://www.amazon.com/s?k=The+Special+Needs+Turning+18+Playbook+Blair+White&amp;i=stripbooks" target="_blank" rel="noopener">Find on Amazon</a>
     </div>
     <div class="book">
-      <img class="cover" src="__COVER_turning-18__" alt="Turning 18 cover" loading="lazy">
+      <span class="b3d"><img class="cover" src="__COVER_turning-18__" alt="Turning 18 cover" loading="lazy"></span>
       <h3>Turning 18</h3><span class="tag live">On Amazon</span>
       <p>A parent's step-by-step guide to the money and legal side of a child turning eighteen.</p>
       <a class="btn primary" href="https://www.amazon.com/s?k=Turning+18+Playbook+Blair+White&amp;i=stripbooks" target="_blank" rel="noopener">Find on Amazon</a>
