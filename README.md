@@ -32,8 +32,8 @@ A live, real-time monitoring dashboard for the **GenLayer Clarke testnet** (chai
 ## Run or build it yourself
 
 ```bash
-npm i viem esbuild
-./build.sh   # bundles app.js and stamps a cache-busting version into docs/index.html
+npm install
+npm run build   # bundles app.js and stamps a cache-busting version into docs/index.html
 # open docs/index.html, or serve the docs/ folder (GitHub Pages: Settings → Pages → main /docs)
 ```
 
