@@ -227,7 +227,8 @@ async function refresh() {
     $('#err').hidden = true;
   } catch (e) {
     recordUptime(false);
-    $('#err').hidden = false; $('#err').textContent = `RPC error: ${e.shortMessage || e.message}. Retrying…`;
+    console.error(e); let d = ''; for (let c = e, i = 0; c && i < 6; c = c.cause, i++) d += ` | ${c.shortMessage || c.message || ''} ${c.details || ''}`;
+    $('#err').hidden = false; $('#err').textContent = `RPC error${d}. Retrying on next refresh…`;
     $('#updated').textContent = `Last attempt ${new Date().toLocaleTimeString()}`;
   } finally { busy = false; }
 }
