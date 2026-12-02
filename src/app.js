@@ -25,9 +25,11 @@ async function limited(fn) {
   try {
     for (let attempt = 0; ; attempt++) {
       try { return await fn(); } catch (e) {
-        const msg = `${e?.shortMessage || ''} ${e?.message || ''} ${e?.details || ''}`;
-        const rateLimited = /rate limit|-32017|429/i.test(msg);
-        if (!rateLimited || attempt >= 6) throw e;
+        let msg = ''; let code = null;
+        for (let c = e, i = 0; c && i < 8; c = c.cause, i++) { msg += ` ${c.shortMessage || ''} ${c.message || ''} ${c.details || ''}`; if (c.code != null) code = c.code; }
+        const reverted = /revert/i.test(msg) && !/rate limit/i.test(msg);
+        const transient = code === -32017 || code === 429 || /rate limit|429|timed out|fetch|network|request failed/i.test(msg);
+        if (reverted || !transient || attempt >= 7) throw e;
         await sleep(400 * 2 ** attempt + Math.random() * 250);
       }
     }
