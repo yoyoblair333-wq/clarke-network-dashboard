@@ -33,8 +33,7 @@ A live, real-time monitoring dashboard for the **GenLayer Clarke testnet** (chai
 
 ```bash
 npm i viem esbuild
-npx esbuild src/app.js --bundle --minify --format=iife --outfile=docs/app.js
-cp src/index.html docs/index.html
+./build.sh   # bundles app.js and stamps a cache-busting version into docs/index.html
 # open docs/index.html, or serve the docs/ folder (GitHub Pages: Settings → Pages → main /docs)
 ```
 
