@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Replicating GenLayer Labs&#x27; fee-distribution simulator tests: results and 5 silent gaps</title><meta name="description" content="Independent run of genlayerlabs/genlayer-fee-distribution-simulator at commit 101c31e: 1,083 tests pass, but the invariant checks are never enforced; stale bond and conservation invariants; vacuous and permanently-skipped path tests; plus an independent conservation sweep over 1,472 paths.">
+<link rel="icon" href="foreignriches-capital-512.jpg"><link rel="stylesheet" href="site.css?v=ebace8686f"></head>
+<body><div class="wrap">
+<header class="top"><a class="brand" href="stake.html"><img src="foreignriches-capital-512.jpg" alt="">ForeignRiches Capital</a>
+<nav class="links"><a href="index.html">Network dashboard</a><a href="guide.html">Validator guide</a><a href="diagrams.html">Diagrams</a><a href="research.html">Research</a><a href="labs-tests-fee-simulator.html">Labs tests</a><a href="blog-two-validators.html">Blog</a><a href="stake.html">Stake</a></nav></header>
+<h1>Replicating the Labs fee-simulator test suite</h1>
+<p class="lede">I ran GenLayer Labs' fee-distribution simulator test suite from a clean checkout. It passes. But when I checked what the tests actually enforce, it turned out the 24 economic invariants it's built around are almost never enforced. Here's the evidence, the root causes, a proposed fix, and an independent check showing the fee model itself does conserve value.</p>
+<p class="meta">By 3books (ForeignRiches Capital) · 2 December 2026 · Repo: <a href="https://github.com/genlayerlabs/genlayer-fee-distribution-simulator">genlayerlabs/genlayer-fee-distribution-simulator</a> @ <code>101c31e</code> (merge of PR #39, 14 Oct 2026) · Python 3.13, pinned <code>requirements.txt</code> · Scripts: <a href="https://github.com/yoyoblair333-wq/clarke-validator-kit/tree/main/research/fee-simulator">clarke-validator-kit/research/fee-simulator</a></p>
+
+<div class="card note"><b>Summary</b>
+<ol>
+<li><b>Reproduced:</b> 1,083 passed, 5 skipped, 0 failed in 34 s (2 vCPU, <code>pytest -n auto</code>). All 4 example scripts run cleanly.</li>
+<li><b>The invariant checks are never enforced.</b> <code>check_all_invariants()</code> <i>returns</i> <code>(ok, violations)</code> and never raises, but every test calls it without reading the result (one wraps it in <code>except AssertionError</code>). When I made it raise, <b>867 tests fail</b>: 867 of the 869 invariant checks in the suite report violations.</li>
+<li><b>Root cause A (stale bond invariant):</b> two invariants still expect the old appeal-bond formula <code>size × validatorsTimeout + leaderTimeout</code>. The model uses the formula documented as mirroring <code>FeeManager.calculateMinAppealBond</code>. Pointing both invariants at <code>compute_appeal_bond()</code> clears 817 of 825 bond violations.</li>
+<li><b>Root cause B (stale conservation invariant):</b> the sender's refund is recorded as an <code>earned</code> event and subtracted, but <code>compute_sender_refund()</code> recomputes it as 0. So conservation "fails" by exactly the refund (for example 400 on a plain normal round), even though costs equal earnings.</li>
+<li><b>The model itself conserves value:</b> my independent sweep over <b>all 1,472 graph paths up to 8 transitions</b> finds Σcost = Σearned + appellant burns on every path, with 0 exceptions.</li>
+<li><b>Two path tests are silently empty:</b> <code>test_last_500</code> checks <b>0 paths</b>, because the hardcoded total (133,000,000) is far above the real count (56,568). And <code>TestSpecificRoundCounts</code> is permanently skipped over an off-by-one (constraints count transitions, but the test counts rounds).</li>
+</ol></div>
+
+<h2>1. Reproduction</h2>
+<pre><code>git clone https://github.com/genlayerlabs/genlayer-fee-distribution-simulator && cd genlayer-fee-distribution-simulator
+python3 -m venv .venv && . .venv/bin/activate && pip install -r requirements.txt
+python -m pytest -q -n auto          # 1083 passed, 5 skipped, 12 warnings in 34.24s
+for f in examples/*.py; do python $f &gt;/dev/null &amp;&amp; echo "$f OK"; done   # 4/4 OK</code></pre>
+<p>The 12 warnings are all <code>PytestUnknownMarkWarning</code>: the marks <code>quick</code>, <code>first_500</code>, <code>last_500</code>, <code>rounds_7_to_10</code>, <code>all_paths</code> and <code>slow</code> aren't registered, because the repo has no <code>pytest.ini</code>/<code>pyproject.toml</code>. <code>docs/TESTING.md</code> suggests registering them, but it was never done.</p>
+
+<h2>2. Finding: invariant results are discarded</h2>
+<p><code>src/fee_simulator/specification/invariants/checker.py</code> runs all invariants, collects the violations, and ends with <code>return len(violations) == 0, violations</code>. It never raises. Every call site in <code>tests/</code> ignores that tuple. For example, <code>simple_round_types_tests/test_normal_round.py</code> just calls <code>check_all_invariants(fee_events, transaction_budget, transaction_results, round_labels)</code>. <code>check_invariants/test_invariants_in_round_combinations.py</code> wraps the call in <code>try … except AssertionError</code>, so it writes "✓ All invariants passed" whatever the result.</p>
+<p>To measure the effect, I loaded a small pytest plugin (<a href="https://github.com/yoyoblair333-wq/clarke-validator-kit/blob/main/research/fee-simulator/strict_invariants.py"><code>strict_invariants.py</code></a>) that makes the function raise when it reports violations. No repo files were changed:</p>
+<pre><code>PYTHONPATH=/path/to/plugin:. python -m pytest -q -p strict_invariants -n 2
+# 867 failed, 216 passed, 5 skipped</code></pre>
+<table>
+<tr><th>Invariant reported as violated</th><th>Checker calls (of 869)</th></tr>
+<tr><td>conservation_of_value</td><td>867</td></tr>
+<tr><td>appellant_consistency</td><td>825</td></tr>
+<tr><td>appeal_bond_consistency</td><td>825</td></tr>
+<tr><td>round_size_consistency</td><td>592</td></tr>
+<tr><td>vote_consistency</td><td>357</td></tr>
+<tr><td>majority_minority_consistency</td><td>256</td></tr>
+<tr><td>no_profit_from_griefing</td><td>8</td></tr>
+<tr><td>appeal_bond_coverage</td><td>8</td></tr>
+<tr><td>leader_timeout_earning</td><td>5</td></tr>
+</table>
+<p><b>Why it matters:</b> the README presents the 24 invariants as the safety net for fee-model changes, which are designed here first and then ported to Solidity. Right now a regression that broke conservation or bond pricing would still turn the suite green.</p>
+
+<h2>3. Root cause A: bond invariants use a retired formula</h2>
+<p><code>core/bond_computing.py::compute_appeal_bond</code> documents the on-chain formulas: validator appeal = <code>appeal_round_size × validators_timeout</code> (no leader component), and leader appeal = <code>(rotations_next + 1) × (leader_timeout + next_normal_round_size × validators_timeout)</code>. The model charges exactly that: 1,400 for a size-7 validator appeal, and 2,300 for a leader appeal.</p>
+<p>But <code>appeal_bond_consistency.py</code> and <code>appellant_consistency.py</code> only use <code>compute_appeal_bond</code> for leader-timeout appeals. For every other appeal they expect <code>size × validatorsTimeout + leaderTimeout</code> (1,500), which is the pre-PR-#39 formula. <a href="https://github.com/yoyoblair333-wq/clarke-validator-kit/blob/main/research/fee-simulator/proposed-bond-invariant-fix.diff">Proposed fix</a>: price every appeal type through <code>compute_appeal_bond</code>. With the strict plugin, bond violations drop from 825 to 8.</p>
+
+<h2>4. Root cause B: conservation invariant double-handles the sender refund</h2>
+<p>Smallest case, a single normal round (<code>START → LEADER_RECEIPT_MAJORITY_AGREE → END</code>): Σcost = 1,100 and Σearned = 1,100. The 400 of that earned by the sender is the unused-budget refund. <code>check_conservation_of_value</code> subtracts the sender's earned events ("to avoid double counting"), then adds back <code>compute_sender_refund()</code>, which returns <b>0</b>. Result: "Total costs (1100) != earnings_without_sender (700) + refund (0)… Difference: 400". The refund is real and booked; the invariant's helper just doesn't see it anymore. The fix is to use one source of truth, either the sender's earned events or the helper, not both.</p>
+
+<h2>5. Independent check: the model does conserve value</h2>
+<p>To separate "the model is wrong" from "the invariant is wrong", I swept every START→END path in <code>TRANSACTION_GRAPH</code> with 2–8 transitions through the repo's own <code>path_to_transaction_results</code> → <code>label_rounds</code> → <code>process_transaction</code>, and checked the plain ledger identity Σcost = Σearned + Σburned(appellant) (<a href="https://github.com/yoyoblair333-wq/clarke-validator-kit/blob/main/research/fee-simulator/conservation_sweep.py"><code>conservation_sweep.py</code></a>).</p>
+<table>
+<tr><th>Transitions</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>Total</th></tr>
+<tr><td>Paths</td><td>5</td><td>4</td><td>29</td><td>34</td><td>167</td><td>250</td><td>983</td><td><b>1,472</b></td></tr>
+<tr><td>Conservation failures</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td><b>0</b></td></tr>
+</table>
+<p>Runtime is 63 s, with 0 exceptions. The fee model balances on every path tested. The 867 "violations" come from the checker, not the economics. Note that leaving appellant burns out of the identity produces 26 false mismatches among the 239 paths up to 6 transitions. That's another reason the invariant should read burns from the events.</p>
+
+<h2>6. Path-test gaps in <code>test_all_paths_comprehensive.py</code></h2>
+<p><a href="https://github.com/yoyoblair333-wq/clarke-validator-kit/blob/main/research/fee-simulator/probe_path_tests.py"><code>probe_path_tests.py</code></a> output:</p>
+<pre><code>hardcoded get_total_path_count(): 133000000
+actual paths for the default constraints: 56568
+paths actually checked by test_last_500: 0
+generate_paths_by_rounds(7,7) -&gt; path with 8 rounds
+generate_paths_by_rounds(10,10) -&gt; path with 11 rounds</code></pre>
+<ul>
+<li><b><code>test_last_500</code> is vacuous.</b> It asks for paths starting at 132,999,500, gets an empty list, and passes. Enumerating the real 56,568 paths takes about 0.1 s, so the count can just be computed.</li>
+<li><b><code>TestSpecificRoundCounts</code> is skipped for the wrong reason.</b> <code>PathConstraints.min_length/max_length</code> count transitions (nodes − 1), but the test adds 2 for START/END, so every generated path has one round too many. The same off-by-one means <code>PathGenerator</code>'s default (meant to be 3–10 rounds) produces 4–11. Change the test's <code>+ 2</code> to <code>+ 1</code> and remove the skip.</li>
+<li><b>Docs and code disagree.</b> <code>TestAllPaths</code>'s skip reason mentions a <code>--runallpaths</code> flag that <code>conftest.py</code> doesn't define. <code>TESTING.md</code> says <code>pytest -m rounds_7_to_10</code> runs a test class that is unconditionally skipped. And the "133M+ paths, takes hours" estimate is 56,568 paths for ≤10 rounds.</li>
+</ul>
+
+<h2>7. Recommendations (in priority order)</h2>
+<ol>
+<li>Make invariant failures fail tests: <code>ok, v = check_all_invariants(...); assert ok, v</code>, or add a raising <code>assert_all_invariants()</code> helper.</li>
+<li>Price every appeal type in the two bond invariants through <code>compute_appeal_bond</code> (<a href="https://github.com/yoyoblair333-wq/clarke-validator-kit/blob/main/research/fee-simulator/proposed-bond-invariant-fix.diff">diff</a>).</li>
+<li>Fix <code>conservation_of_value</code> to use a single refund source, then triage the remaining <code>round_size</code>, <code>vote</code> and <code>majority_minority</code> reports the same way.</li>
+<li>Compute <code>get_total_path_count()</code>, fix the round-count off-by-one, and register the custom marks in a <code>pytest.ini</code>.</li>
+<li>Add the conservation sweep (or the invariant sweep, once it's green) to CI. Up to 8 transitions runs in about a minute.</li>
+</ol>
+
+<h2>Limitations</h2>
+<ul>
+<li>I didn't diagnose the remaining <code>round_size_consistency</code>, <code>vote_consistency</code> and <code>majority_minority_consistency</code> reports. They may be more stale definitions or real issues.</li>
+<li>The simulator models the <code>genlayer-consensus</code> contracts; it doesn't verify them. These results say nothing directly about on-chain behavior. The contract suites in <code>genlayer-consensus</code> aren't public, so I couldn't run them.</li>
+<li>The sweeps use the repo's default round-size tables and a single fee setting (leaderTimeout 100, validatorsTimeout 200).</li>
+</ul>
+<footer>ForeignRiches Capital · GenLayer Clarke testnet validators · open source: <a href="https://github.com/yoyoblair333-wq/clarke-validator-kit">clarke-validator-kit</a> · <a href="https://github.com/yoyoblair333-wq/clarke-network-dashboard">dashboard source</a></footer>
+</div></body></html>
