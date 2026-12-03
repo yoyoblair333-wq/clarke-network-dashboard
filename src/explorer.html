@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clarke Explorer · GenLayer testnet</title>
+<meta name="description" content="Open-source block explorer for the GenLayer Clarke testnet: blocks, transactions, GenLayer consensus (votes, rounds, validators), validator stakes and live network statistics.">
+<meta property="og:title" content="Clarke Explorer · GenLayer testnet">
+<meta property="og:description" content="Blocks, transactions, GenLayer consensus votes, validators and live network stats for the Clarke testnet. Open source, no backend.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%237c9cff'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#0c0f14;--panel:#141922;--line:#232a36;--text:#e7ebf2;--muted:#8b95a7;--accent:#7c9cff;--accent2:#3dd6b0;--warn:#f5b84b;--bad:#ff6b6b}
+@media (prefers-color-scheme: light){:root{--bg:#f6f7fb;--panel:#fff;--line:#e3e6ee;--text:#151a23;--muted:#5f6b7e;--accent:#3b5bdb;--accent2:#0ca678;--warn:#d9480f;--bad:#e03131}}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+header{padding:20px 24px 8px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between}
+h1{font-size:20px;margin:0}h2{font-size:15px;margin:0 0 10px}
+main{padding:8px 24px 40px;display:grid;gap:16px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}.v{font-size:22px;font-weight:650;margin:4px 0}.s{color:var(--muted);font-size:12px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.spark{width:100%;height:48px;display:block;margin:4px 0 12px}
+#history{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.muted{color:var(--muted)}.small{font-size:12px}.mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.chip{border:1px solid var(--line);background:transparent;color:var(--text);border-radius:999px;padding:5px 11px;cursor:pointer}.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+input,select,button{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+button{cursor:pointer}
+table{width:100%;border-collapse:collapse}th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em}.num{text-align:right;font-variant-numeric:tabular-nums}
+.name img{width:18px;height:18px;border-radius:50%;vertical-align:-4px;margin-right:6px}
+.st{padding:2px 8px;border-radius:999px;font-size:12px;white-space:nowrap;border:1px solid var(--line)}
+.st.active{color:var(--accent2);border-color:var(--accent2)}.st.pending{color:var(--accent)}.st.below-min{color:var(--warn);border-color:var(--warn)}.st.quarantined{color:var(--warn)}.st.unknown{color:var(--muted)}.st.banned{color:var(--bad);border-color:var(--bad)}
+tr.watched{background:color-mix(in srgb,var(--accent) 10%,transparent)}.tag{font-size:11px;color:var(--accent);border:1px solid var(--accent);border-radius:6px;padding:0 5px}
+#err{background:color-mix(in srgb,var(--bad) 15%,transparent);border:1px solid var(--bad);border-radius:10px;padding:10px}
+.scroll{overflow-x:auto}footer{padding:0 24px 30px;color:var(--muted);font-size:12px}
+
+:root{--ok:var(--accent2)}
+html.light{--bg:#f6f7fb;--panel:#fff;--line:#e3e6ee;--text:#151a23;--muted:#5f6b7e;--accent:#3b5bdb;--accent2:#0ca678;--warn:#d9480f;--bad:#e03131}
+header.ex{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0;margin-bottom:16px}
+header.ex .row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:18px;color:var(--text)}
+.brand .dot{width:12px;height:12px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2))}
+nav.top{display:flex;gap:4px;flex-wrap:wrap}nav.top a{padding:6px 10px;border-radius:8px;color:var(--muted)}nav.top a.on,nav.top a:hover{background:var(--panel);color:var(--text);text-decoration:none}
+form#search{display:flex;gap:6px;flex:1;min-width:240px}form#search input{flex:1;min-width:0}
+.hdrtools{display:flex;gap:6px;align-items:center}.hdrtools button{padding:6px 10px;font-size:12px}
+.kv{width:100%}.kv th{width:210px;text-transform:none;letter-spacing:0;font-size:13px;vertical-align:top;color:var(--muted);font-weight:500}.kv td{word-break:break-word}
+.wrap{word-break:break-all;white-space:pre-wrap;margin:4px 0}
+.nav{font-weight:400;font-size:13px;margin-left:10px}.err{border-color:var(--bad)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}.three{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}
+#nch{grid-template-columns:1fr 1fr}
+@media(max-width:900px){.two,.three,#nch{grid-template-columns:1fr}.kv th{width:120px}}
+.panel{margin-top:14px}.panel h2{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.chartp .ch{display:flex;justify-content:space-between;align-items:baseline}.chartp h3{margin:0 0 6px;font-size:14px}
+svg.chart{width:100%;height:70px;display:block}svg.chart rect:hover{opacity:.7}.axis{display:flex;justify-content:space-between}
+.kpi.sk{min-height:78px;background:linear-gradient(90deg,var(--panel),var(--line),var(--panel));background-size:200% 100%;animation:sh 1.2s infinite}@keyframes sh{to{background-position:-200% 0}}
+.live{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent2);margin-right:6px;animation:pl 1.6s infinite}@keyframes pl{50%{opacity:.25}}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:rot .8s linear infinite;vertical-align:-2px;margin-right:6px}@keyframes rot{to{transform:rotate(360deg)}}
+.tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;background:var(--line);white-space:nowrap}
+.m-commitVote{background:#7c9cff33}.m-revealVote{background:#3dd6b033}.m-leaderRevealVote{background:#f5b84b33}.m-activateTransaction{background:#b07cff33}.m-addTransaction{background:#ff7cc833}.m-finalizeTransaction{background:#3dd6b066}.m-epochAdvance{background:#f5b84b66}
+.addr .lbl{font-family:inherit;font-weight:600;margin-right:4px}.gl{color:var(--accent2)}
+.copy{background:none;border:none;color:var(--muted);cursor:pointer;padding:0 4px;font-size:14px}.copy:hover{color:var(--text)}
+table.bars{width:100%}table.bars td.bar{width:60%}table.bars td.bar span{display:block;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+.stepper{display:flex;list-style:none;padding:0;margin:8px 0 14px;gap:4px;flex-wrap:wrap}.stepper li{flex:1;min-width:90px;text-align:center;padding:6px 4px;border-radius:8px;background:var(--line);font-size:12px;color:var(--muted);text-transform:capitalize}
+.stepper li.done{background:#3dd6b033;color:var(--text)}.stepper li.now{background:var(--accent);color:#fff;font-weight:700}
+.trail li{margin:6px 0}.log{border-top:1px solid var(--line);padding:8px 0}
+.dir{font-size:11px;padding:1px 6px;border-radius:6px}.dir.out{background:#ff6b6b33}.dir.in{background:#3dd6b033}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.tools input{flex:1;min-width:180px}
+.kpis.small4{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));margin-top:10px}
+th.sorted{color:var(--accent)}.tog{font-weight:400;margin-left:auto}
+.prose p,.prose li{line-height:1.6}pre{overflow:auto;max-height:420px}
+footer{margin:30px 0 20px;color:var(--muted);font-size:13px;line-height:1.7}
+</style>
+</head>
+<body>
+<header class="ex"><div class="row">
+  <a class="brand" href="#/"><span class="dot"></span>Clarke Explorer</a>
+  <nav class="top"><a data-p="" href="#/">Home</a><a data-p="network" href="#/network">Network</a><a data-p="validators" href="#/validators">Validators</a><a data-p="contracts" href="#/contracts">System contracts</a><a data-p="about" href="#/about">About</a></nav>
+  <form id="search" role="search"><input id="q" placeholder="Block, tx hash, GenLayer tx id, address or validator name" autocomplete="off" aria-label="Search"><button>Search</button></form>
+  <div class="hdrtools"><button id="pause" aria-pressed="false">❚❚ Pause live</button><button id="theme" title="Toggle light/dark">◐</button></div>
+</div><div class="muted small" style="margin-top:6px">Chain 4221 · <span id="rpcnote"></span> · <span id="updated"></span></div></header>
+<main id="view"><div class="panel"><div class="spin"></div> Connecting to Clarke…</div></main>
+<noscript><p>This explorer needs JavaScript to read the chain.</p></noscript>
+<footer>Read live from the Clarke JSON-RPC: no backend, no indexer. Decoding uses the official <a href="https://www.npmjs.com/package/genlayer-js">genlayer-js</a> SDK ABIs.<br>
+Open source (MIT): <a href="https://github.com/yoyoblair333-wq/clarke-network-dashboard/tree/main/explorer">source and docs</a> · <a href="index.html">Network dashboard</a> · <a href="https://scan.testnet-chain.genlayer.com" target="_blank" rel="noopener">official explorer ↗</a> · built by ForeignRiches Capital</footer>
+<script src="explorer.js"></script>
+</body>
+</html>
