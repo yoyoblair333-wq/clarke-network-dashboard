@@ -4,6 +4,13 @@ A live, real-time monitoring dashboard for the **GenLayer Clarke testnet** (chai
 
 **Live:** https://yoyoblair333-wq.github.io/clarke-network-dashboard/
 
+
+## Clarke Explorer (new)
+
+A full block explorer for chain 4221 that understands GenLayer consensus: blocks, transactions, decoded consensus votes, GenLayer transaction pages with per-validator votes, validators, system-contract registries and live network statistics. It is also deployment-aware: Clarke, Bradbury and a third GenLayer deployment share this chain.
+
+**Live:** https://yoyoblair333-wq.github.io/clarke-network-dashboard/explorer.html · **Docs:** [explorer/README.md](explorer/README.md)
+
 ## What it shows
 
 **Network**
