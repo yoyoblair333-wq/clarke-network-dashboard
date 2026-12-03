@@ -126,8 +126,10 @@ const aLink = (a, full = false) => {
   if (!a) return '<span class="muted">contract creation</span>';
   const n = nameOf(a);
   const nk = netOfAddr(a);
-  return `<a class="mono addr" href="#/address/${a}" title="${a}${nk ? ` · ${NET[nk].name}` : ''}">${nk && n ? `<span class="nd n-${nk}"></span>` : ''}${n ? `<span class="lbl">${esc(n)}</span>` : ''}${full ? a : n ? `<span class="muted small">${short(a, 6, 4)}</span>` : short(a)}</a>`;
+  return `<a class="mono addr"${full ? ' data-full="1"' : ''} href="#/address/${a}" title="${a}${nk ? ` · ${NET[nk].name}` : ''}">${nk && n ? `<span class="nd n-${nk}"></span>` : ''}${n ? `<span class="lbl">${esc(n)}</span>` : ''}${full ? a : n ? `<span class="muted small">${short(a, 6, 4)}</span>` : short(a)}</a>`;
 };
+// Re-render address chips in place once names (monikers, registry keys) arrive, without reloading the page.
+function relabel() { document.querySelectorAll('#view a.addr').forEach((el) => { const a = el.getAttribute('href').split('/').pop(); const full = el.dataset.full === '1'; const tmp = document.createElement('div'); tmp.innerHTML = aLink(a, full); const n = tmp.firstElementChild; if (n && n.innerHTML !== el.innerHTML) el.innerHTML = n.innerHTML; }); }
 const bLink = (n) => `<a href="#/block/${n}">${num(n)}</a>`;
 const tLink = (h) => `<a class="mono" href="#/tx/${h}" title="${h}">${short(h, 10, 6)}</a>`;
 const gLink = (id, net) => `<a class="mono gl" href="#/gltx/${id}${net ? `/${net}` : ''}" title="GenLayer transaction ${id}">${short(id, 10, 6)}</a>`;
@@ -191,10 +193,12 @@ function loadRegistry(net) {
     const n = NET[net];
     const am = await client.readContract({ address: n.main, abi: n.chain.consensusMainContract.abi, functionName: 'getAddressManager' });
     const list = await client.readContract({ address: am, abi: AM_ABI, functionName: 'getAllContractAddresses' });
-    const add = (addr, key) => { const k = addr.toLowerCase(); if (!labels.has(k) || labels.get(k) === 'Staking' || labels.get(k) === 'ConsensusMain') labels.set(k, key); if (!addrNet.has(k)) addrNet.set(k, net); };
+    // first registry key wins, except interface-style aliases (IGenLayerStaking) and the seeded Staking/ConsensusMain names
+    const add = (addr, key) => { const k = addr.toLowerCase(); if (!labels.has(k) && !/^I[A-Z]/.test(key)) labels.set(k, key); if (!addrNet.has(k)) addrNet.set(k, net); };
     add(am, 'AddressManager');
     const seen = new Set(); const uniq = [];
     for (const { key, addr } of list) { add(addr, key); uniq.push({ key, addr: getAddress(addr), alias: seen.has(addr.toLowerCase()) }); seen.add(addr.toLowerCase()); }
+    setTimeout(relabel, 0);
     return { am: getAddress(am), list: uniq };
   })().catch((e) => { delete regPromise[net]; throw e; });
   return regPromise[net];
@@ -235,6 +239,7 @@ function loadValidators(net = 'clarke', force = false) {
       }));
       const total = rows.reduce((x, r) => x + r.total, 0n);
       rows.sort((x, y) => (y.total > x.total ? 1 : y.total < x.total ? -1 : 0));
+      setTimeout(relabel, 0);
       return { net, rows, total, S, Q, B, epoch, minStake };
     })();
     valCache[net] = { at: Date.now(), promise: promise.catch((e) => { delete valCache[net]; throw e; }) };
@@ -440,7 +445,7 @@ async function glPage(t, id, hint) {
     view(`<div class="panel err"><h2>Not found</h2><p>No EVM transaction, and no GenLayer transaction with id <span class="mono">${esc(id)}</span> in any of the ${NETS.length} GenLayer deployments on chain 4221 (${NETS.map((n) => esc(n.name)).join(', ')}).</p>${errs.length ? `<details><summary class="muted small">lookup details</summary><div class="muted small">${errs.map(esc).join('<br>')}</div></details>` : ''}<p><a href="#/">Home</a></p></div>`);
     return;
   }
-  loadWallets(net).catch(() => {});
+  loadValidators(net).catch(() => {}); // monikers arrive later and relabel the vote table
   const st = g.statusName || String(g.status);
   const step = GL_STEPS.indexOf(st === 'LEADER_REVEALING' ? 'PROPOSING' : /^APPEAL/.test(st) ? 'REVEALING' : st);
   const stepper = `<ol class="stepper">${GL_STEPS.map((s, i) => `<li class="${i < step ? 'done' : i === step ? 'now' : ''}">${s.toLowerCase()}</li>`).join('')}</ol>${step < 0 ? `<p><span class="st quarantined">${esc(st)}</span></p>` : ''}`;
@@ -462,10 +467,15 @@ async function glPage(t, id, hint) {
     ['Rounds', `${esc(g.numOfRounds)} · last round ${esc(lr.round ?? '0')} · rotations left ${esc(lr.rotationsLeft ?? '0')}`],
     ['Validators', `${esc(g.numOfInitialValidators)} initial · ${vals.length} in last round · votes committed ${esc(lr.votesCommitted ?? 0)} / revealed ${esc(lr.votesRevealed ?? 0)}`],
     lr.appealBond && lr.appealBond !== '0' ? ['Appeal bond', `${gen(lr.appealBond)} GEN`] : null,
-    ['Queue', `${esc(g.queueType ?? '')} position ${esc(g.queuePosition)} · slot ${esc(g.txSlot)}`],
+    ['Queue position', `${esc(g.queuePosition)} <span class="muted small">(slot ${esc(g.txSlot)})</span>`],
   ])}</div>
   <div class="panel"><h2>Validator votes (last round)</h2>${vals.length ? `<div class="scroll"><table><thead><tr><th>#</th><th>Validator</th><th>Role</th><th>Vote</th></tr></thead><tbody>${vals.map((v, i) => `<tr><td class="muted">${i}</td><td>${aLink(v)}</td><td>${i === Number(lr.leaderIndex || 0) ? '<span class="tag">leader</span>' : 'validator'}</td><td>${votes[i] ? `<span class="st ${voteCls(votes[i])}">${esc(votes[i].toLowerCase().replace(/_/g, ' '))}</span>` : '—'}</td></tr>`).join('')}</tbody></table></div>` : '<div class="muted">No validators recorded for this round yet.</div>'}</div>
-  ${data ? `<div class="panel"><h2>Calldata (decoded by genlayer-js)</h2><pre class="mono small wrap">${esc(stringify(data))}</pre></div>` : ''}
+  ${data ? `<div class="panel"><h2>${data.type === 'deploy' ? 'Contract deployment' : 'Call'} <span class="muted small">calldata decoded by genlayer-js</span></h2>${kv([
+    ['Kind', esc(data.type || '—')], data.contractAddress ? ['Contract', aLink(data.contractAddress, true)] : null,
+    data.method || data.methodName ? ['Method', `<span class="mono">${esc(data.method || data.methodName)}</span>`] : null,
+    data.args || data.constructorArgs ? ['Arguments', `<span class="mono small wrap">${esc(stringify(data.args || data.constructorArgs))}</span>`] : null,
+    data.leaderOnly != null ? ['Leader only', data.leaderOnly ? 'yes' : 'no'] : null,
+  ])}${data.code ? `<details open><summary>Intelligent contract source (${data.code.split('\n').length} lines, Python)</summary><pre class="code">${esc(data.code)}</pre></details>` : ''}<details><summary class="muted small">full decoded calldata</summary><pre class="mono small wrap">${esc(stringify(data))}</pre></details></div>` : ''}
   <div class="panel"><h2>On-chain consensus calls <span class="muted small">EVM transactions that reference this id</span></h2><div id="trail" class="muted">Not scanned yet.</div><button id="scan">Scan the last 200 blocks</button></div>
   <div class="panel"><details><summary>Raw consensus record</summary><pre class="mono small wrap">${esc(stringify(g))}</pre></details></div>`);
   $('#scan').onclick = async () => {
