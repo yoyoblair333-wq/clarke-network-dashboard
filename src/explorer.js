@@ -685,9 +685,17 @@ async function search(e) {
   else if (isHash(v)) location.hash = `#/tx/${v}`; // falls through to the GenLayer tx page if no EVM tx has this hash
   else if (isAddress(v, { strict: false })) location.hash = `#/address/${v}`;
   else {
-    const sets = (await Promise.allSettled(NETS.map((n) => loadValidators(n.key)))).filter((x) => x.status === 'fulfilled').flatMap((x) => x.value.rows);
-    const hit = sets.find((r) => r.name && r.name.toLowerCase() === v.toLowerCase()) || sets.find((r) => r.name && r.name.toLowerCase().includes(v.toLowerCase()));
-    if (hit) location.hash = `#/address/${hit.addr}`; else bad('Enter a block number, tx hash, GenLayer tx id, address or validator name');
+    // names already known (cache + anything loaded) answer instantly; otherwise load the tables once
+    const q = v.toLowerCase();
+    const pick = (pairs) => pairs.find(([, n]) => n.toLowerCase() === q) || pairs.find(([, n]) => n.toLowerCase().includes(q));
+    let hit = pick([...validatorNames.entries()]);
+    if (!hit) {
+      $('#q').disabled = true;
+      await Promise.allSettled(NETS.map((n) => loadValidators(n.key)));
+      $('#q').disabled = false;
+      hit = pick([...validatorNames.entries()]);
+    }
+    if (hit) location.hash = `#/address/${getAddress(hit[0])}`; else bad('No match. Enter a block number, tx hash, GenLayer tx id, address or validator name');
   }
 }
 document.addEventListener('click', async (e) => {
