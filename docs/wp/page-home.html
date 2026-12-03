@@ -68,6 +68,13 @@
 .frb .path:before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(5,12,22,.95) 10%,rgba(5,12,22,.35) 70%,rgba(5,12,22,.15))}
 .frb .path>*{position:relative}.frb .path:hover{transform:translateY(-4px);border-color:#d9b25c}
 .frb .path h3{font-size:24px;margin:0 0 6px}.frb .path p{color:#c9d3e0;font-size:14.5px;margin:0 0 10px}.frb .path .go{color:var(--gold2);font-weight:700;font-size:14px}
+.frb .path.tile{background:radial-gradient(circle at 82% 50%,rgba(217,178,92,.18),transparent 45%),linear-gradient(135deg,#132842,#0a1524);padding-right:46%;justify-content:center}
+.frb .path.tile:before{display:none}
+.frb .path>.pcov{position:absolute;right:22px;top:50%;height:84%;max-height:260px;width:auto;aspect-ratio:5/8;object-fit:cover;border-radius:3px 7px 7px 3px;box-shadow:-2px 0 0 rgba(255,255,255,.08) inset,14px 18px 30px rgba(0,0,0,.6);transform:translateY(-50%) rotate(3deg);transition:transform .35s}
+.frb .path>.pcov.sq{aspect-ratio:1;object-fit:cover;border-radius:14px;height:62%}
+.frb .path.tile:hover>.pcov{transform:translateY(-52%) rotate(0deg) scale(1.03)}
+.frb .path.tile h3{font-size:22px}
+@media(max-width:520px){.frb .path.tile{padding-right:44%;min-height:210px}.frb .path>.pcov{right:14px;height:78%}}
 .frb .avatar-hero{position:relative;display:flex;justify-content:center;align-items:flex-end;min-height:440px}
 .frb .avatar-hero:before{content:"";position:absolute;width:420px;height:420px;border-radius:50%;bottom:10px;background:radial-gradient(circle,rgba(242,214,138,.28),rgba(217,178,92,.08) 55%,transparent 70%)}
 .frb .avatar-hero:after{content:"";position:absolute;width:380px;height:380px;border-radius:50%;bottom:30px;border:2px solid rgba(217,178,92,.45)}
@@ -95,8 +102,8 @@
 <section class="sec"><div class="w">
   <h2>Choose your path</h2>
   <div class="paths">
-    <a class="path" href="/trading-bot/" style="background-image:url(__COVER_wall-street-code-1__)"><h3>Trading &amp; automation</h3><p>Trading bots, mentorship and the methods behind them.</p><span class="go">Trade smarter →</span></a>
-    <a class="path" href="/books/" style="background-image:url(__COVER_assassins-field-manual__)"><h3>Books</h3><p>The Assassin's Blueprint, Wall Street Code and the Now What? money playbooks.</p><span class="go">Browse the shelf →</span></a>
+    <a class="path tile" href="/trading-bot/" style=""><h3>Trading &amp; automation</h3><p>Trading bots, mentorship and the methods behind them.</p><span class="go">Trade smarter →</span><img class="pcov" src="__COVER_wall-street-code-1__" alt="" loading="lazy"></a>
+    <a class="path tile" href="/books/" style=""><h3>Books</h3><p>The Assassin&#39;s Blueprint, Wall Street Code and the Now What? money playbooks.</p><span class="go">Browse the shelf →</span><img class="pcov" src="__COVER_assassins-field-manual__" alt="" loading="lazy"></a>
     <a class="path" href="/validators/" style="background-image:url(__IMG_vault__)"><h3>GenLayer validators</h3><p>Stake with ForeignRiches Capital: monitored, self-healing, non-custodial.</p><span class="go">Stake with us →</span></a>
   </div>
 </div></section>
@@ -109,8 +116,8 @@
   <h2>Free tools</h2>
   <p class="lede">Printable toolkits and guides that go with the books, free to download.</p>
   <div class="paths" style="margin-top:14px">
-    <a class="path" href="/trustee-toolkit/" style="background-image:url(__COVER_successor-trustees-playbook__);min-height:200px"><h3>Trustee Toolkit</h3><span class="go">Download →</span></a>
-    <a class="path" href="/poa-toolkit/" style="background-image:url(__COVER_power-of-attorney-playbook__);min-height:200px"><h3>Agent's Toolkit</h3><span class="go">Download →</span></a>
+    <a class="path tile" href="/trustee-toolkit/" style="min-height:200px"><h3>Trustee Toolkit</h3><p>For successor trustees settling a living trust.</p><span class="go">Download →</span><img class="pcov" src="__COVER_successor-trustees-playbook__" alt="" loading="lazy"></a>
+    <a class="path tile" href="/poa-toolkit/" style="min-height:200px"><h3>Agent&#39;s Toolkit</h3><p>For anyone acting under a power of attorney.</p><span class="go">Download →</span><img class="pcov" src="__COVER_power-of-attorney-playbook__" alt="" loading="lazy"></a>
     <a class="path" href="/resources/" style="background-image:url(__IMG_vault__);min-height:200px"><h3>All free resources</h3><span class="go">Browse →</span></a>
   </div>
 </div></section>
