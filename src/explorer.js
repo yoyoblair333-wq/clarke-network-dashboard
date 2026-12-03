@@ -217,6 +217,26 @@ function loadWallets(net) {
   return walletsPromise[net];
 }
 
+// Stale-while-revalidate: the last validator table per deployment is kept in localStorage so the
+// page paints instantly, then refreshes from the chain. Monikers also prime the address labels.
+const B2S = (x) => (typeof x === 'bigint' ? `${x}n` : x);
+const S2B = (x) => (typeof x === 'string' && /^\d+n$/.test(x) ? BigInt(x.slice(0, -1)) : x);
+function saveVals(net, d) {
+  try {
+    localStorage.setItem(`vals:${net}`, JSON.stringify({ at: Date.now(), epoch: d.epoch, minStake: d.minStake, total: d.total, S: [...d.S], Q: [...d.Q],
+      rows: d.rows.map((r) => ({ addr: r.addr, name: r.name, status: r.status, self: r.self, del: r.del, total: r.total, v: r.v && { vStake: r.v.vStake, dStake: r.v.dStake } })) }, (k, v) => B2S(v)));
+  } catch { /* storage full or blocked */ }
+}
+function cachedVals(net) {
+  try {
+    const raw = localStorage.getItem(`vals:${net}`); if (!raw) return null;
+    const d = JSON.parse(raw, (k, v) => S2B(v)); d.S = new Set(d.S); d.Q = new Set(d.Q); d.B = new Map(); d.net = net; d.cached = true;
+    for (const r of d.rows) { if (r.name) validatorNames.set(r.addr.toLowerCase(), r.name); if (!addrNet.has(r.addr.toLowerCase())) addrNet.set(r.addr.toLowerCase(), net); }
+    return d;
+  } catch { return null; }
+}
+for (const k of ['clarke', 'bradbury', 'd3']) cachedVals(k); // prime labels from the last visit
+
 // Full validator table for one deployment (stake, status, on-chain identity).
 const valCache = {};
 function loadValidators(net = 'clarke', force = false) {
@@ -240,7 +260,9 @@ function loadValidators(net = 'clarke', force = false) {
       const total = rows.reduce((x, r) => x + r.total, 0n);
       rows.sort((x, y) => (y.total > x.total ? 1 : y.total < x.total ? -1 : 0));
       setTimeout(relabel, 0);
-      return { net, rows, total, S, Q, B, epoch, minStake };
+      const out = { net, rows, total, S, Q, B, epoch, minStake };
+      saveVals(net, out);
+      return out;
     })();
     valCache[net] = { at: Date.now(), promise: promise.catch((e) => { delete valCache[net]; throw e; }) };
   }
@@ -276,7 +298,7 @@ let token = 0;
 const view = (html) => { $('#view').innerHTML = html; };
 const fail = (e, what = 'this') => view(`<div class="panel err"><h2>Couldn't load ${esc(what)}</h2><p>${esc(errText(e))}</p><p class="muted small">The public RPC may be rate-limiting. <a href="javascript:location.reload()">Retry</a> · <a href="#/">Home</a></p></div>`);
 const setTitle = (t) => { document.title = `${t} · Clarke Explorer`; };
-const loading = (what) => `<div class="panel"><div class="spin"></div> Loading ${esc(what)} from the Clarke RPC…</div>`;
+const loading = (what) => `<div class="panel"><div class="spin"></div> Loading ${esc(what)}… <span class="muted small">(read live from the public RPC; it rate-limits bursts, so this can take a few seconds)</span></div>`;
 
 function summarizeWindow(blocks) {
   const gaps = blocks.slice(0, -1).map((b, i) => Number(b.timestamp - blocks[i + 1].timestamp));
@@ -301,8 +323,10 @@ async function home(t, refresh = false) {
     <div class="panel"><h2>Latest transactions <label class="small tog"><input type="checkbox" id="showsys"> show ArbOS system txs</label></h2><div id="txs" class="muted">Loading…</div></div></section>`);
   const head = await client.getBlockNumber();
   await Promise.allSettled(NETS.map((n) => loadWallets(n.key)));
-  const [blocks, gasPrice, deps, vals] = await Promise.all([getBlocks(head, 30), client.getGasPrice().catch(() => null),
-    Promise.all(NETS.map((n) => deploymentSummary(n.key))), loadValidators('clarke').catch(() => null)]);
+  const [blocks, gasPrice, deps] = await Promise.all([getBlocks(head, 30), client.getGasPrice().catch(() => null),
+    Promise.all(NETS.map((n) => deploymentSummary(n.key)))]);
+  const vals = cachedVals('clarke');
+  loadValidators('clarke').then((v) => { const el = $('#kstake'); if (el && t === token) el.innerHTML = `${gen(v.total, 0)} GEN`; }).catch(() => {});
   if (t !== token) return;
   const epoch = deps[0].epoch;
   const w = summarizeWindow(blocks);
@@ -314,8 +338,8 @@ async function home(t, refresh = false) {
     kpi('Active accounts', w.senders.size, 'distinct senders, last 30 blocks'),
     kpi('GenLayer txs in flight', w.glIds.size, 'intelligent-contract txs touched', 'Distinct GenLayer transaction IDs referenced by consensus calls in the window, all deployments'),
     kpi('Clarke epoch', epoch != null ? epoch.toString() : '—', epoch === 0n ? 'genesis epoch (validators activate when it ends)' : 'Clarke staking contract'),
-    kpi('Clarke validators', vals ? `<a href="#/validators">${vals.rows.length}</a>` : '—', vals ? `${vals.S.size} selectable · ${vals.Q.size} quarantined` : ''),
-    kpi('Clarke total staked', vals ? `${gen(vals.total, 0)} GEN` : '—', gasPrice != null ? `gas ${Number(formatGwei(gasPrice)).toLocaleString(undefined, { maximumFractionDigits: 4 })} gwei` : ''),
+    kpi('Clarke validators', `<a href="#/validators">${deps[0].joined ?? '—'}</a>`, `${deps[0].selectable ?? '—'} selectable · ${deps[0].q ?? '—'} quarantined`),
+    kpi('Clarke total staked', `<span id="kstake">${vals ? `${gen(vals.total, 0)} GEN` : '<span class="spin"></span>'}</span>`, gasPrice != null ? `gas ${Number(formatGwei(gasPrice)).toLocaleString(undefined, { maximumFractionDigits: 4 })} gwei` : ''),
   ].join('');
   $('#deps').innerHTML = `<div class="scroll"><table><thead><tr><th>Deployment</th><th class="num">Epoch</th><th class="num">Validators</th><th class="num">Selectable</th><th class="num">Quarantined</th><th class="num">Txs (30 blocks)</th><th>Staking contract</th></tr></thead><tbody>${deps.map((d) => `<tr><td>${netTag(d.net)}${d.net === 'clarke' ? ' <span class="muted small">this explorer\'s focus</span>' : ''}</td><td class="num">${d.epoch ?? '—'}</td><td class="num"><a href="#/validators/${d.net}">${d.joined ?? '—'}</a></td><td class="num">${d.selectable ?? '—'}</td><td class="num">${d.q ?? '—'}</td><td class="num">${w.byNet[d.net] || 0}</td><td>${aLink(NET[d.net].staking)}</td></tr>`).join('')}</tbody></table></div>`;
   const asc = [...blocks].reverse();
@@ -552,14 +576,22 @@ let vSort = { key: 'total', dir: -1 }; let vFilter = '';
 async function validatorsPage(t, net = 'clarke') {
   if (!NET[net]) net = 'clarke';
   setTitle(`${NET[net].name} validators`); view(netTabs('validators', net) + loading(`${NET[net].name} validators from the staking contract`));
-  const data = await loadValidators(net);
+  const cached = cachedVals(net);
+  const fresh = loadValidators(net);
+  if (cached) { renderValidators(t, net, cached); fresh.then((d) => { if (t === token) renderValidators(t, net, d); }).catch(() => {}); return; }
+  renderValidators(t, net, await fresh);
+}
+function renderValidators(t, net, data) {
   if (t !== token) return;
+  const keepFilter = $('#vf')?.value ?? vFilter; const keepStatus = $('#vs')?.value || '';
+  vFilter = keepFilter;
   const { rows, total, S, Q, epoch, minStake } = data;
-  view(`${netTabs('validators', net)}<div class="panel"><h2>${netTag(net)} validators <span class="muted small">${rows.length} joined · ${S.size} selectable · ${Q.size} quarantined · epoch ${epoch ?? '—'}</span></h2>
+  view(`${netTabs('validators', net)}<div class="panel"><h2>${netTag(net)} validators <span class="muted small">${rows.length} joined · ${S.size} selectable · ${Q.size} quarantined · epoch ${epoch ?? '—'}</span> ${data.cached ? `<span class="muted small"><span class="spin"></span>showing data from ${ago(Math.floor(data.at / 1000))}, refreshing from chain…</span>` : '<span class="muted small"><span class="live"></span>live</span>'}</h2>
     <div class="kpis small4">${[['Total staked', `${gen(total, 0)} GEN`], ['Median stake', rows.length ? `${gen([...rows].sort((a, b) => (a.total > b.total ? 1 : -1))[Math.floor(rows.length / 2)].total, 0)} GEN` : '—'], ['Top 10 share', total > 0n ? `${((100 * Number(rows.slice(0, 10).reduce((a, r) => a + r.total, 0n))) / Number(total)).toFixed(1)}%` : '—'], ['Minimum stake', minStake != null ? `${gen(minStake, 0)} GEN` : '—']].map(([k, v]) => `<div class="kpi"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('')}</div>
     <p class="muted small">Staking contract ${aLink(NET[net].staking)}${NET[net].note ? ` · ${esc(NET[net].note)}` : ''}${epoch === 0n ? ' · Epoch 0 is the genesis epoch: no validator becomes selectable until it ends.' : ''}</p>
     <div class="tools"><input id="vf" placeholder="Filter by name or address" value="${esc(vFilter)}"><select id="vs"><option value="">All statuses</option><option>selectable</option><option>joined</option><option>quarantined</option><option>banned</option></select><button id="csv">Download CSV</button></div>
     <div class="scroll"><table id="vt"><thead><tr><th data-k="rank">#</th><th data-k="name">Validator</th><th data-k="status">Status</th><th class="num" data-k="self">Self stake</th><th class="num" data-k="del">Delegated</th><th class="num" data-k="total">Total</th><th class="num" data-k="total">Share</th></tr></thead><tbody></tbody></table></div></div>`);
+  $('#vs').value = keepStatus;
   const ranked = rows.map((r, i) => ({ ...r, rank: i + 1 }));
   const draw = () => {
     const f = vFilter.toLowerCase(); const s = $('#vs').value;
