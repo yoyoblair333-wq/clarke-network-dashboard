@@ -707,6 +707,8 @@ $('#pause').addEventListener('click', () => { paused = !paused; $('#pause').text
 $('#theme').addEventListener('click', () => { const l = document.documentElement.classList.toggle('light'); try { localStorage.setItem('theme', l ? 'light' : 'dark'); } catch {} });
 try { if (localStorage.getItem('theme') === 'light') document.documentElement.classList.add('light'); } catch {}
 $('#rpcnote').textContent = RPC === DEFAULT_RPC ? 'public Clarke RPC' : `custom RPC ${RPC}`;
+// Power users: the live clients are available in the browser console as `clarkeExplorer`.
+window.clarkeExplorer = { version: VERSION, rpc: RPC, client, deployments: NET, decodeCall, decodeLog, loadValidators, loadRegistry };
 window.addEventListener('hashchange', route);
 loadSystemContracts();
 for (const n of NETS) loadWallets(n.key).catch(() => {});
