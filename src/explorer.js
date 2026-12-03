@@ -166,6 +166,21 @@ function decodeLog(l) {
   if (!hit) return null;
   try { const d = decodeEventLog({ abi: [hit.item], data: l.data, topics: l.topics }); return { name: d.eventName, args: d.args, contract: hit.name, txId: findTxId(d.args) }; } catch { return { name: hit.item.name, args: null, contract: hit.name }; }
 }
+// Human-readable values for consensus enums (same numbering as genlayer-js).
+const VOTE = ['not voted', 'agree (finished with return)', 'finished with error', 'timeout', 'disagree (non-det)', 'deterministic violation'];
+const RESULT = ['idle', 'majority agree', 'majority disagree', 'majority timeout', 'deterministic violation', 'no majority'];
+const STATUS = ['uninitialized', 'pending', 'proposing', 'committing', 'revealing', 'accepted', 'undetermined', 'finalized', 'canceled', 'appeal revealing', 'appeal committing', 'validators timeout', 'leader timeout', 'leader revealing'];
+function fmtVal(k, v, net) {
+  const key = k.replace(/^_/, '');
+  if (typeof v === 'string' && isAddress(v, { strict: false }) && v.length === 42) return aLink(v);
+  if (/txid/i.test(key) && typeof v === 'string' && isHash(v)) return gLink(v, net);
+  const n = typeof v === 'bigint' || typeof v === 'number' ? Number(v) : null;
+  if (n != null && /^votetype$/i.test(key) && VOTE[n]) return `${n} <span class="muted">· ${VOTE[n]}</span>`;
+  if (n != null && /^result$/i.test(key) && RESULT[n]) return `${n} <span class="muted">· ${RESULT[n]}</span>`;
+  if (n != null && /status$/i.test(key) && STATUS[n]) return `${n} <span class="muted">· ${STATUS[n]}</span>`;
+  if (typeof v === 'bigint' && /amount|stake|value|bond|fee/i.test(key)) return `${esc(v.toString())} <span class="muted">· ${gen(v)} GEN</span>`;
+  return `<span class="mono small wrap">${esc(fmtArg(v))}</span>`;
+}
 const methodTag = (d) => `<span class="tag m-${esc(d.method)}" title="${esc(METHOD_INFO[d.method]?.[1] || d.method)}">${esc(d.friendly)}</span>`;
 
 // ---------------------------------------------------------------------------------------------
@@ -443,9 +458,9 @@ async function txPage(t, h) {
     price != null ? ['Gas price', `${formatGwei(price)} gwei`] : null,
     rc && price != null ? ['Fee', `${gen(rc.gasUsed * price, 18)} GEN`] : null,
   ])}</div>
-  ${d.args ? `<div class="panel"><h2>Decoded input <span class="muted small">${esc(d.contract)} ABI (genlayer-js)</span></h2>${kv(Object.entries(d.args).map(([k, v]) => [esc(k), `<span class="mono small wrap">${esc(fmtArg(v))}</span>`]))}</div>` : ''}
+  ${d.args ? `<div class="panel"><h2>Decoded input <span class="muted small">${esc(d.contract)} ABI (genlayer-js)</span></h2>${kv(Object.entries(d.args).map(([k, v]) => [esc(k), fmtVal(k, v, net)]))}</div>` : ''}
   <div class="panel"><details><summary>Raw input (${(tx.input.length - 2) / 2} bytes)</summary><div class="mono small wrap">${esc(tx.input)}</div></details></div>
-  ${logs.length ? `<div class="panel"><h2>Events (${logs.length})</h2>${logs.map(({ l, ev }, i) => `<div class="log"><div><span class="muted">#${i}</span> ${ev ? `<b>${esc(ev.name)}</b> <span class="muted small">${esc(ev.contract)}</span>` : '<span class="muted">unknown event</span>'} · ${aLink(l.address)}</div>${ev?.args ? kv(Object.entries(ev.args).map(([k, v]) => [esc(k), /txid/i.test(k) && isHash(String(v)) ? gLink(v, net) : `<span class="mono small wrap">${esc(fmtArg(v))}</span>`])) : `<div class="mono small wrap">${l.topics.map(esc).join('<br>')}<br>data ${esc(l.data)}</div>`}</div>`).join('')}</div>` : ''}`);
+  ${logs.length ? `<div class="panel"><h2>Events (${logs.length})</h2>${logs.map(({ l, ev }, i) => `<div class="log"><div><span class="muted">#${i}</span> ${ev ? `<b>${esc(ev.name)}</b> <span class="muted small">${esc(ev.contract)}</span>` : '<span class="muted">unknown event</span>'} · ${aLink(l.address)}</div>${ev?.args ? kv(Object.entries(ev.args).map(([k, v]) => [esc(k), fmtVal(k, v, net)])) : `<div class="mono small wrap">${l.topics.map(esc).join('<br>')}<br>data ${esc(l.data)}</div>`}</div>`).join('')}</div>` : ''}`);
 }
 
 const isEmptyGl = (g) => !g || g.statusName === 'UNINITIALIZED' || /^0x0*$/.test(String(g.sender || '0x'));
