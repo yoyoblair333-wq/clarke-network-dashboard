@@ -1,0 +1,262 @@
+{
+ "v": 1,
+ "updated": "2026-12-03",
+ "days": [
+  {
+   "date": "2026-12-03",
+   "condition": "sunny",
+   "headline": "Sunny over Bradbury and Clarke",
+   "backfilled": false,
+   "deps": {
+    "clarke": {
+     "condition": "sunny",
+     "finalized": 0,
+     "finalityP50": null,
+     "activeValidators": 0,
+     "idleShare": null,
+     "timeoutRate": null,
+     "strikes": 0,
+     "bans": 0,
+     "appeals": 0,
+     "partial": false
+    },
+    "bradbury": {
+     "condition": "sunny",
+     "finalized": 669,
+     "finalityP50": 1834,
+     "activeValidators": 48,
+     "idleShare": 0.027526,
+     "timeoutRate": 0.027526,
+     "strikes": 0,
+     "bans": 0,
+     "appeals": 11,
+     "partial": false
+    }
+   }
+  },
+  {
+   "date": "2026-12-02",
+   "condition": "sunny",
+   "headline": "Sunny over Bradbury and Clarke",
+   "backfilled": true,
+   "deps": {
+    "clarke": {
+     "condition": "sunny",
+     "finalized": 0,
+     "finalityP50": null,
+     "activeValidators": 0,
+     "idleShare": null,
+     "timeoutRate": null,
+     "strikes": 0,
+     "bans": 0,
+     "appeals": 0,
+     "partial": false
+    },
+    "bradbury": {
+     "condition": "sunny",
+     "finalized": 601,
+     "finalityP50": 1833,
+     "activeValidators": 47,
+     "idleShare": 0.019237,
+     "timeoutRate": 0.019237,
+     "strikes": 0,
+     "bans": 0,
+     "appeals": 8,
+     "partial": false
+    }
+   }
+  },
+  {
+   "date": "2026-12-01",
+   "condition": "partly",
+   "headline": "Partly cloudy on Bradbury, sunny on Clarke",
+   "backfilled": true,
+   "deps": {
+    "clarke": {
+     "condition": "sunny",
+     "finalized": 0,
+     "finalityP50": null,
+     "activeValidators": 0,
+     "idleShare": null,
+     "timeoutRate": null,
+     "strikes": 0,
+     "bans": 0,
+     "appeals": 0,
+     "partial": false
+    },
+    "bradbury": {
+     "condition": "partly",
+     "finalized": 594,
+     "finalityP50": 1834,
+     "activeValidators": 47,
+     "idleShare": 0.015604,
+     "timeoutRate": 0.015562,
+     "strikes": 4,
+     "bans": 1,
+     "appeals": 4,
+     "partial": false
+    }
+   }
+  },
+  {
+   "date": "2026-11-30",
+   "condition": "sunny",
+   "headline": "Sunny over Bradbury and Clarke",
+   "backfilled": true,
+   "deps": {
+    "clarke": {
+     "condition": "sunny",
+     "finalized": 0,
+     "finalityP50": null,
+     "activeValidators": 0,
+     "idleShare": null,
+     "timeoutRate": null,
+     "strikes": 0,
+     "bans": 0,
+     "appeals": 0,
+     "partial": false
+    },
+    "bradbury": {
+     "condition": "sunny",
+     "finalized": 630,
+     "finalityP50": 1834,
+     "activeValidators": 46,
+     "idleShare": 0.018159,
+     "timeoutRate": 0.018136,
+     "strikes": 1,
+     "bans": 0,
+     "appeals": 4,
+     "partial": false
+    }
+   }
+  },
+  {
+   "date": "2026-11-29",
+   "condition": "sunny",
+   "headline": "Sunny over Bradbury and Clarke",
+   "backfilled": true,
+   "deps": {
+    "clarke": {
+     "condition": "sunny",
+     "finalized": 0,
+     "finalityP50": null,
+     "activeValidators": 0,
+     "idleShare": null,
+     "timeoutRate": null,
+     "strikes": 0,
+     "bans": 0,
+     "appeals": 0,
+     "partial": false
+    },
+    "bradbury": {
+     "condition": "sunny",
+     "finalized": 530,
+     "finalityP50": 1834,
+     "activeValidators": 47,
+     "idleShare": 0.017796,
+     "timeoutRate": 0.017796,
+     "strikes": 0,
+     "bans": 0,
+     "appeals": 3,
+     "partial": false
+    }
+   }
+  },
+  {
+   "date": "2026-11-28",
+   "condition": "sunny",
+   "headline": "Sunny over Bradbury and Clarke",
+   "backfilled": true,
+   "deps": {
+    "clarke": {
+     "condition": "sunny",
+     "finalized": 0,
+     "finalityP50": null,
+     "activeValidators": 0,
+     "idleShare": null,
+     "timeoutRate": null,
+     "strikes": 0,
+     "bans": 0,
+     "appeals": 0,
+     "partial": false
+    },
+    "bradbury": {
+     "condition": "sunny",
+     "finalized": 596,
+     "finalityP50": 1834,
+     "activeValidators": 45,
+     "idleShare": 0.008722,
+     "timeoutRate": 0.008722,
+     "strikes": 0,
+     "bans": 0,
+     "appeals": 3,
+     "partial": false
+    }
+   }
+  },
+  {
+   "date": "2026-11-27",
+   "condition": "partly",
+   "headline": "Partly cloudy on Bradbury, sunny on Clarke",
+   "backfilled": true,
+   "deps": {
+    "clarke": {
+     "condition": "sunny",
+     "finalized": 0,
+     "finalityP50": null,
+     "activeValidators": 0,
+     "idleShare": null,
+     "timeoutRate": null,
+     "strikes": 0,
+     "bans": 0,
+     "appeals": 0,
+     "partial": false
+    },
+    "bradbury": {
+     "condition": "partly",
+     "finalized": 622,
+     "finalityP50": 1829,
+     "activeValidators": 37,
+     "idleShare": 0.005546,
+     "timeoutRate": 0.005546,
+     "strikes": 3,
+     "bans": 1,
+     "appeals": 5,
+     "partial": false
+    }
+   }
+  },
+  {
+   "date": "2026-11-26",
+   "condition": "sunny",
+   "headline": "Sunny over Bradbury and Clarke",
+   "backfilled": true,
+   "deps": {
+    "clarke": {
+     "condition": "sunny",
+     "finalized": 0,
+     "finalityP50": null,
+     "activeValidators": 0,
+     "idleShare": null,
+     "timeoutRate": null,
+     "strikes": 0,
+     "bans": 0,
+     "appeals": 0,
+     "partial": false
+    },
+    "bradbury": {
+     "condition": "sunny",
+     "finalized": 631,
+     "finalityP50": 1819,
+     "activeValidators": 7,
+     "idleShare": 0,
+     "timeoutRate": 0,
+     "strikes": 0,
+     "bans": 0,
+     "appeals": 0,
+     "partial": false
+    }
+   }
+  }
+ ]
+}
