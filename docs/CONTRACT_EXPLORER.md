@@ -74,3 +74,9 @@ Cached in `localStorage`: events (`contracts-explorer-events-v1`), records of fi
 - **Public methods read from source** are a regex reading of Python, the same rules the studio-ecosystem audit used. Methods defined through unusual patterns can be missed.
 - **Source search covers only sources cached in your browser.** If a source does not fit the `localStorage` quota it stays in memory for that visit, and `__contracts.cache.errors.sources` says so.
 - **Left out because no documented source exists here:** contract storage and balances, event logs emitted by Intelligent Contracts, constructor arguments in readable form, gas or fee per transaction, and names for contracts other than their Python class name.
+
+## First live check (3 Dec 2026, published page, public RPC)
+
+- Loaded 16,007 consensus events with 0 errors, 0 rate-limit hits and 104 RPC requests: 1,138 contracts and 5,310 transactions on Bradbury, 5,294 finalized, 37 appealed (0.7%), median time to finality about 1,832 seconds. Clarke showed no contract transactions in the scanned range.
+- `getStoredTransactionDataLight` on `ConsensusDataBigRounds` (found through `addressManager`) works. The first 75 deploy records resolved, giving 75 sources (18 distinct); the rest load in later runs at 400 records per run.
+- The public RPC does **not** serve `gen_getContractCode` or `gen_getContractSchema` (error -32601, method not available). The page falls back as designed: source comes from the deploy transaction and public methods are read from the source's decorators, and each contract page labels which source it used.
