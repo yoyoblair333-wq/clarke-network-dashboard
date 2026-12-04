@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dissent Explorer · GenLayer Bradbury, Clarke and studionet</title>
+<meta name="description" content="Every disagree or timeout vote on GenLayer Bradbury and Clarke (chain 4221) and studionet, one row each: transaction, contract, round, validator, model and Studio's nondet_disagree block, and whether the dissent changed the outcome. Read in your browser.">
+<meta property="og:title" content="Dissent Explorer · GenLayer testnet">
+<meta property="og:description" content="Searchable list of every dissenting validator vote, per-contract and per-validator dissent rates, and which dissent changed the outcome. Open source, no backend.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%23f5b84b'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:dark;--bg:#0c0f14;--panel:#141922;--line:#232a36;--text:#e7ebf2;--muted:#8b95a7;--accent:#7c9cff;--accent2:#3dd6b0;--warn:#f5b84b;--bad:#ff6b6b;--grid:#232a36;
+  --s1:#338ced;--s2:#e76624;--s3:#00a888;--on-accent:#0c0f14}
+@media (prefers-color-scheme: light){:root:not(.dark){color-scheme:light;--bg:#f6f7fb;--panel:#fff;--line:#e3e6ee;--text:#151a23;--muted:#5f6b7e;--accent:#3b5bdb;--accent2:#08875f;--warn:#b54708;--bad:#c92a2a;--grid:#e3e6ee;
+  --s1:#257de0;--s2:#f47230;--s3:#00b894;--on-accent:#fff}}
+:root.light{color-scheme:light;--bg:#f6f7fb;--panel:#fff;--line:#e3e6ee;--text:#151a23;--muted:#5f6b7e;--accent:#3b5bdb;--accent2:#08875f;--warn:#b54708;--bad:#c92a2a;--grid:#e3e6ee;
+  --s1:#257de0;--s2:#f47230;--s3:#00b894;--on-accent:#fff}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:var(--panel);padding:8px 12px;border-radius:8px;z-index:20}
+header,main,footer{max-width:1280px;margin:0 auto;padding-left:16px;padding-right:16px}
+header{padding-top:16px;padding-bottom:4px}
+.hrow{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+h1{font-size:20px;margin:0;display:flex;align-items:center;gap:8px}
+h1 .dot{width:12px;height:12px;border-radius:50%;background:var(--warn);flex:none}
+h2{font-size:15px;margin:0 0 4px}
+.sub{color:var(--muted);font-size:12px;margin:0 0 10px}
+nav.top{display:flex;gap:4px;flex-wrap:wrap}nav.top a{padding:6px 10px;border-radius:8px;color:var(--muted)}
+nav.top a[aria-current],nav.top a:hover{background:var(--panel);color:var(--text);text-decoration:none}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input,select,button{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-height:34px}
+button{cursor:pointer}button:hover{border-color:var(--muted)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;background:transparent;color:var(--muted);padding:6px 12px}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+main{padding-top:8px;padding-bottom:36px;display:grid;gap:16px;min-width:0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}
+#fresh{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;padding:10px 14px}
+.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-weight:600;white-space:nowrap}
+.pill .ic{width:9px;height:9px;border-radius:50%;background:var(--muted)}
+.pill.live{border-color:var(--accent2)}.pill.live .ic{background:var(--accent2)}
+.pill.loading .ic{background:var(--accent);animation:pl 1.2s infinite}
+.pill.stale{border-color:var(--warn)}.pill.stale .ic{background:var(--warn);border-radius:2px}
+.pill.error{border-color:var(--bad)}.pill.error .ic{background:var(--bad);border-radius:0;transform:rotate(45deg)}
+@keyframes pl{50%{opacity:.25}}
+@media (prefers-reduced-motion: reduce){.pill.loading .ic{animation:none}}
+.fitem{color:var(--muted);font-size:12px}.fitem b{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
+progress{width:120px;height:6px;vertical-align:middle;accent-color:var(--accent)}
+#err{background:color-mix(in srgb,var(--bad) 14%,transparent);border:1px solid var(--bad);border-radius:10px;padding:10px 14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.v{font-size:24px;font-weight:650;margin:4px 0;font-variant-numeric:tabular-nums;line-height:1.2}
+.v small{font-size:13px;font-weight:500;color:var(--muted)}
+.s{color:var(--muted);font-size:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}.two>*{min-width:0}
+@media(max-width:900px){.two{grid-template-columns:1fr}}
+.muted{color:var(--muted)}.small{font-size:12px}.mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+.chart{position:relative;width:100%}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart text{font:11px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;fill:var(--muted)}
+.chart .grid{stroke:var(--grid);stroke-width:1}.chart .axis{stroke:var(--line);stroke-width:1}
+.chart .hit{fill:transparent}.chart .hit:hover,.chart .hit.on{fill:color-mix(in srgb,var(--text) 7%,transparent)}
+.legend{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:2px 0 6px}
+.legend span{display:inline-flex;align-items:center;gap:6px}.sw{width:10px;height:10px;border-radius:3px;flex:none}.sw.line{height:3px;width:14px;border-radius:2px}
+#tip{position:fixed;z-index:30;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;box-shadow:0 6px 20px #0006;max-width:240px}
+#tip .tt{color:var(--muted);margin-bottom:4px}#tip .tr{display:flex;gap:8px;align-items:center;justify-content:space-between}#tip .tr b{font-variant-numeric:tabular-nums}
+#tip .tk{display:inline-flex;align-items:center;gap:6px;color:var(--muted)}
+.stack{display:flex;height:14px;border-radius:4px;overflow:hidden;gap:2px;margin:8px 0 6px;background:transparent}
+.stack i{display:block;min-width:2px}
+dl.facts{display:grid;grid-template-columns:1fr auto;gap:6px 12px;margin:8px 0 0}
+dl.facts dt{color:var(--muted)}dl.facts dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.scroll{overflow-x:auto;max-width:100%}
+table{width:100%;border-collapse:collapse}
+th,td{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;white-space:nowrap}
+th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+th button{all:unset;cursor:pointer;display:inline-flex;gap:4px;align-items:center}th button:hover{color:var(--text)}
+th button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+th[aria-sort="ascending"] button,th[aria-sort="descending"] button{color:var(--text)}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+#vt td:first-child,#vt th:first-child{position:sticky;left:0;background:var(--panel);z-index:1;white-space:normal;min-width:150px;max-width:220px}
+.st{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:999px;font-size:12px;white-space:nowrap;border:1px solid var(--line)}
+.st.active{border-color:var(--accent2)}.st.banned{border-color:var(--bad)}.st.quarantined,.st.out{border-color:var(--warn)}
+.st .g{font-weight:700}.st.active .g{color:var(--accent2)}.st.banned .g{color:var(--bad)}.st.quarantined .g,.st.out .g{color:var(--warn)}
+.flag{color:var(--bad);font-weight:700}
+details summary{cursor:pointer;color:var(--muted);padding:4px 0}
+footer{padding-bottom:30px;color:var(--muted);font-size:12px;line-height:1.7}
+.sk{color:var(--muted)}
+@media(max-width:600px){header,main,footer{padding-left:10px;padding-right:10px}.kpis{grid-template-columns:1fr 1fr;gap:8px}.kpi{padding:10px}.v{font-size:19px}.panel{padding:12px}th,td{padding:7px 6px}.tools{width:100%}}
+
+.intro{max-width:900px;color:var(--muted);font-size:13px;margin:6px 0 0}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:999px;font-size:12px;white-space:nowrap;border:1px solid var(--line)}
+.badge .g{font-weight:700}.badge.overturned{border-color:var(--warn)}.badge.overturned .g{color:var(--warn)}.badge.kept{border-color:var(--accent2)}.badge.kept .g{color:var(--accent2)}
+.detail td{background:color-mix(in srgb,var(--text) 3%,transparent);white-space:normal}
+.detail table th,.detail table td{padding:5px 8px}
+.chg{color:var(--warn);font-weight:700}
+.about h3{font-size:14px;margin:14px 0 4px}.about p,.about li{color:var(--muted);font-size:13px;max-width:900px}.about code{font-size:12px}
+
+.badge.changed{border-color:var(--warn)}.badge.changed .g{color:var(--warn)}.badge.unchanged{border-color:var(--accent2)}.badge.unchanged .g{color:var(--accent2)}
+.srclink{font-size:11px;margin-left:6px}
+.vote-disagree{color:var(--warn);font-weight:600}.vote-timeout{color:var(--bad);font-weight:600}
+.healthy{max-width:900px}.healthy p,.healthy li{font-size:13px;color:var(--muted)}.healthy b{color:var(--text)}
+.diff{border-left:3px solid var(--accent);padding:6px 12px;margin:10px 0 0;max-width:900px;font-size:13px;color:var(--muted)}
+.seeds label{display:inline-flex;gap:6px;align-items:center;margin:2px 12px 2px 0;font-size:12px}
+.linkbtn{all:unset;cursor:pointer;color:var(--accent);font-variant-numeric:tabular-nums}.linkbtn:hover{text-decoration:underline}.linkbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+pre.req{white-space:pre-wrap;word-break:break-all;font-size:11px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;margin:4px 0 10px;max-width:100%}
+.unv{border:1px dashed var(--warn);border-radius:999px;padding:0 6px;font-size:11px;color:var(--warn);white-space:nowrap}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the explorer</a>
+<header>
+  <div class="hrow">
+    <h1><span class="dot" aria-hidden="true"></span>Dissent Explorer</h1>
+    <nav class="top" aria-label="Site"><a href="index.html">Network dashboard</a><a href="readiness.html">Mainnet readiness</a><a href="consensus.html">Consensus health</a><a href="appeals.html">Appeals</a><a href="dissent.html" aria-current="page">Dissent</a><a href="validator.html">Validator profiles</a><a href="explorer.html">Explorer</a><a href="contracts.html">Contracts</a><a href="#about">How it works</a></nav>
+  </div>
+  <p class="intro">Every <b>disagree</b> or <b>timeout</b> vote, one row each, on Bradbury and Clarke (chain 4221) and on studionet: the transaction, contract, round, validator, the model where the receipt names it, studionet's <code>nondet_disagree</code> block, and whether that dissent changed the outcome. Search and filter by contract, validator, model, date, vote and effect; dissent rates per contract, per validator and per model sit underneath.</p>
+  <p class="diff" id="difference"><b>How this page differs from the others.</b> <a href="consensus.html">Consensus health</a> counts disagree votes per validator on Bradbury, <a href="validator.html">Validator profiles</a> shows one validator's votes, and the <a href="appeals.html">Appeals Explorer</a> lists appeals and the panel's votes. None of them lists the dissenting votes themselves across all validators and contracts, says what each one did to the outcome, covers studionet, or shows the model and <code>nondet_disagree</code> behind a studionet dissent. That is what this page adds. Per-validator disagree counts overlap with the consensus page on Bradbury; the numbers there and here use the same vote codes.</p>
+  <div class="hrow" style="margin-top:10px">
+    <div class="muted small">Read live in your browser · times are in your local time zone</div>
+    <div class="tools">
+      <div class="seg" role="group" aria-label="Network" id="net"></div>
+      <div class="seg" role="group" aria-label="Time window" id="win"></div>
+      <button id="refresh" type="button">Refresh</button>
+      <button id="theme" type="button" aria-label="Switch between light and dark">◐</button>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <section class="panel" id="fresh" aria-label="Data freshness and coverage" role="status" aria-live="polite">
+    <span class="pill loading" id="pill"><span class="ic" aria-hidden="true"></span><span id="pillText">Loading</span></span>
+    <span class="fitem" id="fDetail">Connecting…</span>
+    <span class="fitem" id="fProg" hidden><progress id="prog" max="100" value="0" aria-label="Load progress"></progress> <span id="progText"></span></span>
+  </section>
+  <p class="small muted" id="covered" style="margin:-6px 4px 0"></p>
+  <div id="err" role="alert" hidden></div>
+  <section class="panel" id="studioBox" hidden>
+    <h2>Studionet contracts to read</h2>
+    <p class="sub">Studionet has no event log, so there is no network-wide list over JSON-RPC. The page reads every transaction to or from each address below with <code>sim_getTransactionsForAddress</code> (about 115 KB a transaction; the ReleaseAttest contract is about 2 MB, the largest about 8 MB). The defaults are the studionet contracts in clarke-validator-kit's saved evidence; most were built to test consensus, several on purpose to make validators disagree, so their rates are <b>not</b> a sample of the network. Add any contract or wallet address.</p>
+    <div class="seeds" id="seeds"></div>
+    <div class="tools" style="margin-top:8px"><label class="small muted" for="addAddr">Add address</label><input id="addAddr" placeholder="0x… contract or wallet" size="44" autocomplete="off"><button id="addBtn" type="button">Add and read</button><button id="loadStudio" type="button">Read selected</button></div>
+  </section>
+  <section class="kpis" id="kpis" aria-label="Headline numbers"></section>
+  <section class="panel healthy" aria-labelledby="whyh">
+    <h2 id="whyh">Why dissent is healthy</h2>
+    <p>GenLayer does not trust one model run. A leader proposes a result and other validators re-run the transaction and vote. <b>A disagree vote is the check working</b>: a validator looked at the leader's result and said it does not hold up. When enough of them say so, the leader is rotated and someone else tries; when an appeal panel says so, a result is overturned. A network where nobody ever disagrees is not a network where everyone is right; it may be one where nobody is checking.</p>
+    <p>Dissent that is outvoted is not wasted either. It shows where a contract's answer is close to the line (free AI text compared exactly is the classic case), which validators and models read it differently, and where an appeal might be worth it. A <b>timeout</b> vote is different: the validator ran out of time, so it is a signal about the contract's slow steps or the node, not an opinion. Nothing on this page is a judgement of an operator.</p>
+  </section>
+  <section class="panel">
+    <h2>Dissenting votes</h2>
+    <p class="sub" id="dsub">One row per disagree or timeout vote, newest first. Every row links to the transaction.</p>
+    <div class="tools" style="margin-bottom:10px">
+      <label class="small muted" for="q">Search</label><input id="q" placeholder="Tx, contract, validator or model" autocomplete="off" size="26">
+      <label class="small muted" for="fContract">Contract</label><select id="fContract"><option value="">All</option></select>
+      <label class="small muted" for="fValidator">Validator</label><select id="fValidator"><option value="">All</option></select>
+      <label class="small muted" for="fModel">Model</label><select id="fModel"><option value="">All</option></select>
+      <label class="small muted" for="fType">Vote</label><select id="fType"><option value="">Disagree and timeout</option><option value="disagree">Disagree</option><option value="timeout">Timeout</option></select>
+      <label class="small muted" for="fEffect">Effect</label><select id="fEffect"><option value="">All</option><option value="changed">Changed the outcome</option><option value="unchanged">Did not change it</option><option value="open">Still open</option><option value="rejected">Leader result rejected</option><option value="overturned">Appeal overturned</option><option value="vindicated">Later appeal sided with it</option><option value="minority">Outvoted</option><option value="upheld">Appeal majority, nothing changed</option></select>
+      <label class="small muted" for="fFrom">From</label><input id="fFrom" type="date">
+      <label class="small muted" for="fTo">To</label><input id="fTo" type="date">
+      <button id="clear" type="button">Clear filters</button>
+      <button id="csv" type="button">Download CSV</button>
+      <span class="muted small" id="dcount"></span>
+    </div>
+    <div class="scroll" tabindex="0" role="region" aria-label="Dissenting votes, scrolls sideways"><table>
+      <thead><tr><th scope="col">Time</th><th scope="col">Transaction</th><th scope="col">Contract</th><th scope="col">Round</th><th scope="col">Validator</th><th scope="col">Vote</th><th scope="col">Effect on the outcome</th><th scope="col">Model</th><th class="num" scope="col" title="Studionet only: Studio's nondet_disagree field. Read as the equivalence block in dispute (unverified).">nondet block</th></tr></thead>
+      <tbody id="drows"><tr><td colspan="9" class="muted">Loading…</td></tr></tbody>
+    </table></div>
+    <p style="margin:10px 0 0"><button id="more" type="button" hidden>Show more</button></p>
+  </section>
+  <section class="two">
+    <div class="panel"><h2>Dissent by contract</h2><p class="sub" id="csub">Dissent rate = dissenting votes ÷ all votes on transactions to that contract in the same slice. Click a count to list those votes.</p>
+      <div class="scroll" tabindex="0" role="region" aria-label="Contracts table, scrolls sideways"><table><thead><tr><th scope="col">Contract</th><th class="num" scope="col">Dissent</th><th class="num" scope="col">Disagree / timeout</th><th class="num" scope="col">Votes</th><th class="num" scope="col">Rate</th><th class="num" scope="col">Changed outcome</th><th class="num" scope="col">Txs with dissent</th></tr></thead><tbody id="crows"><tr><td colspan="7" class="muted">Loading…</td></tr></tbody></table></div></div>
+    <div class="panel"><h2>Dissent by validator</h2><p class="sub">Dissent rate = the validator's disagree + timeout votes ÷ all its votes in the slice. Click a count to list those votes.</p>
+      <div class="scroll" tabindex="0" role="region" aria-label="Validators table, scrolls sideways"><table><thead><tr><th scope="col">Validator</th><th class="num" scope="col">Dissent</th><th class="num" scope="col">Disagree / timeout</th><th class="num" scope="col">Votes</th><th class="num" scope="col">Rate</th><th class="num" scope="col">Changed / not / open</th><th scope="col">Model</th></tr></thead><tbody id="vrows"><tr><td colspan="7" class="muted">Loading…</td></tr></tbody></table></div></div>
+  </section>
+  <section class="two" id="studioOnly" hidden>
+    <div class="panel"><h2>Dissent by model</h2><p class="sub">Studionet receipts name each seat's configured model (<code>node_config.primary_model</code>). The billed model (<code>execution_stats.llm.tokens</code>) can differ when a fallback ran; it is shown in the rows. Rate = dissent ÷ votes by seats configured with that model.</p>
+      <div class="scroll" tabindex="0" role="region" aria-label="Models table, scrolls sideways"><table><thead><tr><th scope="col">Configured model</th><th class="num" scope="col">Dissent</th><th class="num" scope="col">Votes</th><th class="num" scope="col">Rate</th></tr></thead><tbody id="mrows"></tbody></table></div></div>
+    <div class="panel"><h2>Which equivalence block was disputed</h2><p class="sub">Studio's <code>nondet_disagree</code> on each disagree vote. clarke-validator-kit's ai-audit-trail found every disagree vote in its fixtures carries it and reads it as the index of the equivalence block in dispute. <span class="unv">unverified: Studio does not document the field</span></p>
+      <div class="scroll" tabindex="0" role="region" aria-label="nondet_disagree table"><table><thead><tr><th scope="col">nondet_disagree</th><th class="num" scope="col">Disagree votes</th></tr></thead><tbody id="nrows"></tbody></table></div></div>
+  </section>
+  <section class="panel" id="sources">
+    <h2>Sources: every request behind the numbers</h2>
+    <p class="sub">Every count on this page is built from the requests below and nothing else. Copy one into a terminal to check it. Each row in the table above links to its transaction.</p>
+    <div id="srcList" class="small"></div>
+  </section>
+  <section class="panel about" id="about">
+    <h2>About: method, limits and what was checked</h2>
+    <h3>Where the data comes from</h3>
+    <ul>
+      <li><b>Bradbury and Clarke (chain 4221).</b> <code>eth_getLogs</code> on the two <code>ConsensusMain</code> contracts (genlayer-js 2.2.0), newest blocks first, with the scanner the Appeals Explorer uses: <code>VoteRevealed</code> (every vote, so every rate has its full denominator), <code>TransactionReceiptProposed</code> and <code>AppealStarted</code> (they open rounds), the leader-change events and the transaction lifecycle. For each transaction with a dissenting vote, a second read (<code>topics[1]</code> = the transaction ids) fetches its whole consensus history, so earlier rounds and later appeals are known. Requests go one at a time, 250 ms apart.</li>
+      <li><b>Studionet (chain 61999).</b> <code>sim_getTransactionsForAddress</code> on <span class="mono">studio.genlayer.com/api</span>, one call per address, decoded with the Transaction Autopsy's studionet reader. Seats Studio cancelled once the majority was fixed ("idle") are not votes and are left out of every count. The leader's own validator-mode check is kept and marked "leader's check".</li>
+    </ul>
+    <h3>What counts as dissent, and what "changed the outcome" means</h3>
+    <ul>
+      <li>Chain 4221 vote codes as on the consensus page: 1 and 2 agree, 3 timeout, 4 disagree. Studionet: the receipt's <code>vote</code> field.</li>
+      <li><b>Leader result rejected</b> (changed): the round closed without accepting the leader's result (chain: closing <code>result</code> other than 1, Majority agree; studionet: a round label such as Leader Rotation, Undetermined or Validators Timeout). The row says what followed: leader rotated, undetermined, or not seen yet.</li>
+      <li><b>Appeal overturned</b> (changed): the vote was on an appeal panel whose majority voted the same way, and the appeal changed the earlier result (chain: the Appeals Explorer's kept/overturned rule; studionet: Validator Appeal Successful).</li>
+      <li><b>Later appeal sided with it</b> (changed): the vote was outvoted in an accepted round, and the appeal right after that round overturned it.</li>
+      <li><b>Outvoted</b> and <b>appeal majority, nothing changed</b> (did not change). <b>Still open</b>: the round has not closed in the data read.</li>
+    </ul>
+    <h3>Limits</h3>
+    <ul>
+      <li>Chain 4221 events carry the vote but no model, output or equivalence data, so the model and nondet columns are empty there.</li>
+      <li>Per-contract rates on chain 4221 count only transactions whose <code>NewTransaction</code> is inside the scanned range, so a contract is not under-counted by transactions submitted before the window; the "Votes" column says how many votes that is.</li>
+      <li>Studionet covers only the addresses read. Its default contracts are test contracts and many were built to provoke disagreement.</li>
+      <li>Reading <code>nondet_disagree</code> as a block index is an inference by clarke-validator-kit's ai-audit-trail, not documented by Studio.</li>
+      <li>Validators are shown the same way as on the Appeals Explorer and Validator profiles: their on-chain moniker (from the validator wallet's <code>getIdentity()</code>) and address. A dissent count is a fact about votes, not a judgement of an operator.</li>
+    </ul>
+    <h3>What was verified</h3>
+    <p>Unit tests (<code>npm test</code>, <code>test/dissent.test.mjs</code>, no network) check that this page imports the Appeals Explorer's and Transaction Autopsy's decoders rather than copies, rebuild a hand-worked chain-4221 scenario (logs encoded with viem from the genlayer-js ABI) to exact numbers for every effect, rate and filter, and replay 211 real studionet transactions recorded with the same read the page makes (test/fixtures/dissent-studionet.json.gz), including the ReleaseAttest attestation whose two dissenters carry <code>nondet_disagree = 1</code>. The chain-4221 path was not run against the live chain when this page was built.</p>
+    <p class="small">In the browser console, <code>__dissent</code> holds the load state, counts, errors and every number on the page (<code>__dissent.summary</code>); <code>__dissent.refresh()</code> reloads and <code>__dissent.clearCache()</code> starts from empty.</p>
+  </section>
+</main>
+<noscript><p style="padding:16px">This page needs JavaScript to read the chain.</p></noscript>
+<footer>
+  Reads chain 4221 from <span class="mono" id="rpcName">rpc.testnet-chain.genlayer.com</span> and studionet from <span class="mono" id="studioName">studio.genlayer.com</span> with no backend and no tracking; results are cached in this browser.
+  <a href="https://github.com/yoyoblair333-wq/clarke-network-dashboard">source (MIT)</a> · built by ForeignRiches Capital
+</footer>
+<script src="dissent.js?v=0c2dcb4f31"></script>
+</body>
+</html>
