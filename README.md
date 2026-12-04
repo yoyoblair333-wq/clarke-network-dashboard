@@ -17,6 +17,12 @@ A consensus health dashboard for Bradbury on the same chain: consensus rounds pe
 
 **Live:** https://yoyoblair333-wq.github.io/clarke-network-dashboard/consensus.html · **Docs:** [docs/CONSENSUS_DASHBOARD.md](docs/CONSENSUS_DASHBOARD.md) · **Tests:** `npm test`
 
+## Validator Chooser for Delegators (new)
+
+A neutral, on-chain comparison of Clarke and Bradbury validators for GEN holders deciding where to delegate. It shows self-stake and delegated stake, delegator count, selection weight under the documented square-root rule, stake and owner-group concentration, idleness strikes, bans, vote timeouts, and rewards per epoch. It also shows the reward rate per GEN that was observed in past `ValidatorPrime` events (past data, not a promise). Each validator has a list of on-chain facts to check, and a "what changes if I delegate X GEN here" panel. The staking contract has no commission setting, and the page says so. Delegation itself happens on the staking page.
+
+**Live:** https://yoyoblair333-wq.github.io/clarke-network-dashboard/chooser.html · **Docs:** [docs/DELEGATOR_CHOOSER.md](docs/DELEGATOR_CHOOSER.md) · **Tests:** `npm test`
+
 ## Intelligent Contract Explorer (new)
 
 An explorer for the contracts themselves rather than blocks: every GenLayer Intelligent Contract on Bradbury and Clarke (chain 4221) with its deployer, deploy block and time, transaction count and last activity; a page per contract with its transaction history (method, sender, status, consensus result, appealed or not, time to finality, linked to the explorer's per-validator consensus view), its Python source, its public methods, and a check against `gen_getContractCode` / `gen_getContractSchema` when the node serves them; full-text search over every contract source cached in your browser; and network-wide stats (contracts deployed per day, transactions per day, most active contracts).

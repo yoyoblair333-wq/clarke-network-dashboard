@@ -1,0 +1,15 @@
+{
+  "note": "Bradbury figures copied from clarke-validator-kit research (Dec 3 2026) to drive the chooser tests. GEN amounts are whole GEN as published.",
+  "sources": {
+    "epoch_start_blocks": "research/stake-economics/data/stats.json bradbury.epochs_start_block",
+    "labs_reward_history": "research/stake-economics/data/stats.json bradbury.labs_reward_history (deposits 42,000 + 58,000; Labs 4 banned epochs 2-4, slash 1,008)",
+    "stake_today": "research/stake-economics README section 6: Labs 1 453,936; Labs 4 234,016",
+    "strikes_84ad2d": "research/idleness-bans README section 3: epoch 7 one strike (774,218 no reveal); epoch 8 strikes 780,507 leader idle, 780,708 no reveal, 780,743 activation, ban at 780,743",
+    "timeouts": "research/validator-reliability data/bradbury.json rows (seats, timeouts)"
+  },
+  "epoch_start_blocks": { "1": 705571, "3": 714238, "4": 722660, "5": 731994, "6": 741010, "7": 754166, "8": 776528, "9": 794664, "10": 804836 },
+  "labs1": { "deposits": [42000, 58000], "rewards": { "3": 81690, "4": 81689, "5": 35364, "6": 33716, "7": 31760, "8": 31131, "9": 29827, "10": 28760 }, "stake_today": 453936 },
+  "labs4": { "deposits": [42000, 58000], "rewards": { "3": 0, "4": 0, "5": 27135, "6": 21930, "7": 21752, "8": 21858, "9": 21377, "10": 20972 }, "slash": 1008, "slash_applied_epoch": 4, "ban": { "from": 2, "until": 4 }, "stake_today": 234016 },
+  "v84ad2d": { "strikes": [[774218, 4], [780507, 2], [780708, 4], [780743, 1]], "ban": { "block": 780743, "from": 8, "until": 10 } },
+  "timeouts": { "StakingCabin": [247, 50], "GenLayer Labs 10": [519, 10], "globalneturion": [385, 6] }
+}
