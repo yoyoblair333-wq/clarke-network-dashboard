@@ -103,3 +103,7 @@ URL parameters: `?net=clarke|bradbury`, `?epochs=3|5|10`, `?rpc=<url>`.
 - **Timeouts** are raw, not context-adjusted, and votes are only kept for the last 10 epochs (at most 160,000 blocks).
 - **Owner grouping** reads `owner()` only; operators and organisations behind it are not known.
 - No prices, no dollar figures, no forecasts. Rates are past observations on testnet GEN.
+
+## First live check (3 Dec 2026, published page, public RPC)
+
+Bradbury loaded fully: 49 validators (48 selectable), 578 staking events, 437 reward (ValidatorPrime) events, 26,765 vote reveals, 24 idleness strikes, 12 slashes and 6 bans, with 0 undecoded events, 0 errors, 147 RPC requests and batching accepted (no fallback). The 24 strikes and 6 bans match the earlier idleness-bans study. Clarke loads after Bradbury in the same session.
