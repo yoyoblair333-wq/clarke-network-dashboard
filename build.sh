@@ -16,6 +16,7 @@ npx esbuild src/weather.js --bundle --minify --format=iife --target=es2020 --out
 npx esbuild src/readiness.js --bundle --minify --format=iife --target=es2020 --outfile=docs/readiness.js
 npx esbuild src/autopsy.js --bundle --minify --format=iife --target=es2020 --outfile=docs/autopsy.js
 npx esbuild src/dissent.js --bundle --minify --format=iife --target=es2020 --outfile=docs/dissent.js
+npx esbuild src/diversity.js --bundle --minify --format=iife --target=es2020 --outfile=docs/diversity.js
 v=$(sha256sum docs/app.js | cut -c1-10); s=$(sha256sum docs/stake.js | cut -c1-10)
 sed "s#src=\"app.js\"#src=\"app.js?v=$v\"#" src/index.html > docs/index.html
 sed "s#src=\"stake.js\"#src=\"stake.js?v=$s\"#" src/stake.html > docs/stake.html
@@ -31,6 +32,7 @@ wx=$(sha256sum docs/weather.js | cut -c1-10); sed "s#src=\"weather.js\"#src=\"we
 rd=$(sha256sum docs/readiness.js | cut -c1-10); sed "s#src=\"readiness.js\"#src=\"readiness.js?v=$rd\"#" src/readiness.html > docs/readiness.html
 au=$(sha256sum docs/autopsy.js | cut -c1-10); sed "s#src=\"autopsy.js\"#src=\"autopsy.js?v=$au\"#" src/autopsy.html > docs/autopsy.html
 ds=$(sha256sum docs/dissent.js | cut -c1-10); sed "s#src=\"dissent.js\"#src=\"dissent.js?v=$ds\"#" src/dissent.html > docs/dissent.html
+dv=$(sha256sum docs/diversity.js | cut -c1-10); sed "s#src=\"diversity.js\"#src=\"diversity.js?v=$dv\"#" src/diversity.html > docs/diversity.html
 cp src/site.css docs/site.css; c=$(sha256sum docs/site.css | cut -c1-10)
 for p in src/pages/*.html; do
   n=$(basename "$p")
