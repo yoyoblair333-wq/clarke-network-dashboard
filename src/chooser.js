@@ -239,7 +239,7 @@ function renderTable() {
   for (const r of rows) {
     const site = safeUrl(r.website);
     body.append(h('tr', { class: pick === r.addr ? 'picked' : null },
-      h('td', {}, h('div', { class: 'nm' }, r.moniker || h('span', { class: 'muted' }, '(no moniker)')), h('div', { class: 'small mono muted' }, h('a', { href: `explorer.html#/address/${r.addr}` }, short(r.addr)), site ? ' · ' : '', site ? h('a', { href: site, target: '_blank', rel: 'noopener nofollow' }, site.replace(/^https?:\/\//, '').slice(0, 30)) : null)),
+      h('td', {}, h('div', { class: 'nm' }, h('a', { href: `validator.html?addr=${r.addr}&net=${ch.deployment}`, title: 'Open this validator\'s profile' }, r.moniker || '(no moniker)')), h('div', { class: 'small mono muted' }, h('a', { href: `explorer.html#/address/${r.addr}` }, short(r.addr)), site ? ' · ' : '', site ? h('a', { href: site, target: '_blank', rel: 'noopener nofollow' }, site.replace(/^https?:\/\//, '').slice(0, 30)) : null)),
       h('td', {}, h('span', { class: `st st-${r.status.split(' ')[0].toLowerCase()}` }, r.status)),
       h('td', { class: 'num' }, fmt(r.self)), h('td', { class: 'num' }, fmt(r.delegated)), h('td', { class: 'num' }, r.delegators == null ? '–' : fmt(r.delegators)),
       h('td', { class: 'num' }, pct(r.weightShare, 2)), h('td', { class: 'num' }, pct(r.stakeShare, 2)),

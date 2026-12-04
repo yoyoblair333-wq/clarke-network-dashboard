@@ -414,7 +414,7 @@ function renderValidators() {
     const [glyph, label] = STATUS[r.status]; const ban = status?.banned?.get(r.addr);
     const flag = r.strikesEpoch >= 2 && r.status !== 'banned';
     return h('tr', {},
-      h('td', {}, r.name ? h('div', { text: r.name }) : h('div', { class: 'muted', text: 'unnamed' }), h('a', { class: 'mono small', href: `explorer.html#/address/${r.addr}`, title: r.addr, text: short(r.addr) })),
+      h('td', {}, h('div', {}, h('a', { href: `validator.html?addr=${r.addr}&net=bradbury`, title: 'Open this validator\'s profile', class: r.name ? null : 'muted', text: r.name || 'unnamed' })), h('a', { class: 'mono small', href: `explorer.html#/address/${r.addr}`, title: r.addr, text: short(r.addr) })),
       h('td', {}, h('span', { class: `st ${r.status}` }, h('span', { class: 'g', 'aria-hidden': 'true', text: glyph }), label), ban ? h('div', { class: 'small muted', text: ban.permanent ? 'permanent' : `until epoch ${ban.until}` }) : null),
       h('td', { class: 'num', text: fmt(r.seats) }), h('td', { class: 'num', text: fmt(r.votes) }), h('td', { class: 'num', text: fmt(r.agree) }), h('td', { class: 'num', text: fmt(r.disagree) }), h('td', { class: 'num', text: fmt(r.timeout) }),
       h('td', { class: 'num', text: r.votes ? pct(r.timeoutRate) : '–' }), h('td', { class: 'num', text: fmt(r.leaderSlots) }), h('td', { class: 'num', text: fmt(r.leaderTimeouts) }),

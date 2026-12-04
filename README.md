@@ -29,6 +29,12 @@ An explorer for the contracts themselves rather than blocks: every GenLayer Inte
 
 **Live:** https://yoyoblair333-wq.github.io/clarke-network-dashboard/contracts.html · **Docs:** [docs/CONTRACT_EXPLORER.md](docs/CONTRACT_EXPLORER.md) · **Tests:** `npm test`
 
+## Validator Profiles (new)
+
+One page per validator on Clarke and Bradbury (chain 4221) with its whole history: current identity, owner and operator (and owner transfers), a stake timeline chart (joins, deposits, exits, delegations in and out, rewards, slashes), an epoch-by-epoch table (rounds, votes, agree/disagree/timeout, leader slots and timeouts, rewards, strikes), every consensus round it sat in with its vote and the round and final outcome (paged, linked to the explorer and the contract explorer), ban and quarantine history, its agreement rate with the final outcome, and a plain-text summary to copy. `validator.html` without an address lists every validator with search.
+
+**Live:** https://yoyoblair333-wq.github.io/clarke-network-dashboard/validator.html · **Docs:** [docs/VALIDATOR_PROFILES.md](docs/VALIDATOR_PROFILES.md) · **Tests:** `npm test`
+
 ## GenLayer Public Infrastructure Status (new)
 
 A status page for GenLayer's public endpoints with recorded uptime history: the chain 4221 RPC (chain id, head block and its age), the Bradbury/Clarke explorer and faucet, Studionet RPC, Studio and explorer, the docs and the portal. A GitHub Actions workflow probes each endpoint once every 15 minutes and commits the result to `docs/status/`; the page shows current status, 24 h / 7 d / 30 d uptime, latency sparklines, a 30-day strip, incidents derived from consecutive failures, and data freshness.
@@ -65,7 +71,7 @@ A status page for GenLayer's public endpoints with recorded uptime history: the 
 ```bash
 npm install
 npm run build   # bundles app.js and stamps a cache-busting version into docs/index.html
-npm test        # unit tests for the consensus dashboard, the contract explorer and the status page probe (no network)
+npm test        # unit tests for the consensus dashboard, contract explorer, chooser, validator profiles and status probe (no network)
 # open docs/index.html, or serve the docs/ folder (GitHub Pages: Settings → Pages → main /docs)
 ```
 
