@@ -1,3 +1,4 @@
 {"v":1,"month":"2026-12","runs":[
-{"t":1796352711,"p":{"chain-rpc":[1,200,292,813028,11],"chain-explorer":[1,200,192],"faucet":[1,200,348],"studionet-rpc":[1,200,538],"studio":[1,200,489],"studionet-explorer":[1,200,485],"docs":[1,200,656],"portal":[1,200,193]}}
+{"t":1796352711,"p":{"chain-rpc":[1,200,292,813028,11],"chain-explorer":[1,200,192],"faucet":[1,200,348],"studionet-rpc":[1,200,538],"studio":[1,200,489],"studionet-explorer":[1,200,485],"docs":[1,200,656],"portal":[1,200,193]}},
+{"t":1796391896,"p":{"chain-rpc":[1,200,548,818261,364],"chain-explorer":[1,200,202],"faucet":[1,200,377],"studionet-rpc":[1,200,344],"studio":[1,200,145],"studionet-explorer":[1,200,204],"docs":[1,200,426],"portal":[1,200,317]}}
 ]}
