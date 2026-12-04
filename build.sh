@@ -11,6 +11,7 @@ npx esbuild src/contracts.js --bundle --minify --format=iife --target=es2020 --o
 npx esbuild src/chooser.js --bundle --minify --format=iife --target=es2020 --outfile=docs/chooser.js
 npx esbuild src/status.js --bundle --minify --format=iife --target=es2020 --outfile=docs/status.js
 npx esbuild src/validator.js --bundle --minify --format=iife --target=es2020 --outfile=docs/validator.js
+npx esbuild src/appeals.js --bundle --minify --format=iife --target=es2020 --outfile=docs/appeals.js
 v=$(sha256sum docs/app.js | cut -c1-10); s=$(sha256sum docs/stake.js | cut -c1-10)
 sed "s#src=\"app.js\"#src=\"app.js?v=$v\"#" src/index.html > docs/index.html
 sed "s#src=\"stake.js\"#src=\"stake.js?v=$s\"#" src/stake.html > docs/stake.html
@@ -21,6 +22,7 @@ q=$(sha256sum docs/contracts.js | cut -c1-10); sed "s#src=\"contracts.js\"#src=\
 r=$(sha256sum docs/chooser.js | cut -c1-10); sed "s#src=\"chooser.js\"#src=\"chooser.js?v=$r\"#" src/chooser.html > docs/chooser.html
 u=$(sha256sum docs/status.js | cut -c1-10); sed "s#src=\"status.js\"#src=\"status.js?v=$u\"#" src/status.html > docs/status.html
 vh=$(sha256sum docs/validator.js | cut -c1-10); sed "s#src=\"validator.js\"#src=\"validator.js?v=$vh\"#" src/validator.html > docs/validator.html
+ap=$(sha256sum docs/appeals.js | cut -c1-10); sed "s#src=\"appeals.js\"#src=\"appeals.js?v=$ap\"#" src/appeals.html > docs/appeals.html
 cp src/site.css docs/site.css; c=$(sha256sum docs/site.css | cut -c1-10)
 for p in src/pages/*.html; do
   n=$(basename "$p")
@@ -45,4 +47,4 @@ foot='\n<footer>ForeignRiches Capital · GenLayer Clarke testnet validators · o
 open(out,'w').write(head+body+foot)
 PY
 done
-echo "built app.js?v=$v consensus.js?v=$k contracts.js?v=$q chooser.js?v=$r status.js?v=$u validator.js?v=$vh stake.js?v=$s site.css?v=$c pages: $(ls src/pages | tr '\n' ' ')"
+echo "built app.js?v=$v consensus.js?v=$k contracts.js?v=$q chooser.js?v=$r status.js?v=$u validator.js?v=$vh appeals.js?v=$ap stake.js?v=$s site.css?v=$c pages: $(ls src/pages | tr '\n' ' ')"

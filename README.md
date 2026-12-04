@@ -17,6 +17,18 @@ A consensus health dashboard for Bradbury on the same chain: consensus rounds pe
 
 **Live:** https://yoyoblair333-wq.github.io/clarke-network-dashboard/consensus.html · **Docs:** [docs/CONSENSUS_DASHBOARD.md](docs/CONSENSUS_DASHBOARD.md) · **Tests:** `npm test`
 
+## Appeals Explorer (new)
+
+A public explorer for appeals only, on Bradbury and Clarke (chain 4221). One row per appeal: when it started, the transaction (linked to the explorer's consensus view), the contract, who appealed and the bond, rounds before and after the appeal, the result before and after, whether the appeal overturned it, final status, time from submission to finality and from appeal to finality, and, per validator, its vote in the round before the appeal against its next vote. Aggregates: appeal rate, overturn rate, median added finality time (appealed transactions against unappealed ones finalized in the same window), median bond, the most appealed contracts, appellants, and a per-validator table of vote changes and appeal-panel votes. CSV download.
+
+How it differs from consensus health: `consensus.html` counts appeals as part of Bradbury's overall consensus (appeal rate, kept or changed, panel sizes). `appeals.html` lists each appeal and adds appellant, bond, bond returns, rounds before and after, overturn rate, added finality time, vote changes per validator, top appealed contracts and appellants, and Clarke.
+
+- **Method.** Two `eth_getLogs` passes on the two genlayer-js 2.2.0 `ConsensusMain` addresses. A window scan, newest first in 20,000-block segments (stops when a segment edge is older than the window, after 250,000 blocks per run, or at block 695,000), reads `NewTransaction`, `TransactionAccepted`, `TransactionFinalized`, `TransactionUndetermined`, `TransactionCancelled`, `AppealStarted`, `AppealBondReturned` and `AppealerProfitPayoutFailed`. A context fetch then reads every consensus event of each appealed transaction (25 ids per request, 6,000 blocks before to 20,000 after). Rounds, outcomes and vote classes follow the consensus page's replay; the outcome rule is the same, so the two pages agree on kept versus overturned. Added finality time = (finalized − submitted) for each appealed transaction − the median of the same for up to 200 unappealed transactions finalized in the window. The page reuses the consensus page's decoder, RPC client and vote classes, the validator page's context batching, and the chooser's bounded scanner; the only new decoding is the `bond` field of `AppealStarted`, the tribunal vote fields, and the two bond events, whose topics are re-derived from the SDK ABI in the tests.
+- **Limits.** Requests go one at a time, 250 ms apart (240 a minute, under the RPC limit of 300), so long windows fill in over several refreshes; the page always shows which blocks and times are covered. A submission more than 6,000 blocks before its appeal is not timed. Appeals at the head stay "open" until their closing vote. Tribunal votes are listed, not used in the outcome. The appeal-window length and bond formula are not read.
+- **Verified.** `npm test` (`test/appeals.test.mjs`, 17 tests) rebuilds a hand-worked synthetic scenario (logs encoded with viem from the SDK ABI) to exact numbers: appeal rate, overturn rate, added finality time, bonds, top contracts, appellants, vote changes, deployment separation, timestamp fallback, cache, CSV, scan tiling and pacing. The built page was also loaded in headless Chrome against a mocked RPC. It has not been checked against the live chain from the build machine, which cannot reach the RPC; open the page and use `__appeals` in the console to inspect a live run.
+
+**Live:** https://yoyoblair333-wq.github.io/clarke-network-dashboard/appeals.html · **Source:** `src/appeals.js`, `src/appeals/core.mjs`, `src/appeals.html` · **Tests:** `npm test`
+
 ## Validator Chooser for Delegators (new)
 
 A neutral, on-chain comparison of Clarke and Bradbury validators for GEN holders deciding where to delegate. It shows self-stake and delegated stake, delegator count, selection weight under the documented square-root rule, stake and owner-group concentration, idleness strikes, bans, vote timeouts, and rewards per epoch. It also shows the reward rate per GEN that was observed in past `ValidatorPrime` events (past data, not a promise). Each validator has a list of on-chain facts to check, and a "what changes if I delegate X GEN here" panel. The staking contract has no commission setting, and the page says so. Delegation itself happens on the staking page.
@@ -71,7 +83,7 @@ A status page for GenLayer's public endpoints with recorded uptime history: the 
 ```bash
 npm install
 npm run build   # bundles app.js and stamps a cache-busting version into docs/index.html
-npm test        # unit tests for the consensus dashboard, contract explorer, chooser, validator profiles and status probe (no network)
+npm test        # unit tests for the consensus dashboard, appeals explorer, contract explorer, chooser, validator profiles and status probe (no network)
 # open docs/index.html, or serve the docs/ folder (GitHub Pages: Settings → Pages → main /docs)
 ```
 

@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Appeals Explorer · GenLayer Bradbury and Clarke</title>
+<meta name="description" content="Every appealed GenLayer transaction on Bradbury and Clarke (chain 4221): who appealed, the bond, rounds before and after, whether the result was overturned, time to finality and each validator's vote change. Read in your browser from the public RPC.">
+<meta property="og:title" content="Appeals Explorer · GenLayer testnet">
+<meta property="og:description" content="Appeal rate, overturn rate, added finality time, top appealed contracts and per-validator vote changes for GenLayer Bradbury and Clarke. Open source, no backend.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%23f5b84b'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:dark;--bg:#0c0f14;--panel:#141922;--line:#232a36;--text:#e7ebf2;--muted:#8b95a7;--accent:#7c9cff;--accent2:#3dd6b0;--warn:#f5b84b;--bad:#ff6b6b;--grid:#232a36;
+  --s1:#338ced;--s2:#e76624;--s3:#00a888;--on-accent:#0c0f14}
+@media (prefers-color-scheme: light){:root:not(.dark){color-scheme:light;--bg:#f6f7fb;--panel:#fff;--line:#e3e6ee;--text:#151a23;--muted:#5f6b7e;--accent:#3b5bdb;--accent2:#08875f;--warn:#b54708;--bad:#c92a2a;--grid:#e3e6ee;
+  --s1:#257de0;--s2:#f47230;--s3:#00b894;--on-accent:#fff}}
+:root.light{color-scheme:light;--bg:#f6f7fb;--panel:#fff;--line:#e3e6ee;--text:#151a23;--muted:#5f6b7e;--accent:#3b5bdb;--accent2:#08875f;--warn:#b54708;--bad:#c92a2a;--grid:#e3e6ee;
+  --s1:#257de0;--s2:#f47230;--s3:#00b894;--on-accent:#fff}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:var(--panel);padding:8px 12px;border-radius:8px;z-index:20}
+header,main,footer{max-width:1280px;margin:0 auto;padding-left:16px;padding-right:16px}
+header{padding-top:16px;padding-bottom:4px}
+.hrow{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+h1{font-size:20px;margin:0;display:flex;align-items:center;gap:8px}
+h1 .dot{width:12px;height:12px;border-radius:50%;background:var(--warn);flex:none}
+h2{font-size:15px;margin:0 0 4px}
+.sub{color:var(--muted);font-size:12px;margin:0 0 10px}
+nav.top{display:flex;gap:4px;flex-wrap:wrap}nav.top a{padding:6px 10px;border-radius:8px;color:var(--muted)}
+nav.top a[aria-current],nav.top a:hover{background:var(--panel);color:var(--text);text-decoration:none}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input,select,button{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-height:34px}
+button{cursor:pointer}button:hover{border-color:var(--muted)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;background:transparent;color:var(--muted);padding:6px 12px}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+main{padding-top:8px;padding-bottom:36px;display:grid;gap:16px;min-width:0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}
+#fresh{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;padding:10px 14px}
+.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-weight:600;white-space:nowrap}
+.pill .ic{width:9px;height:9px;border-radius:50%;background:var(--muted)}
+.pill.live{border-color:var(--accent2)}.pill.live .ic{background:var(--accent2)}
+.pill.loading .ic{background:var(--accent);animation:pl 1.2s infinite}
+.pill.stale{border-color:var(--warn)}.pill.stale .ic{background:var(--warn);border-radius:2px}
+.pill.error{border-color:var(--bad)}.pill.error .ic{background:var(--bad);border-radius:0;transform:rotate(45deg)}
+@keyframes pl{50%{opacity:.25}}
+@media (prefers-reduced-motion: reduce){.pill.loading .ic{animation:none}}
+.fitem{color:var(--muted);font-size:12px}.fitem b{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
+progress{width:120px;height:6px;vertical-align:middle;accent-color:var(--accent)}
+#err{background:color-mix(in srgb,var(--bad) 14%,transparent);border:1px solid var(--bad);border-radius:10px;padding:10px 14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.v{font-size:24px;font-weight:650;margin:4px 0;font-variant-numeric:tabular-nums;line-height:1.2}
+.v small{font-size:13px;font-weight:500;color:var(--muted)}
+.s{color:var(--muted);font-size:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}.two>*{min-width:0}
+@media(max-width:900px){.two{grid-template-columns:1fr}}
+.muted{color:var(--muted)}.small{font-size:12px}.mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+.chart{position:relative;width:100%}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart text{font:11px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;fill:var(--muted)}
+.chart .grid{stroke:var(--grid);stroke-width:1}.chart .axis{stroke:var(--line);stroke-width:1}
+.chart .hit{fill:transparent}.chart .hit:hover,.chart .hit.on{fill:color-mix(in srgb,var(--text) 7%,transparent)}
+.legend{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:2px 0 6px}
+.legend span{display:inline-flex;align-items:center;gap:6px}.sw{width:10px;height:10px;border-radius:3px;flex:none}.sw.line{height:3px;width:14px;border-radius:2px}
+#tip{position:fixed;z-index:30;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;box-shadow:0 6px 20px #0006;max-width:240px}
+#tip .tt{color:var(--muted);margin-bottom:4px}#tip .tr{display:flex;gap:8px;align-items:center;justify-content:space-between}#tip .tr b{font-variant-numeric:tabular-nums}
+#tip .tk{display:inline-flex;align-items:center;gap:6px;color:var(--muted)}
+.stack{display:flex;height:14px;border-radius:4px;overflow:hidden;gap:2px;margin:8px 0 6px;background:transparent}
+.stack i{display:block;min-width:2px}
+dl.facts{display:grid;grid-template-columns:1fr auto;gap:6px 12px;margin:8px 0 0}
+dl.facts dt{color:var(--muted)}dl.facts dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.scroll{overflow-x:auto;max-width:100%}
+table{width:100%;border-collapse:collapse}
+th,td{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;white-space:nowrap}
+th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+th button{all:unset;cursor:pointer;display:inline-flex;gap:4px;align-items:center}th button:hover{color:var(--text)}
+th button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+th[aria-sort="ascending"] button,th[aria-sort="descending"] button{color:var(--text)}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+#vt td:first-child,#vt th:first-child{position:sticky;left:0;background:var(--panel);z-index:1;white-space:normal;min-width:150px;max-width:220px}
+.st{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:999px;font-size:12px;white-space:nowrap;border:1px solid var(--line)}
+.st.active{border-color:var(--accent2)}.st.banned{border-color:var(--bad)}.st.quarantined,.st.out{border-color:var(--warn)}
+.st .g{font-weight:700}.st.active .g{color:var(--accent2)}.st.banned .g{color:var(--bad)}.st.quarantined .g,.st.out .g{color:var(--warn)}
+.flag{color:var(--bad);font-weight:700}
+details summary{cursor:pointer;color:var(--muted);padding:4px 0}
+footer{padding-bottom:30px;color:var(--muted);font-size:12px;line-height:1.7}
+.sk{color:var(--muted)}
+@media(max-width:600px){header,main,footer{padding-left:10px;padding-right:10px}.kpis{grid-template-columns:1fr 1fr;gap:8px}.kpi{padding:10px}.v{font-size:19px}.panel{padding:12px}th,td{padding:7px 6px}.tools{width:100%}}
+
+.intro{max-width:900px;color:var(--muted);font-size:13px;margin:6px 0 0}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:999px;font-size:12px;white-space:nowrap;border:1px solid var(--line)}
+.badge .g{font-weight:700}.badge.overturned{border-color:var(--warn)}.badge.overturned .g{color:var(--warn)}.badge.kept{border-color:var(--accent2)}.badge.kept .g{color:var(--accent2)}
+.detail td{background:color-mix(in srgb,var(--text) 3%,transparent);white-space:normal}
+.detail table th,.detail table td{padding:5px 8px}
+.chg{color:var(--warn);font-weight:700}
+.about h3{font-size:14px;margin:14px 0 4px}.about p,.about li{color:var(--muted);font-size:13px;max-width:900px}.about code{font-size:12px}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the explorer</a>
+<header>
+  <div class="hrow">
+    <h1><span class="dot" aria-hidden="true"></span>Appeals Explorer</h1>
+    <nav class="top" aria-label="Site"><a href="index.html">Network dashboard</a><a href="consensus.html">Consensus health</a><a href="appeals.html" aria-current="page">Appeals</a><a href="validator.html">Validator profiles</a><a href="explorer.html">Explorer</a><a href="contracts.html">Contracts</a><a href="#about">How it works</a></nav>
+  </div>
+  <p class="intro">Every appealed transaction on GenLayer Bradbury and Clarke (chain 4221), one row each: who appealed, the bond, rounds before and after the appeal, the result before and after, time to finality, and how each validator's vote changed. The <a href="consensus.html">consensus health</a> page counts appeals inside Bradbury's overall consensus picture (appeal rate, kept or changed, panel sizes). This page lists the individual appeals and adds the appellant, bond, overturn rate, added finality time, per-validator vote changes, top appealed contracts, and Clarke.</p>
+  <div class="hrow" style="margin-top:10px">
+    <div class="muted small">Read live from the public RPC in your browser · times are in your local time zone</div>
+    <div class="tools">
+      <div class="seg" role="group" aria-label="Deployment" id="dep"></div>
+      <div class="seg" role="group" aria-label="Time window" id="win"></div>
+      <button id="refresh" type="button">Refresh</button>
+      <button id="theme" type="button" aria-label="Switch between light and dark">◐</button>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <section class="panel" id="fresh" aria-label="Data freshness and window covered" role="status" aria-live="polite">
+    <span class="pill loading" id="pill"><span class="ic" aria-hidden="true"></span><span id="pillText">Loading</span></span>
+    <span class="fitem" id="fDetail">Connecting to the chain…</span>
+    <span class="fitem" id="fProg" hidden><progress id="prog" max="100" value="0" aria-label="Load progress"></progress> <span id="progText"></span></span>
+  </section>
+  <p class="small muted" id="covered" style="margin:-6px 4px 0"></p>
+  <div id="err" role="alert" hidden></div>
+  <section class="kpis" id="kpis" aria-label="Headline numbers"></section>
+  <section class="two">
+    <div class="panel"><h2>Most appealed contracts</h2><p class="sub">Appeals started in the window, by the contract the transaction was sent to. Rate = appealed ÷ accepted transactions to that contract in the window.</p>
+      <div class="scroll" tabindex="0" role="region" aria-label="Contracts table, scrolls sideways"><table><thead><tr><th scope="col">Contract</th><th class="num" scope="col">Appeals</th><th class="num" scope="col">Txs appealed</th><th class="num" scope="col">Rate</th><th class="num" scope="col">Overturned</th><th class="num" scope="col">Kept</th><th class="num" scope="col">Open</th></tr></thead><tbody id="crows"><tr><td colspan="7" class="muted">Loading…</td></tr></tbody></table></div></div>
+    <div class="panel"><h2>Appellants</h2><p class="sub">Addresses that started appeals in the window, with the bonds they posted.</p>
+      <div class="scroll" tabindex="0" role="region" aria-label="Appellants table, scrolls sideways"><table><thead><tr><th scope="col">Appellant</th><th class="num" scope="col">Appeals</th><th class="num" scope="col">Bonds (GEN)</th><th class="num" scope="col">Overturned</th><th class="num" scope="col">Kept</th><th class="num" scope="col">Open</th><th class="num" scope="col">Bond returned</th></tr></thead><tbody id="prows"><tr><td colspan="7" class="muted">Loading…</td></tr></tbody></table></div></div>
+  </section>
+  <section class="panel">
+    <h2>Appealed transactions</h2>
+    <p class="sub" id="asub">One row per appeal started in the window, newest first. Open a row for the panel's votes and each validator's vote before and after.</p>
+    <div class="tools" style="margin-bottom:10px">
+      <label class="small muted" for="aq">Filter</label><input id="aq" placeholder="Tx id, contract or appellant" autocomplete="off" size="26">
+      <label class="small muted" for="aout">Outcome</label><select id="aout"><option value="">All</option><option value="overturned">Overturned</option><option value="kept">Kept</option><option value="open">Open</option></select>
+      <button id="csv" type="button">Download CSV</button>
+      <span class="muted small" id="acount"></span>
+    </div>
+    <div class="scroll" tabindex="0" role="region" aria-label="Appeals table, scrolls sideways"><table id="at">
+      <thead><tr><th scope="col">Appeal started</th><th scope="col">Transaction</th><th scope="col">Contract</th><th scope="col">Appellant</th><th class="num" scope="col">Bond (GEN)</th><th class="num" scope="col" title="Rounds before the appeal / rounds started after it">Rounds before / after</th><th scope="col">Result before → after</th><th scope="col">Outcome</th><th scope="col">Final status</th><th class="num" scope="col" title="Submission to finality">Time to final</th><th class="num" scope="col" title="Appeal start to finality">Appeal to final</th><th class="num" scope="col" title="Validators whose vote class changed / validators that voted before and after">Vote changes</th><th scope="col"><span class="sk">Details</span></th></tr></thead>
+      <tbody id="arows"><tr><td colspan="13" class="muted">Loading appeals…</td></tr></tbody>
+    </table></div>
+    <p style="margin:10px 0 0"><button id="more" type="button" hidden>Show more</button></p>
+  </section>
+  <section class="panel">
+    <h2>Validator vote changes across appeals</h2>
+    <p class="sub">For each validator that voted in the round just before an appeal and voted again in the appeal round or later: how often its vote class changed (agree, disagree, timeout). Also each validator's seats and votes on appeal panels. A change is a fact about two rounds, not a judgement of the operator.</p>
+    <div class="scroll" tabindex="0" role="region" aria-label="Validator table, scrolls sideways"><table>
+      <thead><tr><th scope="col">Validator</th><th class="num" scope="col">Compared</th><th class="num" scope="col">Changed</th><th class="num" scope="col">→ agree</th><th class="num" scope="col">→ disagree</th><th class="num" scope="col">→ timeout</th><th class="num" scope="col">Panel seats</th><th class="num" scope="col">Panel votes</th><th class="num" scope="col">Panel agree / disagree / timeout</th></tr></thead>
+      <tbody id="vrows"><tr><td colspan="9" class="muted">Loading…</td></tr></tbody>
+    </table></div>
+  </section>
+  <section class="panel about" id="about">
+    <h2>About: method, limits and what was checked</h2>
+    <h3>Where the data comes from</h3>
+    <p>Two contracts, both <code>ConsensusMain</code> from genlayer-js 2.2.0: Bradbury <span class="mono">0x0f4F…0926</span> and Clarke <span class="mono">0xa442…02ee</span> (chain 4221). The page asks the public RPC with <code>eth_getLogs</code> in two passes:</p>
+    <ul>
+      <li><b>Window scan</b>, newest blocks first, in segments of 20,000 blocks (each split into ranges of 250 to 20,000 blocks by the same scanner the validator chooser uses): <code>NewTransaction</code>, <code>TransactionAccepted</code>, <code>TransactionFinalized</code>, <code>TransactionUndetermined</code>, <code>TransactionCancelled</code>, <code>AppealStarted</code>, <code>AppealBondReturned</code>, <code>AppealerProfitPayoutFailed</code>. It stops when a segment edge is older than the window, after 250,000 blocks per run, or at block 695,000.</li>
+      <li><b>Context fetch</b> for each appealed transaction (25 per request, <code>topics[1]</code> = the transaction ids, from 6,000 blocks before to 20,000 after): every consensus event the consensus page decodes, so each round's committee, replacements and revealed votes are known. Finished transactions are cached and not fetched again.</li>
+    </ul>
+    <p>Requests go one at a time, 250 ms apart (at most 240 a minute, under the RPC's 300), with longer waits after a rate-limit answer. Durations use exact block timestamps: the <code>blockTimestamp</code> field of each log when the node includes it, otherwise one block header per block, appeal blocks first, up to 300 per run.</p>
+    <h3>How each number is computed</h3>
+    <ul>
+      <li><b>Rounds.</b> In each transaction a round starts at <code>TransactionReceiptProposed</code> (proposal) or <code>AppealStarted</code> (appeal panel), and closes at the <code>VoteRevealed</code> with <code>isLastVote</code>; its result is that event's <code>result</code>. This is the consensus page's replay.</li>
+      <li><b>Appellant and bond</b> are the indexed <code>appellant</code> and the <code>bond</code> field of <code>AppealStarted</code>. "Bond returned" is an <code>AppealBondReturned</code> (or the returned amount of an <code>AppealerProfitPayoutFailed</code>) to the same address after the appeal.</li>
+      <li><b>Outcome.</b> The result of the last closed round before the appeal, compared with the result of the appeal round's closing vote: equal = kept, different = overturned, either unknown = open. Same rule as the consensus page. <b>Overturn rate</b> = overturned ÷ (kept + overturned).</li>
+      <li><b>Rounds before / after.</b> Rounds in the transaction before the appeal round, and rounds started after it. "Re-proposed" means a new proposal round followed the appeal.</li>
+      <li><b>Appeal rate</b> = distinct transactions with an appeal in the window ÷ distinct transactions with a <code>TransactionAccepted</code> in the window (same definition as the consensus page).</li>
+      <li><b>Time to final</b> = block time of <code>TransactionFinalized</code> − block time of <code>NewTransaction</code>. <b>Added finality time</b> = that, for each appealed transaction, minus the median of the same duration over the newest 200 transactions finalized in the window with no appeal. Medians use the nearest-rank method.</li>
+      <li><b>Vote changes.</b> For each validator that revealed a vote in the last closed round before an appeal, its first revealed vote from the appeal round on. Vote types 1 and 2 are agree, 3 timeout, 4 disagree (as on the consensus page); a change means the class differs.</li>
+    </ul>
+    <h3>Limits</h3>
+    <ul>
+      <li>The window is only as complete as the scan: the bar above says which blocks and times are covered. Long windows fill in over several refreshes on the public RPC.</li>
+      <li>A transaction submitted more than 6,000 blocks before its appeal has no submission time here, and is left out of the finality numbers (counted in the "submission not in range" note).</li>
+      <li>Appeals still in progress at the head show as open until their closing vote arrives.</li>
+      <li>Tribunal appeal votes (<code>TribunalAppealVoteRevealed</code>) are decoded and listed with each transaction but are not part of the outcome rule.</li>
+      <li>The appeal window length and bond formula are chain settings this page does not read; it reports what happened, not what should have happened.</li>
+      <li>Only the two ConsensusMain addresses above are read, so other deployments on chain 4221 are not counted.</li>
+    </ul>
+    <h3>What was verified</h3>
+    <p>Unit tests (<code>npm test</code>, <code>test/appeals.test.mjs</code>) check the addresses and every topic against genlayer-js 2.2.0 for both deployments, decode logs encoded with viem from the SDK ABI, and rebuild a hand-worked scenario (three Bradbury appeals: one overturned with a re-proposal, one kept, one open; three ordinary transactions; one appeal outside the window; one Clarke appeal) to exact numbers for every headline figure, the tables and the CSV. They also check the scan tiles its range without gaps and that the pacing stays under 300 requests a minute. The numbers on this page come from the live chain and were not checked against another source.</p>
+    <p class="small">In the browser console, <code>__appeals</code> holds the load state, counts, errors and every number on the page (<code>__appeals.summary</code>); <code>__appeals.refresh()</code> reloads and <code>__appeals.clearCache()</code> starts from empty.</p>
+  </section>
+</main>
+<noscript><p style="padding:16px">This page needs JavaScript to read the chain.</p></noscript>
+<footer>
+  Reads chain 4221 from <span class="mono" id="rpcName">rpc.testnet-chain.genlayer.com</span> with no backend and no tracking; results are cached in this browser.
+  <a href="https://github.com/yoyoblair333-wq/clarke-network-dashboard#appeals-explorer-new">README section</a> ·
+  <a href="https://github.com/yoyoblair333-wq/clarke-network-dashboard">source (MIT)</a> · built by ForeignRiches Capital
+</footer>
+<script src="appeals.js?v=627e523666"></script>
+</body>
+</html>
