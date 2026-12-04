@@ -49,3 +49,7 @@ Topics: the five staking events the chooser does not read are keccak of the genl
 - **Context window.** Outcomes come from 3,000 blocks before to 20,000 blocks after the validator's first event in a transaction; an appeal or finalization outside that is not seen. Non-final summaries are re-read on later runs while recent.
 - **Storage.** The shared staking/strike cache and the last 4 profiles are kept in localStorage; if round outcomes do not fit they are kept in memory only and an error entry says so.
 - **Not live-tested from this repo's build shell** (the RPC is not reachable there). It was run in headless Chromium against a local mock RPC that serves the test scenario.
+
+## First live check (3 Dec 2026, published page, public RPC)
+
+Profile of a Bradbury validator (GenLayer Labs 1) on the published page: 3,672 of its own events and 584 staking events decoded with 0 undecoded and 0 errors in 59 RPC requests. It found 1,670 transactions and 1,680 rounds over 10 epochs (1,673 votes revealed: 98.5% agree, 0.7% disagree, 0.8% timeout; 322 leader activations, 1 leader timeout), and round outcomes kept loading in the background (350 of 1,670 after the first 40 seconds), as designed.
