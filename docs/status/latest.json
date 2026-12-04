@@ -1,0 +1,146 @@
+{
+ "v": 1,
+ "repo": "yoyoblair333-wq/clarke-network-dashboard",
+ "generatedAt": "2026-12-04T02:51:51.000Z",
+ "firstRun": 1796352711,
+ "runs": 1,
+ "intervalSec": 900,
+ "thresholds": {
+  "timeoutMs": 10000,
+  "slowMs": 3000,
+  "staleSec": 900,
+  "minFails": 2
+ },
+ "months": [
+  "2026-12"
+ ],
+ "endpoints": [
+  {
+   "id": "chain-rpc",
+   "name": "GenLayer Chain RPC",
+   "group": "Testnet Bradbury + Clarke (chain 4221)",
+   "kind": "rpc",
+   "url": "https://rpc.testnet-chain.genlayer.com",
+   "chainId": 4221,
+   "head": true,
+   "source": "docs.genlayer.com/developers/networks; genlayer-js testnetClarke/testnetBradbury rpcUrls"
+  },
+  {
+   "id": "chain-explorer",
+   "name": "Chain explorer",
+   "group": "Testnet Bradbury + Clarke (chain 4221)",
+   "kind": "http",
+   "url": "https://scan.testnet-chain.genlayer.com/",
+   "chainId": null,
+   "head": false,
+   "source": "docs.genlayer.com/developers/networks; genlayer-js testnetClarke/testnetBradbury blockExplorers"
+  },
+  {
+   "id": "faucet",
+   "name": "Testnet faucet",
+   "group": "Testnet Bradbury + Clarke (chain 4221)",
+   "kind": "http",
+   "url": "https://testnet-faucet.genlayer.foundation",
+   "chainId": null,
+   "head": false,
+   "source": "docs.genlayer.com/developers/networks"
+  },
+  {
+   "id": "studionet-rpc",
+   "name": "Studionet RPC",
+   "group": "Studionet (chain 61999)",
+   "kind": "rpc",
+   "url": "https://studio.genlayer.com/api",
+   "chainId": 61999,
+   "head": false,
+   "source": "docs.genlayer.com/developers/networks; genlayer-js studionet rpcUrls"
+  },
+  {
+   "id": "studio",
+   "name": "GenLayer Studio",
+   "group": "Studionet (chain 61999)",
+   "kind": "http",
+   "url": "https://studio.genlayer.com",
+   "chainId": null,
+   "head": false,
+   "source": "portal.genlayer.foundation/builders/resources; docs.genlayer.com/developers/networks"
+  },
+  {
+   "id": "studionet-explorer",
+   "name": "Studionet explorer",
+   "group": "Studionet (chain 61999)",
+   "kind": "http",
+   "url": "https://explorer-studio.genlayer.com",
+   "chainId": null,
+   "head": false,
+   "source": "docs.genlayer.com/developers/networks"
+  },
+  {
+   "id": "docs",
+   "name": "Documentation",
+   "group": "Web",
+   "kind": "http",
+   "url": "https://docs.genlayer.com/developers",
+   "chainId": null,
+   "head": false,
+   "source": "portal.genlayer.foundation/builders/resources"
+  },
+  {
+   "id": "portal",
+   "name": "GenLayer Portal",
+   "group": "Web",
+   "kind": "http",
+   "url": "https://portal.genlayer.foundation/",
+   "chainId": null,
+   "head": false,
+   "source": "portal.genlayer.foundation"
+  }
+ ],
+ "last": {
+  "t": 1796352711,
+  "r": {
+   "chain-rpc": {
+    "s": 1,
+    "code": 200,
+    "ms": 292,
+    "head": 813028,
+    "age": 11
+   },
+   "chain-explorer": {
+    "s": 1,
+    "code": 200,
+    "ms": 192
+   },
+   "faucet": {
+    "s": 1,
+    "code": 200,
+    "ms": 348
+   },
+   "studionet-rpc": {
+    "s": 1,
+    "code": 200,
+    "ms": 538
+   },
+   "studio": {
+    "s": 1,
+    "code": 200,
+    "ms": 489
+   },
+   "studionet-explorer": {
+    "s": 1,
+    "code": 200,
+    "ms": 485
+   },
+   "docs": {
+    "s": 1,
+    "code": 200,
+    "ms": 656
+   },
+   "portal": {
+    "s": 1,
+    "code": 200,
+    "ms": 193
+   }
+  }
+ }
+}
