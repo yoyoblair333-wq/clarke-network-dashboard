@@ -1,1 +1,1 @@
-{"name":"clarke-network-dashboard","private":true,"scripts":{"build":"./build.sh"},"devDependencies":{"esbuild":"^0.24.0","viem":"^2.21.0"},"dependencies":{"genlayer-js":"^2.2.0"}}
+{"name":"clarke-network-dashboard","private":true,"scripts":{"build":"./build.sh","test":"node --test test/*.test.mjs"},"devDependencies":{"esbuild":"^0.24.0","viem":"^2.21.0"},"dependencies":{"genlayer-js":"^2.2.0"}}

@@ -11,6 +11,12 @@ A full block explorer for chain 4221 that understands GenLayer consensus: blocks
 
 **Live:** https://yoyoblair333-wq.github.io/clarke-network-dashboard/explorer.html · **Docs:** [explorer/README.md](explorer/README.md)
 
+## Bradbury Consensus Health (new)
+
+A consensus health dashboard for Bradbury on the same chain: consensus rounds per hour, transactions finalized, time from submission to acceptance and to finality (median and 90th percentile), appeal rate and outcomes, leader and validator timeouts, the share of unanimous rounds, a sortable per-validator table (rounds seated, votes, agree/disagree/timeout, idleness strikes, banned or active), rolling history charts and a data-freshness indicator. It reads consensus, staking and slashing events from the public RPC in the browser.
+
+**Live:** https://yoyoblair333-wq.github.io/clarke-network-dashboard/consensus.html · **Docs:** [docs/CONSENSUS_DASHBOARD.md](docs/CONSENSUS_DASHBOARD.md) · **Tests:** `npm test`
+
 ## What it shows
 
 **Network**
@@ -41,6 +47,7 @@ A full block explorer for chain 4221 that understands GenLayer consensus: blocks
 ```bash
 npm install
 npm run build   # bundles app.js and stamps a cache-busting version into docs/index.html
+npm test        # unit tests for the consensus dashboard's decoding and aggregation
 # open docs/index.html, or serve the docs/ folder (GitHub Pages: Settings → Pages → main /docs)
 ```
 

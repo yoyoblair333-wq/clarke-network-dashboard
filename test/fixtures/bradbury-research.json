@@ -1,0 +1,169 @@
+{
+ "source": "clarke-validator-kit research data files: idleness-bans/data/stats.json (strike_event.bradbury_strikes, strike_event.emitters, bans), consensus-timing/data/stats.json (seconds), full-history/data/stats.json (bradbury.votes). The research files hold aggregates and validator address suffixes, not raw logs, so the tests rebuild raw logs from these values with viem's ABI encoder and pad each suffix to a full address.",
+ "strikes_by_validator_epoch": {
+  "78a75e|2": [
+   [
+    706411,
+    1
+   ],
+   [
+    706485,
+    2
+   ],
+   [
+    706494,
+    3
+   ]
+  ],
+  "89d3cf|2": [
+   [
+    706647,
+    2
+   ],
+   [
+    706655,
+    2
+   ],
+   [
+    706670,
+    3
+   ]
+  ],
+  "afc13a|2": [
+   [
+    706738,
+    1
+   ],
+   [
+    706751,
+    3
+   ],
+   [
+    706761,
+    3
+   ]
+  ],
+  "8ba4e3|2": [
+   [
+    706841,
+    1
+   ],
+   [
+    706851,
+    3
+   ],
+   [
+    706858,
+    1
+   ]
+  ],
+  "d12821|4": [
+   [
+    722724,
+    3
+   ],
+   [
+    722752,
+    3
+   ],
+   [
+    723137,
+    3
+   ]
+  ],
+  "84ad2d|8": [
+   [
+    780507,
+    2
+   ],
+   [
+    780708,
+    4
+   ],
+   [
+    780743,
+    1
+   ]
+  ],
+  "ccd6c5|2": [
+   [
+    706391,
+    3
+   ]
+  ],
+  "958f78|2": [
+   [
+    706563,
+    3
+   ]
+  ],
+  "27e9f1|2": [
+   [
+    706809,
+    1
+   ]
+  ],
+  "8a1514|2": [
+   [
+    706916,
+    3
+   ]
+  ],
+  "c14449|6": [
+   [
+    746893,
+    4
+   ]
+  ],
+  "84ad2d|7": [
+   [
+    774218,
+    4
+   ]
+  ]
+ },
+ "strike_types": {
+  "1": 6,
+  "2": 4,
+  "3": 11,
+  "4": 3
+ },
+ "strike_total": 24,
+ "bans": {
+  "78a75e|2": 706494,
+  "89d3cf|2": 706670,
+  "afc13a|2": 706761,
+  "8ba4e3|2": 706858,
+  "d12821|4": 723137,
+  "84ad2d|8": 780743
+ },
+ "ban_length_epochs": 2,
+ "timing_seconds": {
+  "submit_to_accepted": {
+   "min": 4,
+   "p10": 6,
+   "p50": 17,
+   "p90": 36,
+   "p99": 108,
+   "max": 224
+  },
+  "accepted_to_finalized": {
+   "min": 1801,
+   "p10": 1811,
+   "p50": 1814,
+   "p90": 1817,
+   "p99": 1822,
+   "max": 2390
+  }
+ },
+ "bradbury_votes": {
+  "agree_return": 23697,
+  "agree_error": 732,
+  "timeout": 301,
+  "disagree": 262
+ },
+ "bradbury_leader": {
+  "activations": 5034,
+  "timeouts": 80
+ }
+}

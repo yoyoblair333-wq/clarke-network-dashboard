@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bradbury Consensus Health · GenLayer testnet</title>
+<meta name="description" content="Live consensus health for GenLayer Bradbury on chain 4221: rounds per hour, time to acceptance and finality, appeals, leader and validator timeouts, unanimity and a per-validator table. Read in your browser from the public RPC.">
+<meta property="og:title" content="Bradbury Consensus Health · GenLayer testnet">
+<meta property="og:description" content="Consensus rounds, acceptance and finality times, appeals, timeouts and per-validator voting records for GenLayer Bradbury. Open source, no backend.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%23f5b84b'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:dark;--bg:#0c0f14;--panel:#141922;--line:#232a36;--text:#e7ebf2;--muted:#8b95a7;--accent:#7c9cff;--accent2:#3dd6b0;--warn:#f5b84b;--bad:#ff6b6b;--grid:#232a36;
+  --s1:#338ced;--s2:#e76624;--s3:#00a888;--on-accent:#0c0f14}
+@media (prefers-color-scheme: light){:root:not(.dark){color-scheme:light;--bg:#f6f7fb;--panel:#fff;--line:#e3e6ee;--text:#151a23;--muted:#5f6b7e;--accent:#3b5bdb;--accent2:#08875f;--warn:#b54708;--bad:#c92a2a;--grid:#e3e6ee;
+  --s1:#257de0;--s2:#f47230;--s3:#00b894;--on-accent:#fff}}
+:root.light{color-scheme:light;--bg:#f6f7fb;--panel:#fff;--line:#e3e6ee;--text:#151a23;--muted:#5f6b7e;--accent:#3b5bdb;--accent2:#08875f;--warn:#b54708;--bad:#c92a2a;--grid:#e3e6ee;
+  --s1:#257de0;--s2:#f47230;--s3:#00b894;--on-accent:#fff}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:var(--panel);padding:8px 12px;border-radius:8px;z-index:20}
+header,main,footer{max-width:1280px;margin:0 auto;padding-left:16px;padding-right:16px}
+header{padding-top:16px;padding-bottom:4px}
+.hrow{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+h1{font-size:20px;margin:0;display:flex;align-items:center;gap:8px}
+h1 .dot{width:12px;height:12px;border-radius:50%;background:var(--warn);flex:none}
+h2{font-size:15px;margin:0 0 4px}
+.sub{color:var(--muted);font-size:12px;margin:0 0 10px}
+nav.top{display:flex;gap:4px;flex-wrap:wrap}nav.top a{padding:6px 10px;border-radius:8px;color:var(--muted)}
+nav.top a[aria-current],nav.top a:hover{background:var(--panel);color:var(--text);text-decoration:none}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input,select,button{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-height:34px}
+button{cursor:pointer}button:hover{border-color:var(--muted)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;background:transparent;color:var(--muted);padding:6px 12px}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+main{padding-top:8px;padding-bottom:36px;display:grid;gap:16px;min-width:0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}
+#fresh{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;padding:10px 14px}
+.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-weight:600;white-space:nowrap}
+.pill .ic{width:9px;height:9px;border-radius:50%;background:var(--muted)}
+.pill.live{border-color:var(--accent2)}.pill.live .ic{background:var(--accent2)}
+.pill.loading .ic{background:var(--accent);animation:pl 1.2s infinite}
+.pill.stale{border-color:var(--warn)}.pill.stale .ic{background:var(--warn);border-radius:2px}
+.pill.error{border-color:var(--bad)}.pill.error .ic{background:var(--bad);border-radius:0;transform:rotate(45deg)}
+@keyframes pl{50%{opacity:.25}}
+@media (prefers-reduced-motion: reduce){.pill.loading .ic{animation:none}}
+.fitem{color:var(--muted);font-size:12px}.fitem b{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
+progress{width:120px;height:6px;vertical-align:middle;accent-color:var(--accent)}
+#err{background:color-mix(in srgb,var(--bad) 14%,transparent);border:1px solid var(--bad);border-radius:10px;padding:10px 14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.v{font-size:24px;font-weight:650;margin:4px 0;font-variant-numeric:tabular-nums;line-height:1.2}
+.v small{font-size:13px;font-weight:500;color:var(--muted)}
+.s{color:var(--muted);font-size:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}.two>*{min-width:0}
+@media(max-width:900px){.two{grid-template-columns:1fr}}
+.muted{color:var(--muted)}.small{font-size:12px}.mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+.chart{position:relative;width:100%}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart text{font:11px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;fill:var(--muted)}
+.chart .grid{stroke:var(--grid);stroke-width:1}.chart .axis{stroke:var(--line);stroke-width:1}
+.chart .hit{fill:transparent}.chart .hit:hover,.chart .hit.on{fill:color-mix(in srgb,var(--text) 7%,transparent)}
+.legend{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:2px 0 6px}
+.legend span{display:inline-flex;align-items:center;gap:6px}.sw{width:10px;height:10px;border-radius:3px;flex:none}.sw.line{height:3px;width:14px;border-radius:2px}
+#tip{position:fixed;z-index:30;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;box-shadow:0 6px 20px #0006;max-width:240px}
+#tip .tt{color:var(--muted);margin-bottom:4px}#tip .tr{display:flex;gap:8px;align-items:center;justify-content:space-between}#tip .tr b{font-variant-numeric:tabular-nums}
+#tip .tk{display:inline-flex;align-items:center;gap:6px;color:var(--muted)}
+.stack{display:flex;height:14px;border-radius:4px;overflow:hidden;gap:2px;margin:8px 0 6px;background:transparent}
+.stack i{display:block;min-width:2px}
+dl.facts{display:grid;grid-template-columns:1fr auto;gap:6px 12px;margin:8px 0 0}
+dl.facts dt{color:var(--muted)}dl.facts dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.scroll{overflow-x:auto;max-width:100%}
+table{width:100%;border-collapse:collapse}
+th,td{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;white-space:nowrap}
+th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+th button{all:unset;cursor:pointer;display:inline-flex;gap:4px;align-items:center}th button:hover{color:var(--text)}
+th button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+th[aria-sort="ascending"] button,th[aria-sort="descending"] button{color:var(--text)}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+#vt td:first-child,#vt th:first-child{position:sticky;left:0;background:var(--panel);z-index:1;white-space:normal;min-width:150px;max-width:220px}
+.st{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:999px;font-size:12px;white-space:nowrap;border:1px solid var(--line)}
+.st.active{border-color:var(--accent2)}.st.banned{border-color:var(--bad)}.st.quarantined,.st.out{border-color:var(--warn)}
+.st .g{font-weight:700}.st.active .g{color:var(--accent2)}.st.banned .g{color:var(--bad)}.st.quarantined .g,.st.out .g{color:var(--warn)}
+.flag{color:var(--bad);font-weight:700}
+details summary{cursor:pointer;color:var(--muted);padding:4px 0}
+footer{padding-bottom:30px;color:var(--muted);font-size:12px;line-height:1.7}
+.sk{color:var(--muted)}
+@media(max-width:600px){header,main,footer{padding-left:10px;padding-right:10px}.kpis{grid-template-columns:1fr 1fr;gap:8px}.kpi{padding:10px}.v{font-size:19px}.panel{padding:12px}th,td{padding:7px 6px}.tools{width:100%}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the dashboard</a>
+<header>
+  <div class="hrow">
+    <h1><span class="dot" aria-hidden="true"></span>Bradbury Consensus Health</h1>
+    <nav class="top" aria-label="Site"><a href="index.html">Network dashboard</a><a href="consensus.html" aria-current="page">Consensus health</a><a href="explorer.html">Explorer</a><a href="research.html">Research</a><a href="https://github.com/yoyoblair333-wq/clarke-network-dashboard/blob/main/docs/CONSENSUS_DASHBOARD.md">How it works</a></nav>
+  </div>
+  <div class="hrow" style="margin-top:10px">
+    <div class="muted small">GenLayer Bradbury on chain 4221 · read live from the public RPC in your browser · times are in your local time zone</div>
+    <div class="tools">
+      <div class="seg" role="group" aria-label="Time window" id="win"></div>
+      <button id="refresh" type="button">Refresh</button>
+      <button id="theme" type="button" aria-label="Switch between light and dark">◐</button>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <section class="panel" id="fresh" aria-label="Data freshness" role="status" aria-live="polite">
+    <span class="pill loading" id="pill"><span class="ic" aria-hidden="true"></span><span id="pillText">Loading</span></span>
+    <span class="fitem" id="fDetail">Connecting to the chain…</span>
+    <span class="fitem" id="fProg" hidden><progress id="prog" max="100" value="0" aria-label="Load progress"></progress> <span id="progText"></span></span>
+  </section>
+  <div id="err" role="alert" hidden></div>
+  <section class="kpis" id="kpis" aria-label="Headline numbers"></section>
+  <section class="two" aria-label="Rolling history">
+    <div class="panel"><h2>Consensus rounds per hour</h2><p class="sub" id="c1sub">A round is a committee seated for a proposal, or an appeal panel.</p><div class="chart" id="c1"></div></div>
+    <div class="panel"><h2>Transactions finalized per hour</h2><p class="sub">TransactionFinalized events from Bradbury's consensus contract.</p><div class="chart" id="c2"></div></div>
+  </section>
+  <section class="two">
+    <div class="panel"><h2>Seconds from submission to acceptance</h2><p class="sub">Median and 90th percentile, by the time of acceptance. Exact block timestamps only.</p><div class="legend" id="c3leg"></div><div class="chart" id="c3"></div></div>
+    <div class="panel"><h2>Timeouts</h2><p class="sub">Leader timeouts and validator timeout votes per period.</p><div class="legend" id="c4leg"></div><div class="chart" id="c4"></div></div>
+  </section>
+  <section class="two">
+    <div class="panel" id="votes"><h2>Votes and round results</h2><p class="sub">Every revealed vote in the window, and how rounds closed.</p><div id="votesBody" class="sk">Loading…</div></div>
+    <div class="panel" id="appeals"><h2>Appeals and idleness</h2><p class="sub">Appeals started in the window and what the appeal panel decided; strikes and bans from the slashing and staking contracts.</p><div id="appealsBody" class="sk">Loading…</div></div>
+  </section>
+  <section class="panel">
+    <h2>Validators</h2>
+    <p class="sub" id="vsub">Activity inside the selected window. Select a column heading to sort.</p>
+    <div class="tools" style="margin-bottom:10px">
+      <label class="small muted" for="vq">Filter</label><input id="vq" placeholder="Name or address" autocomplete="off" size="22">
+      <label class="small muted" for="vstatus">Status</label><select id="vstatus"><option value="">All</option><option value="active">Active</option><option value="banned">Banned</option><option value="quarantined">Quarantined</option><option value="out">Not in the active set</option></select>
+      <button id="csv" type="button">Download CSV</button>
+      <span class="muted small" id="vcount"></span>
+    </div>
+    <div class="scroll" tabindex="0" role="region" aria-label="Validator table, scrolls sideways"><table id="vt">
+      <thead><tr id="vhead"></tr></thead>
+      <tbody id="vrows"><tr><td colspan="12" class="muted">Loading consensus events…</td></tr></tbody>
+    </table></div>
+  </section>
+  <section class="panel">
+    <details id="histDetails"><summary>Rolling history as a table</summary>
+      <div class="scroll" tabindex="0" role="region" aria-label="History table, scrolls sideways"><table id="ht"><thead><tr><th>Period starts</th><th class="num">Rounds</th><th class="num">Rounds / hour</th><th class="num">New transactions</th><th class="num">Accepted</th><th class="num">Finalized</th><th class="num">Appeals</th><th class="num">Leader timeouts</th><th class="num">Timeout votes</th><th class="num">Accept median (s)</th><th class="num">Accept 90th (s)</th><th class="num">Timed</th></tr></thead><tbody id="hrows"></tbody></table></div>
+      <p style="margin:10px 0 0"><button id="hcsv" type="button">Download history CSV</button></p>
+    </details>
+  </section>
+</main>
+<div id="tip" hidden></div>
+<noscript><p style="padding:16px">This dashboard needs JavaScript to read the chain.</p></noscript>
+<footer>
+  Reads chain 4221 from <span class="mono" id="rpcName">rpc.testnet-chain.genlayer.com</span> with no backend and no tracking; results are cached in this browser.
+  Contracts: consensus <span class="mono">0x0f4F…0926</span>, staking <span class="mono">0xcE16…e346</span>, slashing <span class="mono">0x3927…5b6d</span>.
+  Requests go one at a time, about four a second, and wait longer when the RPC rate-limits, so a full window fills in over a few minutes.
+  <a href="https://github.com/yoyoblair333-wq/clarke-network-dashboard/blob/main/docs/CONSENSUS_DASHBOARD.md">What each panel shows and how to verify it</a> ·
+  <a href="https://github.com/yoyoblair333-wq/clarke-network-dashboard">source (MIT)</a> · built by ForeignRiches Capital
+</footer>
+<script src="consensus.js"></script>
+</body>
+</html>
