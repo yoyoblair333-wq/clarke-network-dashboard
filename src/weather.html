@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GenLayer Network Weather · daily briefing for Bradbury and Clarke</title>
+<meta name="description" content="A daily plain-English briefing on GenLayer's Bradbury and Clarke testnets (chain 4221): sunny, cloudy or stormy, with active validators, idle seats, strikes and bans, appeals, finality times and what changed since yesterday. Read aloud on request. Computed from on-chain events by a daily GitHub Actions run.">
+<meta property="og:title" content="GenLayer Network Weather">
+<meta property="og:description" content="Today's network health for Bradbury and Clarke in a few short sentences, with a 7-day baseline, day-over-day changes and an archive.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='4' fill='%23f5b84b'/%3E%3Cg stroke='%23f5b84b' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3 3l1.1 1.1M11.9 11.9 13 13M3 13l1.1-1.1M11.9 4.1 13 3'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+:root{color-scheme:dark;--bg:#0c0f14;--panel:#141922;--panel2:#10151d;--line:#232a36;--text:#e7ebf2;--muted:#8b95a7;--accent:#7c9cff;--accent2:#3dd6b0;--warn:#f5b84b;--bad:#ff6b6b;--grid:#232a36;
+  --sun:#f7b733;--sun2:#ffd66b;--cloud:#c9d3e3;--cloud2:#8e9bb3;--storm:#5b6578;--rain:#7cb4ff;--bolt:#ffd34d;--fog:#8b95a7;--on-accent:#0c0f14;
+  --sky-sunny:#1d3350;--sky-partly:#1b2c44;--sky-cloudy:#1a2433;--sky-stormy:#201a2c;--sky-unknown:#1a1f27;--hl:color-mix(in srgb,var(--warn) 22%,transparent)}
+@media (prefers-color-scheme: light){:root:not(.dark){color-scheme:light;--bg:#f6f7fb;--panel:#fff;--panel2:#f9fafc;--line:#e3e6ee;--text:#151a23;--muted:#5f6b7e;--accent:#3b5bdb;--accent2:#08875f;--warn:#b54708;--bad:#c92a2a;--grid:#e3e6ee;
+  --sun:#f59f00;--sun2:#ffc94d;--cloud:#ffffff;--cloud2:#9aa6ba;--storm:#6b7487;--rain:#2f7de1;--bolt:#f5a300;--fog:#9aa3b2;--on-accent:#fff;
+  --sky-sunny:#dcecff;--sky-partly:#e3ebf6;--sky-cloudy:#e6e9ef;--sky-stormy:#e2deea;--sky-unknown:#eceef2;--hl:color-mix(in srgb,var(--sun) 26%,transparent)}}
+:root.light{color-scheme:light;--bg:#f6f7fb;--panel:#fff;--panel2:#f9fafc;--line:#e3e6ee;--text:#151a23;--muted:#5f6b7e;--accent:#3b5bdb;--accent2:#08875f;--warn:#b54708;--bad:#c92a2a;--grid:#e3e6ee;
+  --sun:#f59f00;--sun2:#ffc94d;--cloud:#ffffff;--cloud2:#9aa6ba;--storm:#6b7487;--rain:#2f7de1;--bolt:#f5a300;--fog:#9aa3b2;--on-accent:#fff;
+  --sky-sunny:#dcecff;--sky-partly:#e3ebf6;--sky-cloudy:#e6e9ef;--sky-stormy:#e2deea;--sky-unknown:#eceef2;--hl:color-mix(in srgb,var(--sun) 26%,transparent)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:var(--panel);padding:8px 12px;border-radius:8px;z-index:20}
+header,main,footer{max-width:1100px;margin:0 auto;padding-left:16px;padding-right:16px}
+header{padding-top:16px;padding-bottom:4px}
+.hrow{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+.site{font-size:16px;font-weight:650;margin:0;display:flex;align-items:center;gap:8px}
+nav.top{display:flex;gap:4px;flex-wrap:wrap;font-size:14px}nav.top a{padding:6px 10px;border-radius:8px;color:var(--muted)}
+nav.top a[aria-current],nav.top a:hover{background:var(--panel);color:var(--text);text-decoration:none}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button,select{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 12px;min-height:36px;cursor:pointer}
+button:hover{border-color:var(--muted)}button[disabled]{opacity:.5;cursor:not-allowed}
+main{padding-top:10px;padding-bottom:36px;display:grid;gap:18px;min-width:0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;min-width:0}
+h2{font-size:17px;margin:0 0 4px}
+.sub{color:var(--muted);font-size:13px;margin:0 0 12px}
+.muted{color:var(--muted)}.small{font-size:13px}.mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+
+/* hero */
+.hero{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(150px,230px) 1fr;gap:8px 26px;align-items:center;padding:22px 24px;border-radius:20px;
+  background:linear-gradient(160deg,var(--sky,var(--sky-unknown)),var(--panel) 75%);transition:background .6s}
+.hero[data-c="sunny"]{--sky:var(--sky-sunny)}.hero[data-c="partly"]{--sky:var(--sky-partly)}.hero[data-c="cloudy"]{--sky:var(--sky-cloudy)}.hero[data-c="stormy"]{--sky:var(--sky-stormy)}
+.hero .art svg{width:100%;height:auto;display:block;max-width:230px;margin:0 auto}
+.kicker{color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:.08em;margin:0}
+.hero h1{font-family:Georgia,'Times New Roman',serif;font-weight:600;font-size:clamp(28px,4.4vw,44px);line-height:1.12;margin:6px 0 10px;letter-spacing:-.01em}
+.intro{font-size:17px;margin:0 0 14px;max-width:60ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px;padding:0;list-style:none}
+.chip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 70%,transparent);border-radius:999px;padding:4px 12px 4px 6px;font-size:14px}
+.chip svg{width:26px;height:26px}
+.chip b{font-weight:650}
+.listen{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.listen button.play{background:var(--text);color:var(--bg);border-color:var(--text);font-weight:650;padding:8px 18px;border-radius:999px;display:inline-flex;gap:8px;align-items:center}
+.listen button.play svg{width:16px;height:16px}
+.listen .hint{font-size:12px;color:var(--muted)}
+.meta{color:var(--muted);font-size:13px;margin-top:14px;display:flex;flex-wrap:wrap;gap:4px 14px}
+@media(max-width:640px){.hero{grid-template-columns:1fr;padding:18px;text-align:left}.hero .art svg{max-width:150px;margin:0}.intro{font-size:16px}}
+
+/* notices */
+.notice{border-radius:12px;padding:12px 14px;border:1px solid var(--line);background:var(--panel2);font-size:14px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.notice.warn{border-color:var(--warn)}.notice.err{border-color:var(--bad)}
+progress{width:160px;height:6px;accent-color:var(--accent)}
+
+/* briefing */
+.deps{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:860px){.deps{grid-template-columns:1fr}}
+.dep h2{display:flex;align-items:center;gap:10px;font-size:20px;font-family:Georgia,'Times New Roman',serif;font-weight:600}
+.dep h2 svg{width:44px;height:44px;flex:none}
+.dep .facts{color:var(--muted);font-size:13px;margin:0 0 10px}
+.brief{font-size:16.5px;line-height:1.7;margin:0 0 4px;max-width:66ch}
+.brief p{margin:0 0 10px}
+.brief .s{border-radius:4px;transition:background .25s}
+.brief .s.on{background:var(--hl);box-shadow:0 0 0 3px var(--hl)}
+#intro.on,#headline.on{background:var(--hl);box-shadow:0 0 0 5px var(--hl);border-radius:6px;transition:background .25s}
+.lead{font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+@media(max-width:520px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tile{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0;display:flex;flex-direction:column}
+.tile .k{color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.05em}
+.tile .v{font-size:21px;font-weight:650;font-variant-numeric:tabular-nums;line-height:1.25;margin:2px 0}
+.tile .d{font-size:12px;color:var(--muted);display:flex;gap:6px;flex-wrap:wrap}
+.tile .d .up,.tile .d .down{font-weight:600}
+.good{color:var(--accent2)}.bad{color:var(--bad)}.flat{color:var(--muted)}
+.tile .sp{height:26px;margin-top:auto;padding-top:6px}.tile .sp svg{display:block;width:100%;height:26px;overflow:visible}
+.sp .ln{fill:none;stroke:var(--accent);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+.sp .ar{fill:color-mix(in srgb,var(--accent) 7%,transparent);stroke:none}
+.sp .dot{fill:var(--accent)}.sp .gap{stroke:var(--line);stroke-dasharray:2 3}
+.hours{margin-top:14px}.hours svg{display:block;width:100%;height:64px}
+.hours rect{fill:color-mix(in srgb,var(--accent) 55%,transparent)}.hours rect:hover{fill:var(--accent)}
+.hours text{font-size:10px;fill:var(--muted)}
+
+/* change table */
+.scroll{overflow-x:auto;max-width:100%}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+td.metric{white-space:normal;min-width:150px}
+tbody th{font-size:13px;text-transform:none;letter-spacing:0;color:var(--text);background:var(--panel2)}
+
+/* archive */
+.strip{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x proximity}
+.day{flex:none;width:78px;scroll-snap-align:end;text-align:center;border:1px solid var(--line);border-radius:12px;padding:6px 4px;background:var(--panel2);color:var(--text);font-size:12px;line-height:1.3;cursor:pointer}
+.day svg{width:40px;height:40px;display:block;margin:2px auto}
+.day .wd{color:var(--muted)}.day[aria-current="date"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.day.none{border-style:dashed;color:var(--muted);cursor:default}
+.day:hover:not(.none){border-color:var(--muted);text-decoration:none}
+.trends{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:8px}
+.trend{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel2);min-width:0}
+.trend .k{font-size:13px;font-weight:600}.trend .r{font-size:12px;color:var(--muted)}
+.trend svg{display:block;width:100%;height:70px;overflow:visible;margin-top:6px}
+.trend .l1{fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linejoin:round}.trend .l2{fill:none;stroke:var(--accent2);stroke-width:1.8;stroke-linejoin:round;stroke-dasharray:4 3}
+.trend .gr{stroke:var(--grid)}.trend text{font-size:10px;fill:var(--muted)}
+.trend .hit{fill:transparent}.trend .hit:hover{fill:color-mix(in srgb,var(--text) 7%,transparent)}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin:0 0 4px}.legend i{display:inline-block;width:16px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+#tip{position:fixed;z-index:30;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px;box-shadow:0 6px 20px #0005;max-width:260px}
+
+details summary{cursor:pointer;color:var(--muted);padding:4px 0}
+.method{font-size:14px;max-width:78ch}.method li{margin:4px 0}
+.links{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:6px}
+.links a{display:block;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel2);color:var(--text)}
+.links a:hover{border-color:var(--accent);text-decoration:none}.links a span{display:block;color:var(--muted);font-size:12.5px}
+footer{padding-bottom:30px;color:var(--muted);font-size:12.5px;line-height:1.7}
+.empty{color:var(--muted)}
+
+/* weather art motion: gentle, and none for people who ask for less */
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes drift{50%{transform:translateX(3px)}}
+@keyframes fall{from{transform:translateY(-4px);opacity:0}30%{opacity:1}to{transform:translateY(10px);opacity:0}}
+@keyframes flash{0%,86%,100%{opacity:1}90%{opacity:.25}93%{opacity:1}96%{opacity:.4}}
+@keyframes mist{50%{transform:translateX(-4px)}}
+.wx .rays{transform-origin:32px 32px;transform-box:view-box;animation:spin 60s linear infinite}
+.wx .cl{animation:drift 7s ease-in-out infinite}.wx .cl2{animation:drift 9s ease-in-out infinite reverse}
+.wx .drop{animation:fall 1.3s linear infinite}.wx .drop:nth-child(2){animation-delay:.45s}.wx .drop:nth-child(3){animation-delay:.9s}
+.wx .bolt{animation:flash 5s infinite}.wx .mist{animation:mist 6s ease-in-out infinite}
+.mini .rays,.mini .cl,.mini .cl2,.mini .drop,.mini .bolt,.mini .mist{animation:none}
+@media (prefers-reduced-motion: reduce){.wx *{animation:none!important}.brief .s{transition:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the briefing</a>
+<header>
+  <div class="hrow">
+    <p class="site">GenLayer Network Weather</p>
+    <nav class="top" aria-label="Site"><a href="index.html">Network dashboard</a><a href="consensus.html">Consensus health</a><a href="chooser.html">Validator chooser</a><a href="validator.html">Validator profiles</a><a href="status.html">Status</a><a href="weather.html" aria-current="page">Weather</a></nav>
+  </div>
+</header>
+<main id="main">
+  <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+  <section class="hero panel" id="hero" data-c="unknown" aria-labelledby="headline">
+    <div class="art" id="art" aria-hidden="true"></div>
+    <div>
+      <p class="kicker" id="kicker">Network weather · chain 4221</p>
+      <h1 id="headline">Reading the forecast…</h1>
+      <p class="intro" id="intro">Loading today's report.</p>
+      <ul class="chips" id="chips" aria-label="Conditions by deployment"></ul>
+      <div class="listen">
+        <button class="play" id="play" type="button" aria-pressed="false" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg><span>Listen</span></button>
+        <button id="stop" type="button" hidden>Stop</button>
+        <span class="hint" id="voiceHint"></span>
+      </div>
+      <div class="meta" id="meta"></div>
+    </div>
+  </section>
+  <div class="deps" id="deps"></div>
+  <section class="panel" aria-labelledby="chgTitle">
+    <h2 id="chgTitle">What changed since yesterday</h2>
+    <p class="sub">The report day against the day before and against the median of the seven days before it. Green means healthier, red means less healthy; counts like appeals are not rated.</p>
+    <div class="scroll" tabindex="0" role="region" aria-label="Day-over-day table, scrolls sideways"><table><thead><tr><th>Measure</th><th class="num">Yesterday</th><th class="num">Report day</th><th class="num">Change</th><th class="num">7-day norm</th></tr></thead><tbody id="chg"><tr><td colspan="5" class="empty">Loading…</td></tr></tbody></table></div>
+  </section>
+  <section class="panel" aria-labelledby="arcTitle">
+    <h2 id="arcTitle">Past reports</h2>
+    <p class="sub">One tile per UTC day, newest on the right. Pick a day to read its briefing. Dashed tiles are days without a report.</p>
+    <div class="strip" id="strip" role="list"></div>
+    <h2 style="margin-top:14px">Trends</h2>
+    <div class="legend" id="legend"></div>
+    <div class="trends" id="trends"><p class="empty">The trend lines appear once a few days are recorded.</p></div>
+  </section>
+  <section class="panel" aria-labelledby="moreTitle">
+    <h2 id="moreTitle">Go deeper</h2>
+    <p class="sub">This page tells the day's story. The other pages hold the full detail.</p>
+    <div class="links">
+      <a href="consensus.html">Consensus health<span>Bradbury rounds, finality percentiles and each validator's voting record over 6 h to 7 d.</span></a>
+      <a href="chooser.html">Validator chooser<span>Stake, selection weight, strikes and rewards for delegators, on both deployments.</span></a>
+      <a href="validator.html">Validator profiles<span>One validator's full history: rounds, votes, bans and stake.</span></a>
+      <a href="status.html">Infrastructure status<span>Uptime of the public RPC, explorers, faucet and Studio.</span></a>
+    </div>
+  </section>
+  <section class="panel">
+    <details><summary>How the report is made, and what each word means</summary><div class="method" id="method"></div></details>
+  </section>
+</main>
+<div id="tip" hidden></div>
+<noscript><p style="padding:16px">This page needs JavaScript to draw the report. The latest report is in <a href="weather/latest.json">weather/latest.json</a>.</p></noscript>
+<footer>
+  <div class="tools" style="margin:8px 0 10px"><button id="live" type="button">Compute a live reading now</button><button id="theme" type="button" aria-label="Switch between light and dark">◐ Theme</button></div>
+  Written by a daily GitHub Actions run (<span class="mono">.github/workflows/weather-report.yml</span>) from on-chain events read through the public RPC, with fixed templates: no AI, no API keys, the same numbers always give the same words. Ratings compare the day with its own seven-day history and are not a judgement of any operator.
+  <a href="https://github.com/yoyoblair333-wq/clarke-network-dashboard/blob/main/docs/WEATHER_REPORT.md">Method and how to verify</a> ·
+  <a href="https://github.com/yoyoblair333-wq/clarke-network-dashboard">source (MIT)</a> · built by ForeignRiches Capital · not an official GenLayer page
+</footer>
+<script src="weather.js"></script>
+</body>
+</html>

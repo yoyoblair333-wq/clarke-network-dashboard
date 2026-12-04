@@ -1,0 +1,43 @@
+{
+  "_about": "Hand-built Bradbury scenario for test/readiness.test.mjs. Raw logs are encoded in the test from the genlayer-js 2.2.0 ABIs and decoded with the chooser and validator-page decoders. Every number under 'expected' was worked out by hand from the events listed here; the working is in the comments of the test.",
+  "validators": {
+    "A": { "addr": "0xa000000000000000000000000000000000000001", "owner": "0x0100000000000000000000000000000000000001", "self": 300, "delegated": 0, "selectable": true },
+    "B": { "addr": "0xb000000000000000000000000000000000000002", "owner": "0x0500000000000000000000000000000000000005", "self": 150, "delegated": 50, "selectable": true },
+    "C": { "addr": "0xc000000000000000000000000000000000000003", "owner": "0x0200000000000000000000000000000000000002", "self": 250, "delegated": 0, "selectable": true },
+    "D": { "addr": "0xd000000000000000000000000000000000000004", "owner": "0x0300000000000000000000000000000000000003", "self": 150, "delegated": 0, "selectable": true },
+    "E": { "addr": "0xe000000000000000000000000000000000000005", "owner": "0x0400000000000000000000000000000000000004", "self": 50, "delegated": 0, "selectable": false },
+    "F": { "addr": "0xf000000000000000000000000000000000000006", "owner": "0x0100000000000000000000000000000000000001", "self": 100, "delegated": 0, "selectable": true }
+  },
+  "outsider": "0x9900000000000000000000000000000000000099",
+  "currentEpoch": 5,
+  "epochStartBlocks": { "1": 1000, "2": 2000, "3": 3000, "4": 4000, "5": 5000 },
+  "primes": { "1": ["A", "B", "C", "D"], "2": ["A", "B", "C", "D", "F"], "3": ["A", "B", "C", "F"], "4": ["A", "B", "C", "D", "F"] },
+  "primeBlockOffset": 500,
+  "deposit": { "who": "A", "amount": 200, "block": 3900 },
+  "strikes": [ { "who": "D", "block": 2600 }, { "who": "D", "block": 2700 }, { "who": "D", "block": 2800 }, { "who": "F", "block": 3600 }, { "who": "outsider", "block": 3700 } ],
+  "ban": { "who": "D", "block": 2800, "from": 2, "until": 4 },
+  "consensus": {
+    "window": { "fromTs": 0, "toTs": 3600, "bucketSec": 1800 },
+    "_timing": "block n has timestamp n seconds",
+    "leaders": { "L1": "0x1100000000000000000000000000000000000011", "L2": "0x1200000000000000000000000000000000000012", "L3": "0x1300000000000000000000000000000000000013" }
+  },
+  "expected": {
+    "stake": { "nakamoto": 1, "nakamotoValidators": 2, "gini": 0.2, "owners": 4, "topShare": 0.4, "total": 1000, "basis": "selectable", "display": "1 operator" },
+    "operators": { "value": 4 },
+    "series": [
+      { "epoch": 1, "active": 4, "operators": 4, "retention": null, "strikes": 0, "bans": 0, "strikeRate": 0, "stakeNakamoto": 1 },
+      { "epoch": 2, "active": 5, "operators": 4, "retention": 1, "strikes": 3, "bans": 1, "strikeRate": 60, "stakeNakamoto": 2 },
+      { "epoch": 3, "active": 4, "operators": 3, "retention": 0.8, "strikes": 1, "bans": 0, "strikeRate": 25, "stakeNakamoto": 1 },
+      { "epoch": 4, "active": 5, "operators": 4, "retention": 1, "strikes": 0, "bans": 0, "strikeRate": 0, "stakeNakamoto": 1 }
+    ],
+    "retention": { "value": 0.9333333333, "score": 96, "level": "Nearly there", "display": "93.3%" },
+    "strikes": { "value": 22.2222222222, "score": 0, "display": "22.2 per 100" },
+    "uptime": { "value": 0.9705882353, "rawScore": 74, "display": "97.06%", "reveals": 34, "level": "Small sample so far" },
+    "acceptance": { "p50": 30, "p90": 100, "n": 4, "display": "100 s", "finalityP50": 1811 },
+    "overturn": { "value": 0.25, "appealRate": 0.5, "changed": 1, "kept": 1, "open": 0, "display": "25.00%" },
+    "leader": { "value": 1, "slots": 5, "topShare": 0.6, "leaderTimeoutRate": 0.2 },
+    "fees": { "value": 1, "score": 100, "display": "52 of 52" },
+    "docs": { "value": 0.9811320755, "score": 91, "display": "98.1%" },
+    "overall": { "score": 48, "scored": 6, "atGoal": 1, "live": 24, "research": 96 }
+  }
+}

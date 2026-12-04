@@ -1,0 +1,56 @@
+# Writes the GenLayer Network Weather report behind docs/weather.html (see docs/WEATHER_REPORT.md).
+# Once a day, shortly after midnight UTC: reads Bradbury and Clarke (chain 4221) for the UTC day that just ended
+# and the seven before it, writes docs/weather/YYYY-MM-DD.json, index.json and latest.json, commits to main.
+# Run it by hand with a date to redo or fill in a day.
+name: weather-report
+
+on:
+  schedule:
+    - cron: '17 0 * * *'
+  workflow_dispatch:
+    inputs:
+      date:
+        description: 'UTC day to report on (YYYY-MM-DD). Empty = yesterday.'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: weather-report
+  cancel-in-progress: false
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install (viem and genlayer-js, pinned by package-lock.json)
+        run: npm ci --no-audit --no-fund
+      - name: Write the report
+        env:
+          DATE: ${{ inputs.date }}
+        run: |
+          if [ -n "$DATE" ]; then node scripts/weather-report.mjs --date "$DATE"; else node scripts/weather-report.mjs; fi
+      - name: Commit the report
+        env:
+          DATE: ${{ inputs.date }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A docs/weather
+          if git diff --cached --quiet; then echo 'nothing to commit'; exit 0; fi
+          git commit -q -m "weather: report for ${DATE:-$(date -u -d yesterday +%F)}"
+          for i in 1 2 3; do
+            git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0
+            sleep $((i * 5))
+          done
+          echo 'push failed after 3 attempts'; exit 1

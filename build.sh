@@ -12,6 +12,8 @@ npx esbuild src/chooser.js --bundle --minify --format=iife --target=es2020 --out
 npx esbuild src/status.js --bundle --minify --format=iife --target=es2020 --outfile=docs/status.js
 npx esbuild src/validator.js --bundle --minify --format=iife --target=es2020 --outfile=docs/validator.js
 npx esbuild src/appeals.js --bundle --minify --format=iife --target=es2020 --outfile=docs/appeals.js
+npx esbuild src/weather.js --bundle --minify --format=iife --target=es2020 --outfile=docs/weather.js
+npx esbuild src/readiness.js --bundle --minify --format=iife --target=es2020 --outfile=docs/readiness.js
 v=$(sha256sum docs/app.js | cut -c1-10); s=$(sha256sum docs/stake.js | cut -c1-10)
 sed "s#src=\"app.js\"#src=\"app.js?v=$v\"#" src/index.html > docs/index.html
 sed "s#src=\"stake.js\"#src=\"stake.js?v=$s\"#" src/stake.html > docs/stake.html
@@ -23,6 +25,8 @@ r=$(sha256sum docs/chooser.js | cut -c1-10); sed "s#src=\"chooser.js\"#src=\"cho
 u=$(sha256sum docs/status.js | cut -c1-10); sed "s#src=\"status.js\"#src=\"status.js?v=$u\"#" src/status.html > docs/status.html
 vh=$(sha256sum docs/validator.js | cut -c1-10); sed "s#src=\"validator.js\"#src=\"validator.js?v=$vh\"#" src/validator.html > docs/validator.html
 ap=$(sha256sum docs/appeals.js | cut -c1-10); sed "s#src=\"appeals.js\"#src=\"appeals.js?v=$ap\"#" src/appeals.html > docs/appeals.html
+wx=$(sha256sum docs/weather.js | cut -c1-10); sed "s#src=\"weather.js\"#src=\"weather.js?v=$wx\"#" src/weather.html > docs/weather.html
+rd=$(sha256sum docs/readiness.js | cut -c1-10); sed "s#src=\"readiness.js\"#src=\"readiness.js?v=$rd\"#" src/readiness.html > docs/readiness.html
 cp src/site.css docs/site.css; c=$(sha256sum docs/site.css | cut -c1-10)
 for p in src/pages/*.html; do
   n=$(basename "$p")
@@ -47,4 +51,4 @@ foot='\n<footer>ForeignRiches Capital · GenLayer Clarke testnet validators · o
 open(out,'w').write(head+body+foot)
 PY
 done
-echo "built app.js?v=$v consensus.js?v=$k contracts.js?v=$q chooser.js?v=$r status.js?v=$u validator.js?v=$vh appeals.js?v=$ap stake.js?v=$s site.css?v=$c pages: $(ls src/pages | tr '\n' ' ')"
+echo "built app.js?v=$v consensus.js?v=$k contracts.js?v=$q chooser.js?v=$r status.js?v=$u validator.js?v=$vh appeals.js?v=$ap readiness.js?v=$rd weather.js?v=$wx stake.js?v=$s site.css?v=$c pages: $(ls src/pages | tr '\n' ' ')"
