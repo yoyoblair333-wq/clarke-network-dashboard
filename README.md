@@ -17,6 +17,12 @@ A consensus health dashboard for Bradbury on the same chain: consensus rounds pe
 
 **Live:** https://yoyoblair333-wq.github.io/clarke-network-dashboard/consensus.html · **Docs:** [docs/CONSENSUS_DASHBOARD.md](docs/CONSENSUS_DASHBOARD.md) · **Tests:** `npm test`
 
+## Intelligent Contract Explorer (new)
+
+An explorer for the contracts themselves rather than blocks: every GenLayer Intelligent Contract on Bradbury and Clarke (chain 4221) with its deployer, deploy block and time, transaction count and last activity; a page per contract with its transaction history (method, sender, status, consensus result, appealed or not, time to finality, linked to the explorer's per-validator consensus view), its Python source, its public methods, and a check against `gen_getContractCode` / `gen_getContractSchema` when the node serves them; full-text search over every contract source cached in your browser; and network-wide stats (contracts deployed per day, transactions per day, most active contracts).
+
+**Live:** https://yoyoblair333-wq.github.io/clarke-network-dashboard/contracts.html · **Docs:** [docs/CONTRACT_EXPLORER.md](docs/CONTRACT_EXPLORER.md) · **Tests:** `npm test`
+
 ## What it shows
 
 **Network**
@@ -47,7 +53,7 @@ A consensus health dashboard for Bradbury on the same chain: consensus rounds pe
 ```bash
 npm install
 npm run build   # bundles app.js and stamps a cache-busting version into docs/index.html
-npm test        # unit tests for the consensus dashboard's decoding and aggregation
+npm test        # unit tests for the consensus dashboard and the contract explorer (decoding, indexing, search)
 # open docs/index.html, or serve the docs/ folder (GitHub Pages: Settings → Pages → main /docs)
 ```
 
