@@ -23,6 +23,12 @@ An explorer for the contracts themselves rather than blocks: every GenLayer Inte
 
 **Live:** https://yoyoblair333-wq.github.io/clarke-network-dashboard/contracts.html · **Docs:** [docs/CONTRACT_EXPLORER.md](docs/CONTRACT_EXPLORER.md) · **Tests:** `npm test`
 
+## GenLayer Public Infrastructure Status (new)
+
+A status page for GenLayer's public endpoints with recorded uptime history: the chain 4221 RPC (chain id, head block and its age), the Bradbury/Clarke explorer and faucet, Studionet RPC, Studio and explorer, the docs and the portal. A GitHub Actions workflow probes each endpoint once every 15 minutes and commits the result to `docs/status/`; the page shows current status, 24 h / 7 d / 30 d uptime, latency sparklines, a 30-day strip, incidents derived from consecutive failures, and data freshness.
+
+**Live:** https://yoyoblair333-wq.github.io/clarke-network-dashboard/status.html · **Docs:** [docs/STATUS_PAGE.md](docs/STATUS_PAGE.md) · **Tests:** `npm test`
+
 ## What it shows
 
 **Network**
@@ -53,7 +59,7 @@ An explorer for the contracts themselves rather than blocks: every GenLayer Inte
 ```bash
 npm install
 npm run build   # bundles app.js and stamps a cache-busting version into docs/index.html
-npm test        # unit tests for the consensus dashboard and the contract explorer (decoding, indexing, search)
+npm test        # unit tests for the consensus dashboard, the contract explorer and the status page probe (no network)
 # open docs/index.html, or serve the docs/ folder (GitHub Pages: Settings → Pages → main /docs)
 ```
 

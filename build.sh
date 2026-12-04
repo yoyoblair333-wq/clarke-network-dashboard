@@ -8,6 +8,8 @@ npx esbuild src/explorer.js --bundle --minify --format=iife --target=es2020 --ou
 npx esbuild src/stake.js --bundle --minify --format=iife --target=es2020 --outfile=docs/stake.js
 npx esbuild src/consensus.js --bundle --minify --format=iife --target=es2020 --outfile=docs/consensus.js
 npx esbuild src/contracts.js --bundle --minify --format=iife --target=es2020 --outfile=docs/contracts.js
+npx esbuild src/chooser.js --bundle --minify --format=iife --target=es2020 --outfile=docs/chooser.js
+npx esbuild src/status.js --bundle --minify --format=iife --target=es2020 --outfile=docs/status.js
 v=$(sha256sum docs/app.js | cut -c1-10); s=$(sha256sum docs/stake.js | cut -c1-10)
 sed "s#src=\"app.js\"#src=\"app.js?v=$v\"#" src/index.html > docs/index.html
 sed "s#src=\"stake.js\"#src=\"stake.js?v=$s\"#" src/stake.html > docs/stake.html
@@ -15,6 +17,8 @@ w=$(sha256sum docs/widget.js | cut -c1-10); sed "s#src=\"widget.js\"#src=\"widge
 x=$(sha256sum docs/explorer.js | cut -c1-10); sed "s#src=\"explorer.js\"#src=\"explorer.js?v=$x\"#" src/explorer.html > docs/explorer.html
 k=$(sha256sum docs/consensus.js | cut -c1-10); sed "s#src=\"consensus.js\"#src=\"consensus.js?v=$k\"#" src/consensus.html > docs/consensus.html
 q=$(sha256sum docs/contracts.js | cut -c1-10); sed "s#src=\"contracts.js\"#src=\"contracts.js?v=$q\"#" src/contracts.html > docs/contracts.html
+r=$(sha256sum docs/chooser.js | cut -c1-10); sed "s#src=\"chooser.js\"#src=\"chooser.js?v=$r\"#" src/chooser.html > docs/chooser.html
+u=$(sha256sum docs/status.js | cut -c1-10); sed "s#src=\"status.js\"#src=\"status.js?v=$u\"#" src/status.html > docs/status.html
 cp src/site.css docs/site.css; c=$(sha256sum docs/site.css | cut -c1-10)
 for p in src/pages/*.html; do
   n=$(basename "$p")
@@ -28,4 +32,4 @@ foot='\n<footer>ForeignRiches Capital · GenLayer Clarke testnet validators · o
 open(out,'w').write(head+body+foot)
 PY
 done
-echo "built app.js?v=$v consensus.js?v=$k contracts.js?v=$q stake.js?v=$s site.css?v=$c pages: $(ls src/pages | tr '\n' ' ')"
+echo "built app.js?v=$v consensus.js?v=$k contracts.js?v=$q chooser.js?v=$r status.js?v=$u stake.js?v=$s site.css?v=$c pages: $(ls src/pages | tr '\n' ' ')"
