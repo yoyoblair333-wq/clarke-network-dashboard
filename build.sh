@@ -26,10 +26,21 @@ for p in src/pages/*.html; do
   n=$(basename "$p")
   t=$(sed -n 's/^<!--TITLE: \(.*\)-->$/\1/p' "$p"); d=$(sed -n 's/^<!--DESC: \(.*\)-->$/\1/p' "$p")
   python3 - "$p" "docs/$n" "$t" "$d" "$c" <<'PY'
-import sys,html
+import sys,html,json,re
 src,out,t,d,c=sys.argv[1:]
+raw=open(src).read()
 head=open('src/_head.txt').read().replace('__TITLE__',html.escape(t)).replace('__DESC__',html.escape(d,quote=True)).replace('__CSSV__',c)
-body='\n'.join(l for l in open(src).read().splitlines() if not l.startswith('<!--TITLE:') and not l.startswith('<!--DESC:'))
+# <!--LANG: xx--> sets <html lang>; <!--LANGSWITCH--> adds hreflang links and the language switcher (src/i18n/guide-languages.json)
+m=re.search(r'^<!--LANG: (.*)-->$',raw,re.M); lang=m.group(1) if m else 'en'
+head=head.replace('<html lang="en">','<html lang="%s">'%lang)
+body='\n'.join(l for l in raw.splitlines() if not l.startswith(('<!--TITLE:','<!--DESC:','<!--LANG:')))
+if '<!--LANGSWITCH-->' in body:
+  cfg=json.load(open('src/i18n/guide-languages.json')); L=cfg['languages']
+  alt=''.join('<link rel="alternate" hreflang="%s" href="%s%s">'%(x['lang'],cfg['base'],x['file']) for x in L)
+  alt+='<link rel="alternate" hreflang="x-default" href="%s%s">'%(cfg['base'],L[0]['file'])
+  head=head.replace('</head>',alt+'</head>',1)
+  nav='<nav class="langs" aria-label="Language">'+''.join('<a href="%s" lang="%s" hreflang="%s"%s>%s</a>'%(x['file'],x['lang'],x['lang'],' aria-current="page"' if x['lang']==lang else '',x['label']) for x in L)+'</nav>'
+  body=body.replace('<!--LANGSWITCH-->',nav)
 foot='\n<footer>ForeignRiches Capital · GenLayer Clarke testnet validators · open source: <a href="https://github.com/yoyoblair333-wq/clarke-validator-kit">clarke-validator-kit</a> · <a href="https://github.com/yoyoblair333-wq/clarke-network-dashboard">dashboard source</a></footer>\n</div></body></html>\n'
 open(out,'w').write(head+body+foot)
 PY

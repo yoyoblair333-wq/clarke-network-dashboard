@@ -1,0 +1,45 @@
+<!-- English reference for sections 13 and 14 of the translated guides (guide-zh/vi/tr/ru/es/id.html).
+     Condensed from clarke-validator-kit docs/TROUBLESHOOTING.md (0732be1) and docs/FAQ.md (2e400e6), 2026-12-02.
+     Not published on its own: the English guide.html links to those two files instead.
+     test/translations.test.mjs checks every translation's code against guide.html + this file. -->
+<h2 id="access">13. Getting into your server</h2>
+<p>These come up most often right after a server rebuild, or when you connect from Windows.</p>
+<h3>SSH says "REMOTE HOST IDENTIFICATION HAS CHANGED"</h3>
+<p>This is expected after you rebuild a server, because it now has a new host key. Remove the old fingerprint, then reconnect:</p>
+<pre><code>ssh-keygen -R &lt;SERVER_IP&gt;</code></pre>
+<h3>Windows says your key is an "UNPROTECTED PRIVATE KEY FILE"</h3>
+<p>Restrict the key file to your own user. In PowerShell:</p>
+<pre><code>icacls &lt;path-to-key&gt; /inheritance:r
+icacls &lt;path-to-key&gt; /grant:r "$($env:USERNAME):(R)"</code></pre>
+<h3>You're locked out of SSH completely</h3>
+<p>Use your host's web console (Hetzner: project → server → Console). It logs you in as root without the key. From there, add a new public key to <code>/root/.ssh/authorized_keys</code>. Hetzner's console usually doesn't support paste, so type slowly.</p>
+<h3>Commands break when you send them from Windows PowerShell</h3>
+<p>Wrap the remote command in <b>single quotes</b> so PowerShell doesn't expand <code>$(...)</code> on your PC. Even then, PowerShell can strip inner double quotes and split on <code>|</code>. For anything non-trivial, <code>scp</code> a script to the server and run it with <code>bash</code>.</p>
+
+<h2 id="errors-detail">14. Common errors, step by step</h2>
+<p>Longer versions of the table in section 12.</p>
+<h3>The node exits right away: "genvm interpreter path is stale"</h3>
+<pre><code>ERR Failed to execute root command error="start lifecycle: starting manager process:
+genvm interpreter path is stale (PT_INTERP=/lib/ld-musl-x86_64.so.1 does not exist -
+was the genvm tree moved after setup?); re-run the genvm setup in the final install directory"</code></pre>
+<p><b>Cause:</b> GenVM's <code>setup.py</code> patches its binaries so they point at a bundled musl loader. If you run the setup through the <code>/opt/genlayer/current</code> symlink, or before the files reach their final folder, the patched path doesn't match where the files really are.</p>
+<p><b>Fix:</b> run the setup from the real versioned folder:</p>
+<pre><code>cd /opt/genlayer/v0.6.1
+python3 /opt/genlayer/v0.6.1/opt/genvm/current/bin/setup.py
+systemctl restart genlayer-node</code></pre>
+<p>If the setup itself fails with <code>patchelf is not on PATH</code>, run <code>apt-get install -y patchelf</code> first. Ubuntu cloud images don't include it.</p>
+<h3>Contracts fail with "GenVM internal error"</h3>
+<p>Usually it's one of three things:</p>
+<ol>
+<li><b>No LLM provider key.</b> Add at least one key (OpenRouter, Heurist, Comput3, Chutes…) to <code>node.env</code> and restart the node.</li>
+<li><b>The webdriver container is hung</b> (<code>WEBDRIVER_UNAVAILABLE</code> in the logs). Run <code>docker restart genlayer-node-webdriver</code> now, and install the watchdog from section 8 so it doesn't happen again.</li>
+<li><b>Stale GenVM paths after an upgrade.</b> See the previous error.</li>
+</ol>
+<h3>The node gets <code>401 Unauthorized</code> from the chain RPC</h3>
+<p>The node's WebSocket connection needs your own Conduit API key, even though the CLI works without one. Create a key at app.conduit.xyz → Nodes → Create API key. In <code>config.yaml</code> set <code>rollup.provider: conduit</code>, then put the key in <code>node.env</code> as <code>GENLAYERNODE_ROLLUP_GENLAYERCHAINRPCKEY</code> (the <code>setkey.sh</code> helper does this for you). Then restart the node.</p>
+<h3><code>validator-deposit</code> does nothing, or hangs at a password prompt</h3>
+<p>In some terminals the keystore password prompt never accepts input. Pass the password with <code>--password</code>, read from a root-only file, so it never appears on screen or in your shell history:</p>
+<pre><code>genlayer staking validator-deposit &lt;VALIDATOR_WALLET&gt; --amount 42000gen \
+  --account owner --network testnet-clarke --password "$(cat /root/owner-password.txt)"</code></pre>
+<p>GEN sent to the owner wallet is only a balance until you deposit it like this. Keep about 10 GEN in the owner wallet for fees.</p>
+<p>Full details: the kit's <a href="https://github.com/yoyoblair333-wq/clarke-validator-kit/blob/main/docs/TROUBLESHOOTING.md">TROUBLESHOOTING.md</a> and <a href="https://github.com/yoyoblair333-wq/clarke-validator-kit/blob/main/docs/FAQ.md">FAQ.md</a> (English).</p>

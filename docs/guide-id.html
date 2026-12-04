@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Menjalankan validator GenLayer Clarke dari nol: panduan lapangan</title><meta name="description" content="Tutorial langkah demi langkah untuk menyiapkan validator testnet GenLayer Clarke di server Ubuntu baru: dompet, pendaftaran, instalasi node, kunci, pemantauan, identitas, dan delegasi.">
+<link rel="icon" href="foreignriches-capital-512.jpg"><link rel="stylesheet" href="site.css?v=c89164a51e"><link rel="alternate" hreflang="en" href="https://yoyoblair333-wq.github.io/clarke-network-dashboard/guide.html"><link rel="alternate" hreflang="zh-Hans" href="https://yoyoblair333-wq.github.io/clarke-network-dashboard/guide-zh.html"><link rel="alternate" hreflang="vi" href="https://yoyoblair333-wq.github.io/clarke-network-dashboard/guide-vi.html"><link rel="alternate" hreflang="tr" href="https://yoyoblair333-wq.github.io/clarke-network-dashboard/guide-tr.html"><link rel="alternate" hreflang="ru" href="https://yoyoblair333-wq.github.io/clarke-network-dashboard/guide-ru.html"><link rel="alternate" hreflang="es" href="https://yoyoblair333-wq.github.io/clarke-network-dashboard/guide-es.html"><link rel="alternate" hreflang="id" href="https://yoyoblair333-wq.github.io/clarke-network-dashboard/guide-id.html"><link rel="alternate" hreflang="x-default" href="https://yoyoblair333-wq.github.io/clarke-network-dashboard/guide.html"></head>
+<body><div class="wrap">
+<header class="top"><a class="brand" href="stake.html"><img src="foreignriches-capital-512.jpg" alt="">ForeignRiches Capital</a>
+<nav class="links"><a href="index.html">Network dashboard</a><a href="consensus.html">Consensus health</a><a href="contracts.html">Contracts</a><a href="validator.html">Validator profiles</a><a href="status.html">Status</a><a href="guide.html">Validator guide</a><a href="diagrams.html">Diagrams</a><a href="research.html">Research</a><a href="labs-tests-fee-simulator.html">Labs tests</a><a href="blog-two-validators.html">Blog</a><a href="stake.html">Stake</a></nav></header>
+<nav class="langs" aria-label="Language"><a href="guide.html" lang="en" hreflang="en">English</a><a href="guide-zh.html" lang="zh-Hans" hreflang="zh-Hans">简体中文</a><a href="guide-vi.html" lang="vi" hreflang="vi">Tiếng Việt</a><a href="guide-tr.html" lang="tr" hreflang="tr">Türkçe</a><a href="guide-ru.html" lang="ru" hreflang="ru">Русский</a><a href="guide-es.html" lang="es" hreflang="es">Español</a><a href="guide-id.html" lang="id" hreflang="id" aria-current="page">Bahasa Indonesia</a></nav>
+<div class="card note i18n-note"><b>Tentang terjemahan ini:</b> halaman ini diterjemahkan dari <a href="guide.html">panduan berbahasa Inggris</a> (commit aff5921, 2026-12-02); bagian 13–14 diambil dari TROUBLESHOOTING.md (0732be1) dan FAQ.md (2e400e6) milik clarke-validator-kit, 2026-12-02. Terjemahan ini dibuat dengan bantuan AI (Claude) dan <b>belum diperiksa oleh penutur asli</b>; jika ada perbedaan, versi bahasa Inggris yang berlaku. Semua perintah, path, alamat, dan angka sama persis dengan versi bahasa Inggris. Angka ditulis dengan format bahasa Inggris: 42,000 berarti empat puluh dua ribu (bukan 42 koma nol). Laporkan kesalahan terjemahan di <a href="https://github.com/yoyoblair333-wq/clarke-network-dashboard/issues">GitHub</a>.</div>
+<h1>Menjalankan validator GenLayer Clarke dari nol</h1>
+<p class="lede">Panduan lapangan ini ditulis saat kami menyalakan dua validator Clarke di Hetzner Cloud pada Desember 2026. Setiap langkah di sini benar-benar dijalankan, dan setiap kotak error adalah error yang benar-benar kami alami.</p>
+<p class="meta">Oleh 3books (ForeignRiches Capital) · testnet Clarke, chain ID 4221 · node v0.6.1</p>
+
+<div class="card note"><b>Untuk siapa:</b> kamu sudah terbiasa menempelkan perintah ke terminal, tetapi belum pernah menjalankan validator. Sekitar satu jam kerja langsung, setelah itu node melakukan sinkronisasi sendiri.</div>
+
+<div class="toc">
+<ol>
+<li><a href="#concepts">Empat alamat yang akan kamu hadapi</a></li>
+<li><a href="#server">Siapkan server</a></li>
+<li><a href="#wallets">Instal CLI dan buat dompet</a></li>
+<li><a href="#join">Daftar sebagai validator</a></li>
+<li><a href="#install">Instal node</a></li>
+<li><a href="#keys">Tambahkan kunci RPC, kunci LLM, dan kata sandi</a></li>
+<li><a href="#start">Jalankan dan baca log</a></li>
+<li><a href="#selfheal">Buat node memulihkan diri sendiri</a></li>
+<li><a href="#alerts">Dapatkan peringatan di ponsel</a></li>
+<li><a href="#identity">Publikasikan identitas validatormu</a></li>
+<li><a href="#delegation">Cara kerja delegasi</a></li>
+<li><a href="#errors">Error yang kemungkinan besar akan kamu temui</a></li>
+<li><a href="#access">Masuk ke servermu</a></li>
+<li><a href="#errors-detail">Error umum, langkah demi langkah</a></li>
+</ol>
+</div>
+
+<h2 id="concepts">1. Empat alamat yang akan kamu hadapi</h2>
+<p>Clarke memisahkan pemilik stake dari pihak yang menandatangani blok. Memahami hal ini sejak awal akan menghindarkan banyak kebingungan nanti.</p>
+<table>
+<tr><th>Alamat</th><th>Apa itu</th><th>Disimpan di mana</th></tr>
+<tr><td><b>Owner (pemilik)</b></td><td>Dompet uangmu. Dompet ini membayar stake dan mengendalikan validator: setoran, penarikan, identitas, dan penggantian Operator.</td><td>Simpan secara offline atau di server yang kamu kendalikan. Sebisa mungkin jangan pernah di node itu sendiri.</td></tr>
+<tr><td><b>Operator</b></td><td>Kunci panas (hot key) yang dipakai node untuk menandatangani pekerjaan konsensus. Tidak menyimpan stake.</td><td>Diimpor ke keystore milik node.</td></tr>
+<tr><td><b>Dompet validator (validator wallet)</b></td><td>Sebuah kontrak yang dibuat saat kamu mendaftar. Stake-mu ada di sini, dan inilah alamat yang dilihat semua pihak lain (dashboard, delegator).</td><td>On-chain. Kamu mendapat alamatnya dari transaksi join.</td></tr>
+<tr><td><b>Kontrak staking</b></td><td>Kontrak staking jaringan di Clarke: <code>0x711d111510Af2Bb35c3929b709677a1E9f8ffce2</code>.</td><td>On-chain.</td></tr>
+</table>
+
+<h2 id="server">2. Siapkan server</h2>
+<ul>
+<li>Ubuntu 22.04 atau 24.04, <b>minimal 8 vCPU dan 16 GB RAM</b>, login sebagai root. Kami memakai Hetzner Cloud.</li>
+<li>Gunakan login dengan kunci SSH. Di Windows, <code>ssh-keygen</code> bisa dipakai di PowerShell, lalu tempelkan isi file <code>.pub</code> ke konsol penyedia saat membuat server.</li>
+<li>Tidak ada port masuk yang perlu dibuka selain SSH. Port RPC (9151), ops (9153), dan admin (9155) milik node tetap di localhost.</li>
+</ul>
+
+<h2 id="wallets">3. Instal CLI dan buat dompet</h2>
+<p>Instal Node.js, lalu GenLayer CLI (lihat <a href="https://docs.genlayer.com">dokumentasi GenLayer</a> untuk perintah instalasi terbaru). Lalu:</p>
+<pre><code>genlayer account create --name owner
+genlayer account create --name operator
+genlayer account list</code></pre>
+<div class="card warn"><b>Tidak ada seed phrase.</b> Dompet CLI adalah file keystore terenkripsi ditambah kata sandinya. Kehilangan salah satunya berarti dompet itu hilang. Salin <code>~/.genlayer/keystores/</code> dan kata sandinya ke tempat aman yang <i>bukan</i> server ini, dan simpan setiap kata sandi di tempat yang berbeda dari keystore-nya.</div>
+<p>Isi dompet Owner dengan GEN testnet. Kamu butuh <b>42,000 GEN</b> self-stake (stake milik sendiri) agar aktif, ditambah sedikit untuk gas.</p>
+
+<h2 id="join">4. Daftar sebagai validator</h2>
+<pre><code>genlayer staking validator-join \
+  --amount 42000gen \
+  --operator &lt;OPERATOR_ADDRESS&gt; \
+  --account owner \
+  --network testnet-clarke</code></pre>
+<p>Catat alamat <b>dompet validator</b> yang dicetak perintah ini. Semua langkah berikutnya memakai alamat ini. Jika kamu mendaftar dengan kurang dari 42,000 GEN (CLI akan meminta <code>--force</code>), kamu bisa menambah kekurangannya nanti dengan <code>genlayer staking validator-deposit</code>, tetapi kamu tidak akan aktif sampai mencapai batas minimum.</p>
+
+<h2 id="install">5. Instal node</h2>
+<p>Kamu bisa mengikuti langkah manual resmi, atau memakai <a href="https://github.com/yoyoblair333-wq/clarke-validator-kit">clarke-validator-kit</a> yang open source, yang sudah memuat semua perbaikan di bawah:</p>
+<pre><code>git clone https://github.com/yoyoblair333-wq/clarke-validator-kit.git
+cd clarke-validator-kit
+sudo bash install.sh &lt;VALIDATOR_WALLET&gt; &lt;OPERATOR_ADDRESS&gt;</code></pre>
+<p>Inilah yang dilakukannya, supaya kamu tahu apa yang terjadi di mesinmu:</p>
+<ol>
+<li>Menginstal Docker, <code>python3-yaml</code>, dan <b><code>patchelf</code></b>. Setup GenVM tidak bisa selesai tanpa patchelf, dan image cloud Ubuntu tidak menyertakannya.</li>
+<li>Menambahkan swap 16 GB dan firewall yang hanya mengizinkan SSH.</li>
+<li>Mengunduh rilis node dan <b>memeriksa SHA256-nya</b> sebelum mengekstraknya ke <code>/opt/genlayer/v0.6.1</code>, lalu mengarahkan <code>/opt/genlayer/current</code> ke folder itu.</li>
+<li>Menjalankan <code>setup.py</code> milik GenVM <b>dari folder asli yang bernomor versi</b>, bukan melalui symlink <code>current</code>. Menjalankannya lewat symlink itulah yang menyebabkan crash "interpreter path is stale".</li>
+<li>Menulis <code>config.yaml</code> untuk Clarke: chain ID 4221, alamat konsensus, manifest protokol (protocol manifest), dan <code>rollup.provider: conduit</code>.</li>
+<li>Menyalakan container webdriver GenVM (Chrome headless) dan memasang layanan systemd yang berjalan saat boot dan restart otomatis jika crash.</li>
+</ol>
+
+<h2 id="keys">6. Tambahkan kunci RPC, kunci LLM, dan kata sandi</h2>
+<p>Node membutuhkan tiga rahasia. Setiap skrip bantu menyembunyikan input-mu dan menulisnya ke <code>/opt/genlayer/node.env</code> (hanya root, mode 600):</p>
+<pre><code>bash /root/setkey.sh         # Conduit RPC key (app.conduit.xyz → Nodes)
+bash /root/setllm.sh         # LLM provider key, e.g. OpenRouter
+bash /root/setnodepass.sh    # password for the node's own keystore
+bash /root/import-operator.sh /root/.genlayer/keystores/operator.json</code></pre>
+<p class="meta">Komentar di atas berurutan: kunci RPC Conduit; kunci penyedia LLM (misalnya OpenRouter); kata sandi untuk keystore milik node sendiri; baris terakhir mengimpor keystore Operator.</p>
+<div class="card note"><b>Kenapa perlu kunci Conduit?</b> CLI berkomunikasi dengan Clarke lewat HTTP biasa tanpa kunci, tetapi koneksi WebSocket milik node akan mendapat <code>401 Unauthorized</code> tanpa kunci. Banyak orang terjebak di sini, karena "CLI-nya jalan" membuat RPC terlihat baik-baik saja.</div>
+<div class="card note"><b>Kenapa perlu kunci LLM?</b> Intelligent Contract meminta validator menjalankan prompt LLM dan membaca web. Node-mu memakai kunci ini untuk prompt dan container webdriver untuk web.</div>
+
+<h2 id="start">7. Jalankan dan baca log</h2>
+<pre><code>systemctl start genlayer-node
+journalctl -u genlayer-node -f</code></pre>
+<p>Startup yang sehat terlihat seperti GenVM sedang melakukan prakompilasi (pertama kali bisa makan waktu beberapa menit), lalu muncul baris seperti <code>all metrics collectors started successfully mode=validator network=clarke</code>. Periksa bagaimana chain melihat validatormu dengan:</p>
+<pre><code>genlayer staking validator-info &lt;VALIDATOR_WALLET&gt; --network testnet-clarke
+genlayer staking epoch-info --network testnet-clarke</code></pre>
+
+<h2 id="selfheal">8. Buat node memulihkan diri sendiri</h2>
+<p>Kami menemukan satu kegagalan yang tidak terdeteksi oleh systemd. Chrome headless di dalam container webdriver bisa macet. Docker menandai container itu <i>unhealthy</i> tetapi tidak pernah me-restart-nya, karena <code>restart: unless-stopped</code> hanya bereaksi saat container berhenti (exit). Akibatnya kontrak gagal dengan <code>WEBDRIVER_UNAVAILABLE</code> sementara semuanya terlihat "berjalan". Di salah satu server kami, hal ini berlangsung sekitar 46 jam sebelum kami menyadarinya.</p>
+<p>Solusinya adalah watchdog cron setiap lima menit yang me-restart container kapan pun container itu unhealthy atau tidak ada. Kit ini memasangnya sebagai <code>/root/webdriver-watchdog.sh</code>.</p>
+
+<h2 id="alerts">9. Dapatkan peringatan di ponsel</h2>
+<p>Instal aplikasi gratis <a href="https://ntfy.sh">ntfy</a>, berlangganan (subscribe) ke nama topik acak yang panjang, lalu jalankan di server (ganti your-long-random-topic dengan nama topikmu):</p>
+<pre><code>echo your-long-random-topic &gt; /root/.ntfy_topic</code></pre>
+<p>Monitor berjalan setiap 5 menit dan mengirim peringatan saat node <b>mati</b>, <b>macet</b> (tidak ada output log selama 15 menit), atau <b>pulih</b>, ditambah satu peringatan saat self-stake-mu mencapai 42,000 GEN.</p>
+
+<h2 id="identity">10. Publikasikan identitas validatormu</h2>
+<p>Delegator dan dashboard hanya melihat sebuah alamat sampai kamu memublikasikan profil. Dompet Owner mengaturnya dengan satu panggilan (ganti nilai di dalam tanda kutip dengan milikmu):</p>
+<pre><code>genlayer staking set-identity &lt;VALIDATOR_WALLET&gt; \
+  --moniker "Your Name" \
+  --logo-uri "https://…/logo.jpg" \
+  --website "https://…" \
+  --description "What you offer delegators" \
+  --account owner --network testnet-clarke</code></pre>
+<div class="card warn"><b>Perintah ini mengganti seluruh profil.</b> Setiap kolom yang tidak kamu sertakan akan dikosongkan, jadi selalu sertakan semua kolom yang ingin kamu pertahankan.</div>
+
+<h2 id="delegation">11. Cara kerja delegasi</h2>
+<ul>
+<li>Siapa pun bisa mendelegasikan <b>42 GEN atau lebih</b> ke dompet validator. Delegasi bersifat non-kustodian: GEN masuk ke stake validator melalui kontrak staking, dan delegator bisa keluar nanti.</li>
+<li>Delegator memanggil <code>delegatorJoin(validator)</code> dengan melampirkan GEN untuk bergabung, <code>delegatorExit(validator, shares)</code> untuk keluar, dan <code>delegatorClaim(delegator, validator)</code> untuk mengambil GEN yang sudah ditarik begitu bisa diklaim.</li>
+<li><a href="stake.html">Halaman staking</a> kami membungkus panggilan-panggilan ini untuk pengguna MetaMask. Halaman ini menambahkan jaringan Clarke, menampilkan posisimu, dan menangani penarikan/klaim.</li>
+</ul>
+
+<h2 id="errors">12. Error yang kemungkinan besar akan kamu temui</h2>
+<table>
+<tr><th>Yang kamu lihat</th><th>Penyebab</th><th>Perbaikan</th></tr>
+<tr><td><code>genvm interpreter path is stale</code></td><td>Setup GenVM dijalankan lewat symlink <code>current</code></td><td>Jalankan ulang <code>setup.py</code> dari <code>/opt/genlayer/v0.6.1</code>, lalu restart node</td></tr>
+<tr><td><code>patchelf is not on PATH</code></td><td>Paket belum terpasang</td><td><code>apt-get install -y patchelf</code>, lalu jalankan ulang setup</td></tr>
+<tr><td><code>401 Unauthorized</code> dari RPC</td><td>Tidak ada kunci Conduit untuk WebSocket</td><td><code>rollup.provider: conduit</code> ditambah kuncimu di <code>node.env</code></td></tr>
+<tr><td><code>WEBDRIVER_UNAVAILABLE</code> / GenVM internal error</td><td>Chrome headless macet</td><td><code>docker restart genlayer-node-webdriver</code>, dan pasang watchdog</td></tr>
+<tr><td><code>validator-deposit</code> diam-diam tidak melakukan apa-apa</td><td>Keystore Owner terkunci dan tidak ada prompt kata sandi interaktif</td><td>Berikan <code>--password "$(cat /root/owner-password.txt)"</code> dari file yang hanya bisa dibaca root</td></tr>
+<tr><td>Perintah jadi rusak saat dikirim dari Windows PowerShell</td><td>PowerShell membuang tanda kutip bagian dalam dan memecah perintah di <code>|</code></td><td>Apit perintah remote dengan tanda kutip tunggal, atau kirim skrip dengan <code>scp</code> lalu jalankan dengan <code>bash</code></td></tr>
+</table>
+<p>Detail lebih lanjut ada di <a href="https://github.com/yoyoblair333-wq/clarke-validator-kit/blob/main/docs/TROUBLESHOOTING.md">TROUBLESHOOTING.md</a> milik kit dan <a href="https://github.com/yoyoblair333-wq/clarke-validator-kit/blob/main/docs/OPERATIONS.md">runbook operasional</a> (bahasa Inggris).</p>
+
+<h2 id="access">13. Masuk ke servermu</h2>
+<p>Masalah-masalah ini paling sering muncul tepat setelah server dibangun ulang, atau saat kamu terhubung dari Windows.</p>
+<h3>SSH menampilkan "REMOTE HOST IDENTIFICATION HAS CHANGED"</h3>
+<p>Ini wajar setelah kamu membangun ulang server, karena server sekarang punya host key baru. Hapus fingerprint lama, lalu hubungkan lagi:</p>
+<pre><code>ssh-keygen -R &lt;SERVER_IP&gt;</code></pre>
+<h3>Windows bilang kuncimu adalah "UNPROTECTED PRIVATE KEY FILE"</h3>
+<p>Batasi akses file kunci hanya untuk user-mu sendiri. Di PowerShell:</p>
+<pre><code>icacls &lt;path-to-key&gt; /inheritance:r
+icacls &lt;path-to-key&gt; /grant:r "$($env:USERNAME):(R)"</code></pre>
+<h3>Kamu sama sekali tidak bisa masuk lewat SSH</h3>
+<p>Gunakan konsol web penyedia server (Hetzner: project → server → Console). Konsol ini memasukkanmu sebagai root tanpa kunci. Dari sana, tambahkan public key baru ke <code>/root/.ssh/authorized_keys</code>. Konsol Hetzner biasanya tidak mendukung paste, jadi ketiklah pelan-pelan.</p>
+<h3>Perintah rusak saat dikirim dari Windows PowerShell</h3>
+<p>Apit perintah remote dengan <b>tanda kutip tunggal</b> agar PowerShell tidak menjabarkan <code>$(...)</code> di PC-mu. Meski begitu, PowerShell masih bisa membuang tanda kutip ganda di bagian dalam dan memecah perintah di <code>|</code>. Untuk apa pun yang tidak sederhana, kirim skrip ke server dengan <code>scp</code> lalu jalankan dengan <code>bash</code>.</p>
+
+<h2 id="errors-detail">14. Error umum, langkah demi langkah</h2>
+<p>Versi lebih lengkap dari tabel di bagian 12.</p>
+<h3>Node langsung berhenti: "genvm interpreter path is stale"</h3>
+<pre><code>ERR Failed to execute root command error="start lifecycle: starting manager process:
+genvm interpreter path is stale (PT_INTERP=/lib/ld-musl-x86_64.so.1 does not exist -
+was the genvm tree moved after setup?); re-run the genvm setup in the final install directory"</code></pre>
+<p><b>Penyebab:</b> <code>setup.py</code> milik GenVM menambal (patch) binernya agar menunjuk ke loader musl bawaan. Jika kamu menjalankan setup lewat symlink <code>/opt/genlayer/current</code>, atau sebelum file-filenya berada di folder akhirnya, path hasil tambalan tidak cocok dengan lokasi file yang sebenarnya.</p>
+<p><b>Perbaikan:</b> jalankan setup dari folder asli yang bernomor versi:</p>
+<pre><code>cd /opt/genlayer/v0.6.1
+python3 /opt/genlayer/v0.6.1/opt/genvm/current/bin/setup.py
+systemctl restart genlayer-node</code></pre>
+<p>Jika setup itu sendiri gagal dengan <code>patchelf is not on PATH</code>, jalankan dulu <code>apt-get install -y patchelf</code>. Image cloud Ubuntu tidak menyertakannya.</p>
+<h3>Kontrak gagal dengan "GenVM internal error"</h3>
+<p>Biasanya penyebabnya salah satu dari tiga hal ini:</p>
+<ol>
+<li><b>Tidak ada kunci penyedia LLM.</b> Tambahkan setidaknya satu kunci (OpenRouter, Heurist, Comput3, Chutes…) ke <code>node.env</code> lalu restart node.</li>
+<li><b>Container webdriver macet</b> (<code>WEBDRIVER_UNAVAILABLE</code> di log). Jalankan <code>docker restart genlayer-node-webdriver</code> sekarang, dan pasang watchdog dari bagian 8 agar tidak terulang.</li>
+<li><b>Path GenVM usang setelah upgrade.</b> Lihat error sebelumnya.</li>
+</ol>
+<h3>Node mendapat <code>401 Unauthorized</code> dari RPC chain</h3>
+<p>Koneksi WebSocket milik node membutuhkan kunci API Conduit milikmu sendiri, meskipun CLI bisa jalan tanpa kunci. Buat kunci di app.conduit.xyz → Nodes → Create API key. Di <code>config.yaml</code> atur <code>rollup.provider: conduit</code>, lalu simpan kunci di <code>node.env</code> sebagai <code>GENLAYERNODE_ROLLUP_GENLAYERCHAINRPCKEY</code> (skrip bantu <code>setkey.sh</code> melakukannya untukmu). Lalu restart node.</p>
+<h3><code>validator-deposit</code> tidak melakukan apa-apa, atau tertahan di prompt kata sandi</h3>
+<p>Di beberapa terminal, prompt kata sandi keystore tidak pernah menerima input. Berikan kata sandi dengan <code>--password</code>, dibaca dari file yang hanya bisa dibaca root, supaya kata sandi tidak pernah muncul di layar atau di riwayat shell:</p>
+<pre><code>genlayer staking validator-deposit &lt;VALIDATOR_WALLET&gt; --amount 42000gen \
+  --account owner --network testnet-clarke --password "$(cat /root/owner-password.txt)"</code></pre>
+<p>GEN yang dikirim ke dompet Owner hanyalah saldo sampai kamu menyetorkannya (deposit) seperti ini. Sisakan sekitar 10 GEN di dompet Owner untuk biaya.</p>
+<p>Detail lengkap: <a href="https://github.com/yoyoblair333-wq/clarke-validator-kit/blob/main/docs/TROUBLESHOOTING.md">TROUBLESHOOTING.md</a> dan <a href="https://github.com/yoyoblair333-wq/clarke-validator-kit/blob/main/docs/FAQ.md">FAQ.md</a> milik kit (bahasa Inggris).</p>
+<footer>ForeignRiches Capital · GenLayer Clarke testnet validators · open source: <a href="https://github.com/yoyoblair333-wq/clarke-validator-kit">clarke-validator-kit</a> · <a href="https://github.com/yoyoblair333-wq/clarke-network-dashboard">dashboard source</a></footer>
+</div></body></html>

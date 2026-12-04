@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>从零运行 GenLayer Clarke 验证者：实战指南</title><meta name="description" content="在全新的 Ubuntu 服务器上搭建 GenLayer Clarke 测试网验证者的分步教程：钱包、注册、节点安装、密钥、监控、身份信息和委托。">
+<link rel="icon" href="foreignriches-capital-512.jpg"><link rel="stylesheet" href="site.css?v=c89164a51e"><link rel="alternate" hreflang="en" href="https://yoyoblair333-wq.github.io/clarke-network-dashboard/guide.html"><link rel="alternate" hreflang="zh-Hans" href="https://yoyoblair333-wq.github.io/clarke-network-dashboard/guide-zh.html"><link rel="alternate" hreflang="vi" href="https://yoyoblair333-wq.github.io/clarke-network-dashboard/guide-vi.html"><link rel="alternate" hreflang="tr" href="https://yoyoblair333-wq.github.io/clarke-network-dashboard/guide-tr.html"><link rel="alternate" hreflang="ru" href="https://yoyoblair333-wq.github.io/clarke-network-dashboard/guide-ru.html"><link rel="alternate" hreflang="es" href="https://yoyoblair333-wq.github.io/clarke-network-dashboard/guide-es.html"><link rel="alternate" hreflang="id" href="https://yoyoblair333-wq.github.io/clarke-network-dashboard/guide-id.html"><link rel="alternate" hreflang="x-default" href="https://yoyoblair333-wq.github.io/clarke-network-dashboard/guide.html"></head>
+<body><div class="wrap">
+<header class="top"><a class="brand" href="stake.html"><img src="foreignriches-capital-512.jpg" alt="">ForeignRiches Capital</a>
+<nav class="links"><a href="index.html">Network dashboard</a><a href="consensus.html">Consensus health</a><a href="contracts.html">Contracts</a><a href="validator.html">Validator profiles</a><a href="status.html">Status</a><a href="guide.html">Validator guide</a><a href="diagrams.html">Diagrams</a><a href="research.html">Research</a><a href="labs-tests-fee-simulator.html">Labs tests</a><a href="blog-two-validators.html">Blog</a><a href="stake.html">Stake</a></nav></header>
+<nav class="langs" aria-label="Language"><a href="guide.html" lang="en" hreflang="en">English</a><a href="guide-zh.html" lang="zh-Hans" hreflang="zh-Hans" aria-current="page">简体中文</a><a href="guide-vi.html" lang="vi" hreflang="vi">Tiếng Việt</a><a href="guide-tr.html" lang="tr" hreflang="tr">Türkçe</a><a href="guide-ru.html" lang="ru" hreflang="ru">Русский</a><a href="guide-es.html" lang="es" hreflang="es">Español</a><a href="guide-id.html" lang="id" hreflang="id">Bahasa Indonesia</a></nav>
+<div class="card note i18n-note"><b>翻译说明：</b>本页译自英文版<a href="guide.html">实战指南</a>（提交 aff5921，2026-12-02），第 13–14 节摘自 clarke-validator-kit 的 TROUBLESHOOTING.md（0732be1）和 FAQ.md（2e400e6），2026-12-02。本译文由 AI（Claude）辅助翻译，<b>尚未经过母语人士审校</b>；如与英文版有出入，以英文版为准。所有命令、路径、地址和数字都与英文版逐字相同。数字沿用英文写法：42,000 即四万二千。发现问题请在 <a href="https://github.com/yoyoblair333-wq/clarke-network-dashboard/issues">GitHub</a> 提 issue。</div>
+<h1>从零运行 GenLayer Clarke 验证者</h1>
+<p class="lede">这份实战指南写于 2026 年十二月，当时我们正在 Hetzner Cloud 上让两个 Clarke 验证者上线。这里的每一步都真实运行过，每个错误提示框都是我们真正遇到过的。</p>
+<p class="meta">作者：3books（ForeignRiches Capital）· Clarke 测试网，chain ID 4221 · 节点 v0.6.1</p>
+
+<div class="card note"><b>适合谁：</b>你会把命令粘贴到终端里运行，但从没运行过验证者。动手操作大约一小时，之后节点会自行同步。</div>
+
+<div class="toc">
+<ol>
+<li><a href="#concepts">你会用到的四个地址</a></li>
+<li><a href="#server">准备一台服务器</a></li>
+<li><a href="#wallets">安装 CLI 并创建钱包</a></li>
+<li><a href="#join">注册为验证者</a></li>
+<li><a href="#install">安装节点</a></li>
+<li><a href="#keys">添加 RPC 密钥、LLM 密钥和密码</a></li>
+<li><a href="#start">启动节点并查看日志</a></li>
+<li><a href="#selfheal">让节点自动恢复</a></li>
+<li><a href="#alerts">接收手机告警</a></li>
+<li><a href="#identity">发布验证者身份信息</a></li>
+<li><a href="#delegation">委托是怎么运作的</a></li>
+<li><a href="#errors">你很可能会遇到的错误</a></li>
+<li><a href="#access">登录你的服务器</a></li>
+<li><a href="#errors-detail">常见错误：逐步排查</a></li>
+</ol>
+</div>
+
+<h2 id="concepts">1. 你会用到的四个地址</h2>
+<p>Clarke 把“谁拥有质押”和“谁签署区块”分开。先把这几个概念弄清楚，后面能少走很多弯路。</p>
+<table>
+<tr><th>地址</th><th>是什么</th><th>放在哪里</th></tr>
+<tr><td><b>Owner（所有者）</b></td><td>你的资金钱包。它支付质押并控制验证者：存入、提取、身份信息，以及更换 Operator。</td><td>离线保存，或放在你自己控制的服务器上。能避免的话，绝不要放在节点本身上。</td></tr>
+<tr><td><b>Operator（运营者）</b></td><td>节点用来签署共识工作的热密钥。它不持有任何质押。</td><td>导入到节点的 keystore 中。</td></tr>
+<tr><td><b>验证者钱包（validator wallet）</b></td><td>注册时创建的一个合约。你的质押存放在这里，其他人（仪表盘、委托人）看到的也是这个地址。</td><td>在链上。你从 join 交易的输出中获得它的地址。</td></tr>
+<tr><td><b>质押合约（staking contract）</b></td><td>Clarke 网络上的质押合约：<code>0x711d111510Af2Bb35c3929b709677a1E9f8ffce2</code>。</td><td>在链上。</td></tr>
+</table>
+
+<h2 id="server">2. 准备一台服务器</h2>
+<ul>
+<li>Ubuntu 22.04 或 24.04，<b>至少 8 vCPU 和 16 GB 内存</b>，以 root 身份登录。我们用的是 Hetzner Cloud。</li>
+<li>使用 SSH 密钥登录。在 Windows 上，PowerShell 里就能用 <code>ssh-keygen</code>；创建服务器时，把 <code>.pub</code> 文件的内容粘贴到服务商的控制台里。</li>
+<li>除了 SSH 之外，不需要开放任何入站端口。节点的 RPC（9151）、ops（9153）和 admin（9155）端口都只监听 localhost。</li>
+</ul>
+
+<h2 id="wallets">3. 安装 CLI 并创建钱包</h2>
+<p>先安装 Node.js，再安装 GenLayer CLI（当前的安装命令请看 <a href="https://docs.genlayer.com">GenLayer 文档</a>）。然后运行：</p>
+<pre><code>genlayer account create --name owner
+genlayer account create --name operator
+genlayer account list</code></pre>
+<div class="card warn"><b>没有助记词。</b>CLI 钱包就是一个加密的 keystore 文件加上它的密码。丢了其中任何一个，钱包就没了。把 <code>~/.genlayer/keystores/</code> 和密码复制到一个安全且<i>不在</i>这台服务器上的地方，并且每个密码都要和它对应的 keystore 分开存放。</div>
+<p>给 Owner 钱包充入测试网 GEN。要成为活跃验证者，你需要 <b>42,000 GEN</b> 的自质押，另外还要留一点作为 gas。</p>
+
+<h2 id="join">4. 注册为验证者</h2>
+<pre><code>genlayer staking validator-join \
+  --amount 42000gen \
+  --operator &lt;OPERATOR_ADDRESS&gt; \
+  --account owner \
+  --network testnet-clarke</code></pre>
+<p>记下它输出的<b>验证者钱包</b>地址，之后的每一步都要用到它。如果你用少于 42,000 GEN 的金额注册（CLI 会要求加 <code>--force</code>），之后可以用 <code>genlayer staking validator-deposit</code> 补足，但在达到最低要求之前，你不会成为活跃验证者。</p>
+
+<h2 id="install">5. 安装节点</h2>
+<p>你可以按照官方的手动步骤操作，也可以使用开源的 <a href="https://github.com/yoyoblair333-wq/clarke-validator-kit">clarke-validator-kit</a>，它已经包含了下面提到的所有修复：</p>
+<pre><code>git clone https://github.com/yoyoblair333-wq/clarke-validator-kit.git
+cd clarke-validator-kit
+sudo bash install.sh &lt;VALIDATOR_WALLET&gt; &lt;OPERATOR_ADDRESS&gt;</code></pre>
+<p>它会做这些事，让你清楚自己的服务器上发生了什么：</p>
+<ol>
+<li>安装 Docker、<code>python3-yaml</code> 和 <b><code>patchelf</code></b>。没有 patchelf，GenVM 的安装步骤无法完成，而 Ubuntu 云镜像默认不带它。</li>
+<li>添加 16 GB 的 swap，并配置只放行 SSH 的防火墙。</li>
+<li>下载节点发行包，先<b>校验它的 SHA256</b>，再解压到 <code>/opt/genlayer/v0.6.1</code>，然后让 <code>/opt/genlayer/current</code> 指向它。</li>
+<li><b>在真实的带版本号的目录里</b>运行 GenVM 的 <code>setup.py</code>，而不是通过 <code>current</code> 符号链接运行。通过符号链接运行，正是 “interpreter path is stale” 崩溃的原因。</li>
+<li>写入 Clarke 的 <code>config.yaml</code>：chain ID 4221、共识地址、协议清单（protocol manifest），以及 <code>rollup.provider: conduit</code>。</li>
+<li>启动 GenVM 的 webdriver（无头 Chrome）容器，并安装一个 systemd 服务，让节点开机自启、崩溃后自动重启。</li>
+</ol>
+
+<h2 id="keys">6. 添加 RPC 密钥、LLM 密钥和密码</h2>
+<p>节点需要三项机密信息。每个辅助脚本都会隐藏你的输入，并写入 <code>/opt/genlayer/node.env</code>（仅 root 可读，权限 600）：</p>
+<pre><code>bash /root/setkey.sh         # Conduit RPC key (app.conduit.xyz → Nodes)
+bash /root/setllm.sh         # LLM provider key, e.g. OpenRouter
+bash /root/setnodepass.sh    # password for the node's own keystore
+bash /root/import-operator.sh /root/.genlayer/keystores/operator.json</code></pre>
+<p class="meta">上面的注释依次是：Conduit RPC 密钥；LLM 服务商密钥（例如 OpenRouter）；节点自身 keystore 的密码；最后一行导入 Operator 的 keystore。</p>
+<div class="card note"><b>为什么需要 Conduit 密钥？</b>CLI 不用密钥也能通过普通 HTTP 访问 Clarke，但节点的 WebSocket 连接没有密钥就会收到 <code>401 Unauthorized</code>。很多人会在这里踩坑，因为“CLI 能用”会让人以为 RPC 没问题。</div>
+<div class="card note"><b>为什么需要 LLM 密钥？</b>Intelligent Contract 会让验证者运行 LLM 提示词并读取网页。你的节点用这个密钥处理提示词，用 webdriver 容器访问网页。</div>
+
+<h2 id="start">7. 启动节点并查看日志</h2>
+<pre><code>systemctl start genlayer-node
+journalctl -u genlayer-node -f</code></pre>
+<p>正常启动时，你会先看到 GenVM 在预编译（第一次可能要几分钟），然后出现类似 <code>all metrics collectors started successfully mode=validator network=clarke</code> 的日志。用下面的命令查看链上记录的你的状态：</p>
+<pre><code>genlayer staking validator-info &lt;VALIDATOR_WALLET&gt; --network testnet-clarke
+genlayer staking epoch-info --network testnet-clarke</code></pre>
+
+<h2 id="selfheal">8. 让节点自动恢复</h2>
+<p>我们发现有一种故障 systemd 抓不到：webdriver 容器里的无头 Chrome 可能会卡死。Docker 会把容器标记为 <i>unhealthy</i>，但永远不会重启它，因为 <code>restart: unless-stopped</code> 只在容器退出时才起作用。这时所有东西看起来都“在运行”，合约却一直报 <code>WEBDRIVER_UNAVAILABLE</code>。在我们的一台服务器上，这种情况持续了大约 46 小时才被发现。</p>
+<p>解决办法是用一个每五分钟运行一次的 cron 看门狗：只要容器 unhealthy 或不存在，就重启它。这个工具包会把它安装为 <code>/root/webdriver-watchdog.sh</code>。</p>
+
+<h2 id="alerts">9. 接收手机告警</h2>
+<p>安装免费的 <a href="https://ntfy.sh">ntfy</a> 应用，订阅一个很长的随机主题名，然后在服务器上运行（把 your-long-random-topic 换成你的主题名）：</p>
+<pre><code>echo your-long-random-topic &gt; /root/.ntfy_topic</code></pre>
+<p>监控脚本每 5 分钟运行一次。当节点<b>宕机</b>、<b>停滞</b>（15 分钟没有日志输出）或<b>恢复</b>时，它会推送告警；当你的自质押达到 42,000 GEN 时，还会推送一次告警。</p>
+
+<h2 id="identity">10. 发布验证者身份信息</h2>
+<p>在你发布资料之前，委托人和仪表盘只能看到一个地址。Owner 钱包一次调用就能设置好（把引号里的内容换成你自己的）：</p>
+<pre><code>genlayer staking set-identity &lt;VALIDATOR_WALLET&gt; \
+  --moniker "Your Name" \
+  --logo-uri "https://…/logo.jpg" \
+  --website "https://…" \
+  --description "What you offer delegators" \
+  --account owner --network testnet-clarke</code></pre>
+<div class="card warn"><b>它会替换整个资料。</b>你没有传入的字段都会被清空，所以每次都要传入所有你想保留的字段。</div>
+
+<h2 id="delegation">11. 委托是怎么运作的</h2>
+<ul>
+<li>任何人都可以向验证者钱包委托 <b>42 GEN 或更多</b>。委托是非托管的：GEN 通过质押合约进入验证者的质押，委托人之后可以退出。</li>
+<li>委托人附带 GEN 调用 <code>delegatorJoin(validator)</code> 加入，调用 <code>delegatorExit(validator, shares)</code> 退出，等提取的 GEN 可以领取后，再调用 <code>delegatorClaim(delegator, validator)</code> 领取。</li>
+<li>我们的<a href="stake.html">质押页面</a>为 MetaMask 用户封装了这些调用。它会添加 Clarke 网络、显示你的持仓，并处理提取和领取。</li>
+</ul>
+
+<h2 id="errors">12. 你很可能会遇到的错误</h2>
+<table>
+<tr><th>你看到的</th><th>原因</th><th>解决办法</th></tr>
+<tr><td><code>genvm interpreter path is stale</code></td><td>GenVM 安装是通过 <code>current</code> 符号链接运行的</td><td>在 <code>/opt/genlayer/v0.6.1</code> 里重新运行 <code>setup.py</code>，然后重启节点</td></tr>
+<tr><td><code>patchelf is not on PATH</code></td><td>缺少软件包</td><td><code>apt-get install -y patchelf</code>，然后重新运行安装步骤</td></tr>
+<tr><td>RPC 返回 <code>401 Unauthorized</code></td><td>WebSocket 连接没有 Conduit 密钥</td><td><code>rollup.provider: conduit</code>，并把你的密钥写入 <code>node.env</code></td></tr>
+<tr><td><code>WEBDRIVER_UNAVAILABLE</code> / GenVM internal error</td><td>无头 Chrome 卡死</td><td><code>docker restart genlayer-node-webdriver</code>，并安装看门狗</td></tr>
+<tr><td><code>validator-deposit</code> 没有任何反应</td><td>Owner keystore 处于锁定状态，且没有交互式密码提示</td><td>从一个仅 root 可读的文件传入 <code>--password "$(cat /root/owner-password.txt)"</code></td></tr>
+<tr><td>从 Windows PowerShell 发送的命令被改乱</td><td>PowerShell 会去掉内层引号，并在 <code>|</code> 处拆分命令</td><td>用单引号包住远程命令，或者用 <code>scp</code> 传一个脚本过去，再用 <code>bash</code> 运行</td></tr>
+</table>
+<p>更多细节见工具包的 <a href="https://github.com/yoyoblair333-wq/clarke-validator-kit/blob/main/docs/TROUBLESHOOTING.md">TROUBLESHOOTING.md</a> 和<a href="https://github.com/yoyoblair333-wq/clarke-validator-kit/blob/main/docs/OPERATIONS.md">运维手册</a>（英文）。</p>
+
+<h2 id="access">13. 登录你的服务器</h2>
+<p>这些问题最常出现在重建服务器之后，或者从 Windows 连接的时候。</p>
+<h3>SSH 提示 “REMOTE HOST IDENTIFICATION HAS CHANGED”</h3>
+<p>重建服务器后出现这个提示是正常的，因为服务器现在有了新的主机密钥。删除旧的指纹，然后重新连接：</p>
+<pre><code>ssh-keygen -R &lt;SERVER_IP&gt;</code></pre>
+<h3>Windows 提示你的密钥是 “UNPROTECTED PRIVATE KEY FILE”</h3>
+<p>把密钥文件的权限限制为只有你自己的用户能访问。在 PowerShell 中运行：</p>
+<pre><code>icacls &lt;path-to-key&gt; /inheritance:r
+icacls &lt;path-to-key&gt; /grant:r "$($env:USERNAME):(R)"</code></pre>
+<h3>完全无法通过 SSH 登录</h3>
+<p>使用服务商的网页控制台（Hetzner：project → server → Console）。它不需要密钥就能以 root 身份登录。登录后，把新的公钥添加到 <code>/root/.ssh/authorized_keys</code>。Hetzner 的控制台通常不支持粘贴，所以要慢慢输入。</p>
+<h3>从 Windows PowerShell 发送的命令出错</h3>
+<p>用<b>单引号</b>包住远程命令，这样 PowerShell 就不会在你的电脑上展开 <code>$(...)</code>。即便如此，PowerShell 仍可能去掉内层的双引号，并在 <code>|</code> 处拆分命令。稍微复杂一点的操作，最好用 <code>scp</code> 把脚本传到服务器上，再用 <code>bash</code> 运行。</p>
+
+<h2 id="errors-detail">14. 常见错误：逐步排查</h2>
+<p>第 12 节表格的详细版本。</p>
+<h3>节点一启动就退出：“genvm interpreter path is stale”</h3>
+<pre><code>ERR Failed to execute root command error="start lifecycle: starting manager process:
+genvm interpreter path is stale (PT_INTERP=/lib/ld-musl-x86_64.so.1 does not exist -
+was the genvm tree moved after setup?); re-run the genvm setup in the final install directory"</code></pre>
+<p><b>原因：</b>GenVM 的 <code>setup.py</code> 会修改它的二进制文件，让它们指向自带的 musl 加载器。如果你通过 <code>/opt/genlayer/current</code> 符号链接运行安装，或者在文件移到最终目录之前就运行，修改后的路径就会和文件的实际位置对不上。</p>
+<p><b>解决办法：</b>在真实的带版本号的目录里运行安装：</p>
+<pre><code>cd /opt/genlayer/v0.6.1
+python3 /opt/genlayer/v0.6.1/opt/genvm/current/bin/setup.py
+systemctl restart genlayer-node</code></pre>
+<p>如果安装本身报 <code>patchelf is not on PATH</code>，先运行 <code>apt-get install -y patchelf</code>。Ubuntu 云镜像默认不带它。</p>
+<h3>合约报错 “GenVM internal error”</h3>
+<p>通常是下面三种情况之一：</p>
+<ol>
+<li><b>没有 LLM 服务商密钥。</b>在 <code>node.env</code> 里至少添加一个密钥（OpenRouter、Heurist、Comput3、Chutes…），然后重启节点。</li>
+<li><b>webdriver 容器卡死</b>（日志里出现 <code>WEBDRIVER_UNAVAILABLE</code>）。现在就运行 <code>docker restart genlayer-node-webdriver</code>，并安装第 8 节提到的看门狗，防止再次发生。</li>
+<li><b>升级后 GenVM 路径过期。</b>见上一个错误。</li>
+</ol>
+<h3>节点从链 RPC 收到 <code>401 Unauthorized</code></h3>
+<p>即使 CLI 不用密钥也能工作，节点的 WebSocket 连接仍然需要你自己的 Conduit API 密钥。在 app.conduit.xyz → Nodes → Create API key 创建一个密钥。在 <code>config.yaml</code> 中设置 <code>rollup.provider: conduit</code>，然后把密钥写入 <code>node.env</code>，变量名为 <code>GENLAYERNODE_ROLLUP_GENLAYERCHAINRPCKEY</code>（辅助脚本 <code>setkey.sh</code> 会帮你完成）。然后重启节点。</p>
+<h3><code>validator-deposit</code> 没有反应，或卡在密码提示</h3>
+<p>在某些终端里，keystore 的密码提示永远无法接收输入。用 <code>--password</code> 传入密码，并从一个仅 root 可读的文件读取，这样密码不会出现在屏幕上，也不会留在 shell 历史记录里：</p>
+<pre><code>genlayer staking validator-deposit &lt;VALIDATOR_WALLET&gt; --amount 42000gen \
+  --account owner --network testnet-clarke --password "$(cat /root/owner-password.txt)"</code></pre>
+<p>转到 Owner 钱包的 GEN 只是余额，要像这样存入后才算质押。在 Owner 钱包里留大约 10 GEN 用作手续费。</p>
+<p>完整说明见工具包的 <a href="https://github.com/yoyoblair333-wq/clarke-validator-kit/blob/main/docs/TROUBLESHOOTING.md">TROUBLESHOOTING.md</a> 和 <a href="https://github.com/yoyoblair333-wq/clarke-validator-kit/blob/main/docs/FAQ.md">FAQ.md</a>（英文）。</p>
+<footer>ForeignRiches Capital · GenLayer Clarke testnet validators · open source: <a href="https://github.com/yoyoblair333-wq/clarke-validator-kit">clarke-validator-kit</a> · <a href="https://github.com/yoyoblair333-wq/clarke-network-dashboard">dashboard source</a></footer>
+</div></body></html>

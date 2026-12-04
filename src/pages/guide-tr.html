@@ -1,0 +1,174 @@
+<!--TITLE: Sıfırdan GenLayer Clarke validatörü çalıştırmak: saha rehberi-->
+<!--DESC: Yeni bir Ubuntu sunucusunda GenLayer Clarke testnet validatörü kurmak için adım adım rehber: cüzdanlar, kayıt, node kurulumu, anahtarlar, izleme, kimlik ve delegasyon.-->
+<!--LANG: tr-->
+<!--LANGSWITCH-->
+<div class="card note i18n-note"><b>Çeviri hakkında:</b> Bu sayfa <a href="guide.html">İngilizce saha rehberinden</a> (commit aff5921, 2026-12-02) çevrilmiştir; 13. ve 14. bölümler clarke-validator-kit'in TROUBLESHOOTING.md (0732be1) ve FAQ.md (2e400e6) dosyalarından alınmıştır, 2026-12-02. Çeviri yapay zekâ (Claude) desteğiyle yapıldı ve <b>henüz anadili Türkçe olan biri tarafından gözden geçirilmedi</b>; bir fark varsa İngilizce sürüm esastır. Tüm komutlar, yollar, adresler ve sayılar İngilizce sürümle birebir aynıdır. Sayılar İngilizce biçimde yazılmıştır: 42,000 = kırk iki bin (ondalıklı 42 değil). Çeviri hatalarını <a href="https://github.com/yoyoblair333-wq/clarke-network-dashboard/issues">GitHub</a> üzerinden bildirebilirsiniz.</div>
+<h1>Sıfırdan GenLayer Clarke validatörü çalıştırmak</h1>
+<p class="lede">Bu saha rehberi, Aralık 2026'da Hetzner Cloud üzerinde iki Clarke validatörünü devreye alırken yazıldı. Buradaki her adım gerçekten çalıştırıldı ve her hata kutusu bizzat karşılaştığımız bir hatadır.</p>
+<p class="meta">Yazan: 3books (ForeignRiches Capital) · Clarke testnet, chain ID 4221 · node v0.6.1</p>
+
+<div class="card note"><b>Kimler için:</b> terminale komut yapıştırmakta rahatsınız ama hiç validatör çalıştırmadınız. Yaklaşık bir saatlik uygulamalı çalışma; sonrasında node kendi kendine senkronize olur.</div>
+
+<div class="toc">
+<ol>
+<li><a href="#concepts">Karşılaşacağınız dört adres</a></li>
+<li><a href="#server">Bir sunucu edinin</a></li>
+<li><a href="#wallets">CLI'yı kurun ve cüzdanları oluşturun</a></li>
+<li><a href="#join">Validatör olarak kaydolun</a></li>
+<li><a href="#install">Node'u kurun</a></li>
+<li><a href="#keys">RPC anahtarını, LLM anahtarını ve parolaları ekleyin</a></li>
+<li><a href="#start">Başlatın ve logları okuyun</a></li>
+<li><a href="#selfheal">Kendi kendini onaran hale getirin</a></li>
+<li><a href="#alerts">Telefona uyarı alın</a></li>
+<li><a href="#identity">Validatör kimliğinizi yayınlayın</a></li>
+<li><a href="#delegation">Delegasyon nasıl çalışır</a></li>
+<li><a href="#errors">Büyük ihtimalle karşılaşacağınız hatalar</a></li>
+<li><a href="#access">Sunucunuza erişmek</a></li>
+<li><a href="#errors-detail">Sık görülen hatalar, adım adım</a></li>
+</ol>
+</div>
+
+<h2 id="concepts">1. Karşılaşacağınız dört adres</h2>
+<p>Clarke, stake'in sahibi ile blokları imzalayanı birbirinden ayırır. Bunu en baştan oturtmak, ileride çok kafa karışıklığını önler.</p>
+<table>
+<tr><th>Adres</th><th>Nedir</th><th>Nerede durur</th></tr>
+<tr><td><b>Owner (sahip)</b></td><td>Para cüzdanınız. Stake'i öder ve validatörü kontrol eder: yatırma, çekme, kimlik ve Operator'ı değiştirme.</td><td>Çevrimdışı ya da kontrolünüzdeki bir sunucuda tutun. Mümkünse asla node'un kendisinde tutmayın.</td></tr>
+<tr><td><b>Operator (operatör)</b></td><td>Node'un konsensüs işlerini imzalamak için kullandığı sıcak anahtar (hot key). Stake tutmaz.</td><td>Node'un keystore'una içe aktarılır.</td></tr>
+<tr><td><b>Validatör cüzdanı (validator wallet)</b></td><td>Kayıt olduğunuzda oluşturulan bir kontrat. Stake'iniz burada durur ve herkesin (dashboard'lar, delegatörler) gördüğü adres budur.</td><td>Zincir üzerinde. Adresini join işleminden alırsınız.</td></tr>
+<tr><td><b>Staking kontratı</b></td><td>Ağın Clarke'taki staking kontratı: <code>0x711d111510Af2Bb35c3929b709677a1E9f8ffce2</code>.</td><td>Zincir üzerinde.</td></tr>
+</table>
+
+<h2 id="server">2. Bir sunucu edinin</h2>
+<ul>
+<li>Ubuntu 22.04 veya 24.04, <b>en az 8 vCPU ve 16 GB RAM</b>, root olarak oturum açılmış. Biz Hetzner Cloud kullandık.</li>
+<li>SSH anahtarıyla giriş kullanın. Windows'ta <code>ssh-keygen</code> PowerShell'de çalışır; sunucuyu oluştururken <code>.pub</code> dosyasının içeriğini sağlayıcının paneline yapıştırırsınız.</li>
+<li>SSH dışında hiçbir gelen port açık olmak zorunda değil. Node'un RPC (9151), ops (9153) ve admin (9155) portları yalnızca localhost'ta kalır.</li>
+</ul>
+
+<h2 id="wallets">3. CLI'yı kurun ve cüzdanları oluşturun</h2>
+<p>Node.js'i, ardından GenLayer CLI'yı kurun (güncel kurulum komutu için <a href="https://docs.genlayer.com">GenLayer dokümantasyonuna</a> bakın). Sonra:</p>
+<pre><code>genlayer account create --name owner
+genlayer account create --name operator
+genlayer account list</code></pre>
+<div class="card warn"><b>Seed phrase (kurtarma kelimeleri) yoktur.</b> CLI cüzdanı, şifrelenmiş bir keystore dosyası ve onun parolasından ibarettir. Birini kaybederseniz cüzdan gider. <code>~/.genlayer/keystores/</code> klasörünü ve parolaları sunucu <i>olmayan</i> güvenli bir yere kopyalayın ve her parolayı kendi keystore'undan farklı bir yerde saklayın.</div>
+<p>Owner cüzdanına testnet GEN yükleyin. Aktif olmak için <b>42,000 GEN</b> öz stake (self-stake) gerekir, artı gas için biraz.</p>
+
+<h2 id="join">4. Validatör olarak kaydolun</h2>
+<pre><code>genlayer staking validator-join \
+  --amount 42000gen \
+  --operator &lt;OPERATOR_ADDRESS&gt; \
+  --account owner \
+  --network testnet-clarke</code></pre>
+<p>Komutun yazdırdığı <b>validatör cüzdanı</b> adresini not edin. Bundan sonraki her adım bu adresi kullanır. 42,000 GEN'den az bir miktarla kaydolursanız (CLI <code>--force</code> ister), daha sonra <code>genlayer staking validator-deposit</code> ile tamamlayabilirsiniz, ancak minimuma ulaşana kadar aktif olmazsınız.</p>
+
+<h2 id="install">5. Node'u kurun</h2>
+<p>Resmî manuel adımları izleyebilir ya da aşağıdaki tüm düzeltmeleri içeren açık kaynaklı <a href="https://github.com/yoyoblair333-wq/clarke-validator-kit">clarke-validator-kit</a>'i kullanabilirsiniz:</p>
+<pre><code>git clone https://github.com/yoyoblair333-wq/clarke-validator-kit.git
+cd clarke-validator-kit
+sudo bash install.sh &lt;VALIDATOR_WALLET&gt; &lt;OPERATOR_ADDRESS&gt;</code></pre>
+<p>Sunucunuzda neler olduğunu bilmeniz için yaptıkları:</p>
+<ol>
+<li>Docker, <code>python3-yaml</code> ve <b><code>patchelf</code></b> paketlerini kurar. GenVM kurulumu patchelf olmadan tamamlanamaz ve Ubuntu bulut imajlarında bu paket yoktur.</li>
+<li>16 GB swap ve yalnızca SSH'a izin veren bir güvenlik duvarı ekler.</li>
+<li>Node sürümünü indirir ve <code>/opt/genlayer/v0.6.1</code> içine açmadan önce <b>SHA256 değerini doğrular</b>, ardından <code>/opt/genlayer/current</code> bağlantısını bu klasöre yönlendirir.</li>
+<li>GenVM'in <code>setup.py</code> betiğini <code>current</code> sembolik bağlantısı üzerinden değil, <b>gerçek sürüm klasöründen</b> çalıştırır. Sembolik bağlantı üzerinden çalıştırmak, "interpreter path is stale" çökmesinin sebebidir.</li>
+<li>Clarke için <code>config.yaml</code> dosyasını yazar: chain ID 4221, konsensüs adresi, protokol manifestosu (protocol manifest) ve <code>rollup.provider: conduit</code>.</li>
+<li>GenVM webdriver (headless Chrome) konteynerini başlatır ve açılışta başlayan, çökünce yeniden başlayan bir systemd servisi kurar.</li>
+</ol>
+
+<h2 id="keys">6. RPC anahtarını, LLM anahtarını ve parolaları ekleyin</h2>
+<p>Node'un üç gizli bilgiye ihtiyacı var. Her yardımcı betik yazdıklarınızı gizler ve <code>/opt/genlayer/node.env</code> dosyasına yazar (yalnızca root, izin 600):</p>
+<pre><code>bash /root/setkey.sh         # Conduit RPC key (app.conduit.xyz → Nodes)
+bash /root/setllm.sh         # LLM provider key, e.g. OpenRouter
+bash /root/setnodepass.sh    # password for the node's own keystore
+bash /root/import-operator.sh /root/.genlayer/keystores/operator.json</code></pre>
+<p class="meta">Yukarıdaki açıklamalar sırasıyla: Conduit RPC anahtarı; LLM sağlayıcı anahtarı (ör. OpenRouter); node'un kendi keystore'unun parolası; son satır Operator keystore'unu içe aktarır.</p>
+<div class="card note"><b>Neden Conduit anahtarı?</b> CLI, Clarke ile anahtar olmadan düz HTTP üzerinden konuşur; ama node'un WebSocket bağlantısı anahtar olmadan <code>401 Unauthorized</code> alır. Pek çok kişi burada takılır, çünkü "CLI çalışıyor" olması RPC'nin sorunsuz olduğu izlenimini verir.</div>
+<div class="card note"><b>Neden LLM anahtarı?</b> Intelligent Contract'lar validatörlerden LLM istemleri (prompt) çalıştırmalarını ve web'i okumalarını ister. Node'unuz istemler için bu anahtarı, web için webdriver konteynerini kullanır.</div>
+
+<h2 id="start">7. Başlatın ve logları okuyun</h2>
+<pre><code>systemctl start genlayer-node
+journalctl -u genlayer-node -f</code></pre>
+<p>Sağlıklı bir başlangıçta önce GenVM'in ön derleme yaptığını görürsünüz (ilk seferde birkaç dakika sürebilir), ardından <code>all metrics collectors started successfully mode=validator network=clarke</code> gibi satırlar gelir. Zincirin sizi nasıl gördüğünü şununla kontrol edin:</p>
+<pre><code>genlayer staking validator-info &lt;VALIDATOR_WALLET&gt; --network testnet-clarke
+genlayer staking epoch-info --network testnet-clarke</code></pre>
+
+<h2 id="selfheal">8. Kendi kendini onaran hale getirin</h2>
+<p>systemd'nin yakalamadığı bir arıza bulduk. Webdriver konteynerinin içindeki headless Chrome takılıp kalabiliyor. Docker konteyneri <i>unhealthy</i> olarak işaretliyor ama asla yeniden başlatmıyor, çünkü <code>restart: unless-stopped</code> yalnızca konteyner kapandığında devreye girer. Bu durumda her şey "çalışıyor" görünürken kontratlar <code>WEBDRIVER_UNAVAILABLE</code> hatasıyla başarısız olur. Sunucularımızdan birinde bu durum biz fark edene kadar yaklaşık 46 saat sürdü.</p>
+<p>Çözüm, konteyner unhealthy olduğunda ya da hiç bulunmadığında onu yeniden başlatan, beş dakikada bir çalışan bir cron watchdog'udur. Kit bunu <code>/root/webdriver-watchdog.sh</code> olarak kurar.</p>
+
+<h2 id="alerts">9. Telefona uyarı alın</h2>
+<p>Ücretsiz <a href="https://ntfy.sh">ntfy</a> uygulamasını kurun, uzun ve rastgele bir konu (topic) adına abone olun, ardından sunucuda şunu çalıştırın (your-long-random-topic yerine kendi konu adınızı yazın):</p>
+<pre><code>echo your-long-random-topic &gt; /root/.ntfy_topic</code></pre>
+<p>İzleyici her 5 dakikada bir çalışır ve node <b>çöktüğünde</b>, <b>takıldığında</b> (15 dakika boyunca log çıktısı yoksa) veya <b>toparlandığında</b> bildirim gönderir; ayrıca öz stake'iniz 42,000 GEN'e ulaştığında bir kez bildirim gönderir.</p>
+
+<h2 id="identity">10. Validatör kimliğinizi yayınlayın</h2>
+<p>Siz bir profil yayınlayana kadar delegatörler ve dashboard'lar yalnızca bir adres görür. Owner cüzdanı bunu tek bir çağrıyla ayarlar (tırnak içindeki değerleri kendi bilgilerinizle değiştirin):</p>
+<pre><code>genlayer staking set-identity &lt;VALIDATOR_WALLET&gt; \
+  --moniker "Your Name" \
+  --logo-uri "https://…/logo.jpg" \
+  --website "https://…" \
+  --description "What you offer delegators" \
+  --account owner --network testnet-clarke</code></pre>
+<div class="card warn"><b>Bu komut profilin tamamını değiştirir.</b> Belirtmediğiniz her alan silinir; bu yüzden korumak istediğiniz tüm alanları her seferinde verin.</div>
+
+<h2 id="delegation">11. Delegasyon nasıl çalışır</h2>
+<ul>
+<li>Herkes bir validatör cüzdanına <b>42 GEN veya daha fazla</b> delege edebilir. Delegasyon gözetimsizdir (non-custodial): GEN, staking kontratı aracılığıyla validatörün stake'ine girer ve delegatör daha sonra çıkabilir.</li>
+<li>Delegatörler katılmak için GEN ekleyerek <code>delegatorJoin(validator)</code>, ayrılmak için <code>delegatorExit(validator, shares)</code>, çekilen GEN talep edilebilir hale geldiğinde de onu almak için <code>delegatorClaim(delegator, validator)</code> çağırır.</li>
+<li><a href="stake.html">Staking sayfamız</a> bu çağrıları MetaMask kullanıcıları için hazır hale getirir. Clarke ağını ekler, pozisyonlarınızı gösterir ve çekme/talep işlemlerini yürütür.</li>
+</ul>
+
+<h2 id="errors">12. Büyük ihtimalle karşılaşacağınız hatalar</h2>
+<table>
+<tr><th>Gördüğünüz</th><th>Sebep</th><th>Çözüm</th></tr>
+<tr><td><code>genvm interpreter path is stale</code></td><td>GenVM kurulumu <code>current</code> sembolik bağlantısı üzerinden çalıştırılmış</td><td><code>setup.py</code> betiğini <code>/opt/genlayer/v0.6.1</code> içinden yeniden çalıştırın, sonra node'u yeniden başlatın</td></tr>
+<tr><td><code>patchelf is not on PATH</code></td><td>Eksik paket</td><td><code>apt-get install -y patchelf</code>, sonra kurulumu yeniden çalıştırın</td></tr>
+<tr><td>RPC'den <code>401 Unauthorized</code></td><td>WebSocket için Conduit anahtarı yok</td><td><code>rollup.provider: conduit</code> ve <code>node.env</code> içinde anahtarınız</td></tr>
+<tr><td><code>WEBDRIVER_UNAVAILABLE</code> / GenVM internal error</td><td>Headless Chrome takılmış</td><td><code>docker restart genlayer-node-webdriver</code>, ve watchdog'u kurun</td></tr>
+<tr><td><code>validator-deposit</code> sessizce hiçbir şey yapmıyor</td><td>Owner keystore'u kilitli ve etkileşimli parola istemi yok</td><td><code>--password "$(cat /root/owner-password.txt)"</code> seçeneğini yalnızca root'un okuyabildiği bir dosyadan verin</td></tr>
+<tr><td>Windows PowerShell'den gönderilen komutlar bozuluyor</td><td>PowerShell içteki tırnakları siler ve komutu <code>|</code> karakterinden böler</td><td>Uzak komutu tek tırnak içine alın ya da <code>scp</code> ile bir betik gönderip <code>bash</code> ile çalıştırın</td></tr>
+</table>
+<p>Daha fazla ayrıntı kitin <a href="https://github.com/yoyoblair333-wq/clarke-validator-kit/blob/main/docs/TROUBLESHOOTING.md">TROUBLESHOOTING.md</a> dosyasında ve <a href="https://github.com/yoyoblair333-wq/clarke-validator-kit/blob/main/docs/OPERATIONS.md">operasyon el kitabında</a> (İngilizce).</p>
+
+<h2 id="access">13. Sunucunuza erişmek</h2>
+<p>Bu sorunlar en çok sunucuyu yeniden kurduktan hemen sonra ya da Windows'tan bağlanırken çıkar.</p>
+<h3>SSH "REMOTE HOST IDENTIFICATION HAS CHANGED" diyor</h3>
+<p>Sunucuyu yeniden kurduktan sonra bu beklenen bir durumdur, çünkü sunucunun artık yeni bir host anahtarı vardır. Eski parmak izini (fingerprint) silin ve yeniden bağlanın:</p>
+<pre><code>ssh-keygen -R &lt;SERVER_IP&gt;</code></pre>
+<h3>Windows anahtarınız için "UNPROTECTED PRIVATE KEY FILE" diyor</h3>
+<p>Anahtar dosyasına erişimi yalnızca kendi kullanıcınızla sınırlayın. PowerShell'de:</p>
+<pre><code>icacls &lt;path-to-key&gt; /inheritance:r
+icacls &lt;path-to-key&gt; /grant:r "$($env:USERNAME):(R)"</code></pre>
+<h3>SSH'a hiç giremiyorsunuz</h3>
+<p>Sağlayıcınızın web konsolunu kullanın (Hetzner: project → server → Console). Sizi anahtar olmadan root olarak içeri alır. Oradan <code>/root/.ssh/authorized_keys</code> dosyasına yeni bir açık anahtar (public key) ekleyin. Hetzner konsolu genellikle yapıştırmayı desteklemez, bu yüzden yavaşça yazın.</p>
+<h3>Windows PowerShell'den gönderilen komutlar bozuluyor</h3>
+<p>PowerShell'in <code>$(...)</code> ifadesini kendi bilgisayarınızda açmaması için uzak komutu <b>tek tırnak</b> içine alın. Buna rağmen PowerShell içteki çift tırnakları silebilir ve komutu <code>|</code> karakterinden bölebilir. Basit olmayan her iş için <code>scp</code> ile sunucuya bir betik gönderin ve onu <code>bash</code> ile çalıştırın.</p>
+
+<h2 id="errors-detail">14. Sık görülen hatalar, adım adım</h2>
+<p>12. bölümdeki tablonun daha ayrıntılı hali.</p>
+<h3>Node hemen kapanıyor: "genvm interpreter path is stale"</h3>
+<pre><code>ERR Failed to execute root command error="start lifecycle: starting manager process:
+genvm interpreter path is stale (PT_INTERP=/lib/ld-musl-x86_64.so.1 does not exist -
+was the genvm tree moved after setup?); re-run the genvm setup in the final install directory"</code></pre>
+<p><b>Sebep:</b> GenVM'in <code>setup.py</code> betiği, ikili dosyalarını paketle gelen musl yükleyicisini gösterecek şekilde yamalar. Kurulumu <code>/opt/genlayer/current</code> sembolik bağlantısı üzerinden ya da dosyalar son klasörlerine taşınmadan önce çalıştırırsanız, yamalanan yol dosyaların gerçek konumuyla eşleşmez.</p>
+<p><b>Çözüm:</b> kurulumu gerçek sürüm klasöründen çalıştırın:</p>
+<pre><code>cd /opt/genlayer/v0.6.1
+python3 /opt/genlayer/v0.6.1/opt/genvm/current/bin/setup.py
+systemctl restart genlayer-node</code></pre>
+<p>Kurulumun kendisi <code>patchelf is not on PATH</code> hatası verirse önce <code>apt-get install -y patchelf</code> çalıştırın. Ubuntu bulut imajlarında bu paket yoktur.</p>
+<h3>Kontratlar "GenVM internal error" ile başarısız oluyor</h3>
+<p>Genellikle şu üç sebepten biridir:</p>
+<ol>
+<li><b>LLM sağlayıcı anahtarı yok.</b> <code>node.env</code> dosyasına en az bir anahtar (OpenRouter, Heurist, Comput3, Chutes…) ekleyin ve node'u yeniden başlatın.</li>
+<li><b>Webdriver konteyneri takılmış</b> (loglarda <code>WEBDRIVER_UNAVAILABLE</code>). Hemen <code>docker restart genlayer-node-webdriver</code> çalıştırın ve tekrar olmaması için 8. bölümdeki watchdog'u kurun.</li>
+<li><b>Güncellemeden sonra eskimiş GenVM yolları.</b> Bir önceki hataya bakın.</li>
+</ol>
+<h3>Node zincir RPC'sinden <code>401 Unauthorized</code> alıyor</h3>
+<p>CLI anahtarsız çalışsa bile node'un WebSocket bağlantısı size ait bir Conduit API anahtarına ihtiyaç duyar. app.conduit.xyz → Nodes → Create API key yolundan bir anahtar oluşturun. <code>config.yaml</code> içinde <code>rollup.provider: conduit</code> ayarlayın, ardından anahtarı <code>node.env</code> dosyasına <code>GENLAYERNODE_ROLLUP_GENLAYERCHAINRPCKEY</code> adıyla koyun (<code>setkey.sh</code> yardımcı betiği bunu sizin için yapar). Sonra node'u yeniden başlatın.</p>
+<h3><code>validator-deposit</code> hiçbir şey yapmıyor ya da parola isteminde takılıyor</h3>
+<p>Bazı terminallerde keystore parola istemi hiçbir girişi kabul etmez. Parolayı <code>--password</code> ile, yalnızca root'un okuyabildiği bir dosyadan okuyarak verin; böylece parola ne ekranda ne de shell geçmişinizde görünür:</p>
+<pre><code>genlayer staking validator-deposit &lt;VALIDATOR_WALLET&gt; --amount 42000gen \
+  --account owner --network testnet-clarke --password "$(cat /root/owner-password.txt)"</code></pre>
+<p>Owner cüzdanına gönderilen GEN, bu şekilde yatırılana (deposit) kadar yalnızca bir bakiyedir. Ücretler için Owner cüzdanında yaklaşık 10 GEN bırakın.</p>
+<p>Tüm ayrıntılar: kitin <a href="https://github.com/yoyoblair333-wq/clarke-validator-kit/blob/main/docs/TROUBLESHOOTING.md">TROUBLESHOOTING.md</a> ve <a href="https://github.com/yoyoblair333-wq/clarke-validator-kit/blob/main/docs/FAQ.md">FAQ.md</a> dosyaları (İngilizce).</p>

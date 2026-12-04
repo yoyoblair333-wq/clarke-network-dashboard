@@ -1,0 +1,174 @@
+<!--TITLE: Валидатор GenLayer Clarke с нуля: практическое руководство-->
+<!--DESC: Пошаговое руководство по запуску валидатора тестнета GenLayer Clarke на чистом сервере Ubuntu: кошельки, регистрация, установка ноды, ключи, мониторинг, профиль и делегирование.-->
+<!--LANG: ru-->
+<!--LANGSWITCH-->
+<div class="card note i18n-note"><b>О переводе:</b> эта страница переведена с <a href="guide.html">английской версии руководства</a> (коммит aff5921, 2026-12-02); разделы 13–14 взяты из TROUBLESHOOTING.md (0732be1) и FAQ.md (2e400e6) репозитория clarke-validator-kit, 2026-12-02. Перевод сделан с помощью ИИ (Claude) и <b>ещё не проверен носителем языка</b>; при расхождениях верной считается английская версия. Все команды, пути, адреса и числа совпадают с английской версией символ в символ. Числа записаны в английском формате: 42,000 — это сорок две тысячи (а не 42 с дробной частью). Об ошибках перевода сообщайте на <a href="https://github.com/yoyoblair333-wq/clarke-network-dashboard/issues">GitHub</a>.</div>
+<h1>Валидатор GenLayer Clarke с нуля</h1>
+<p class="lede">Это практическое руководство написано в декабре 2026 года, пока мы запускали два валидатора Clarke на Hetzner Cloud. Каждый шаг здесь выполнялся по-настоящему, и каждая ошибка в выделенных блоках — та, с которой мы действительно столкнулись.</p>
+<p class="meta">Автор: 3books (ForeignRiches Capital) · тестнет Clarke, chain ID 4221 · нода v0.6.1</p>
+
+<div class="card note"><b>Для кого это:</b> вы уверенно вставляете команды в терминал, но ни разу не запускали валидатор. Около часа ручной работы, дальше нода синхронизируется сама.</div>
+
+<div class="toc">
+<ol>
+<li><a href="#concepts">Четыре адреса, с которыми вы будете работать</a></li>
+<li><a href="#server">Арендуйте сервер</a></li>
+<li><a href="#wallets">Установите CLI и создайте кошельки</a></li>
+<li><a href="#join">Зарегистрируйтесь как валидатор</a></li>
+<li><a href="#install">Установите ноду</a></li>
+<li><a href="#keys">Добавьте ключ RPC, ключ LLM и пароли</a></li>
+<li><a href="#start">Запустите ноду и читайте логи</a></li>
+<li><a href="#selfheal">Сделайте ноду самовосстанавливающейся</a></li>
+<li><a href="#alerts">Получайте оповещения на телефон</a></li>
+<li><a href="#identity">Опубликуйте профиль валидатора</a></li>
+<li><a href="#delegation">Как работает делегирование</a></li>
+<li><a href="#errors">Ошибки, которые вы почти наверняка встретите</a></li>
+<li><a href="#access">Как попасть на сервер</a></li>
+<li><a href="#errors-detail">Частые ошибки по шагам</a></li>
+</ol>
+</div>
+
+<h2 id="concepts">1. Четыре адреса, с которыми вы будете работать</h2>
+<p>В Clarke тот, кому принадлежит стейк, и тот, кто подписывает блоки, — это разные адреса. Если разобраться с этим сразу, потом будет гораздо меньше путаницы.</p>
+<table>
+<tr><th>Адрес</th><th>Что это</th><th>Где хранится</th></tr>
+<tr><td><b>Owner (владелец)</b></td><td>Ваш кошелёк с деньгами. Он вносит стейк и управляет валидатором: депозиты, вывод, профиль и смена Operator.</td><td>Держите его офлайн или на сервере, который вы контролируете. Если можно обойтись, никогда не храните его на самой ноде.</td></tr>
+<tr><td><b>Operator (оператор)</b></td><td>«Горячий» ключ, которым нода подписывает работу по консенсусу. Стейка на нём нет.</td><td>Импортируется в keystore ноды.</td></tr>
+<tr><td><b>Кошелёк валидатора (validator wallet)</b></td><td>Контракт, который создаётся при регистрации. Здесь лежит ваш стейк, и именно этот адрес видят все остальные (дашборды, делегаторы).</td><td>В блокчейне. Его адрес вы получаете из транзакции join.</td></tr>
+<tr><td><b>Контракт стейкинга</b></td><td>Контракт стейкинга сети в Clarke: <code>0x711d111510Af2Bb35c3929b709677a1E9f8ffce2</code>.</td><td>В блокчейне.</td></tr>
+</table>
+
+<h2 id="server">2. Арендуйте сервер</h2>
+<ul>
+<li>Ubuntu 22.04 или 24.04, <b>не меньше 8 vCPU и 16 GB RAM</b>, вход под root. Мы использовали Hetzner Cloud.</li>
+<li>Входите по SSH-ключу. В Windows <code>ssh-keygen</code> работает в PowerShell, а содержимое файла <code>.pub</code> вы вставляете в консоль провайдера при создании сервера.</li>
+<li>Кроме SSH, никакие входящие порты открывать не нужно. Порты ноды RPC (9151), ops (9153) и admin (9155) остаются на localhost.</li>
+</ul>
+
+<h2 id="wallets">3. Установите CLI и создайте кошельки</h2>
+<p>Установите Node.js, затем GenLayer CLI (актуальную команду установки смотрите в <a href="https://docs.genlayer.com">документации GenLayer</a>). Затем:</p>
+<pre><code>genlayer account create --name owner
+genlayer account create --name operator
+genlayer account list</code></pre>
+<div class="card warn"><b>Сид-фразы нет.</b> Кошелёк CLI — это зашифрованный keystore-файл плюс пароль к нему. Потеряете что-то одно — кошелька больше нет. Скопируйте <code>~/.genlayer/keystores/</code> и пароли в надёжное место, которое <i>не</i> находится на сервере, и храните каждый пароль отдельно от его keystore.</div>
+<p>Пополните кошелёк Owner тестовыми GEN. Чтобы стать активным, нужно <b>42,000 GEN</b> собственного стейка (self-stake), плюс немного на газ.</p>
+
+<h2 id="join">4. Зарегистрируйтесь как валидатор</h2>
+<pre><code>genlayer staking validator-join \
+  --amount 42000gen \
+  --operator &lt;OPERATOR_ADDRESS&gt; \
+  --account owner \
+  --network testnet-clarke</code></pre>
+<p>Запишите адрес <b>кошелька валидатора</b>, который выведет команда. Он понадобится во всех следующих шагах. Если вы регистрируетесь с суммой меньше 42,000 GEN (CLI попросит <code>--force</code>), позже можно довнести через <code>genlayer staking validator-deposit</code>, но активным вы станете только после достижения минимума.</p>
+
+<h2 id="install">5. Установите ноду</h2>
+<p>Можно пройти официальные ручные шаги, а можно воспользоваться open-source набором <a href="https://github.com/yoyoblair333-wq/clarke-validator-kit">clarke-validator-kit</a>, в который уже встроены все исправления ниже:</p>
+<pre><code>git clone https://github.com/yoyoblair333-wq/clarke-validator-kit.git
+cd clarke-validator-kit
+sudo bash install.sh &lt;VALIDATOR_WALLET&gt; &lt;OPERATOR_ADDRESS&gt;</code></pre>
+<p>Что он делает — чтобы вы понимали, что происходит на вашем сервере:</p>
+<ol>
+<li>Устанавливает Docker, <code>python3-yaml</code> и <b><code>patchelf</code></b>. Без patchelf настройка GenVM не завершится, а в облачных образах Ubuntu его нет.</li>
+<li>Добавляет 16 GB swap и файрвол, пропускающий только SSH.</li>
+<li>Скачивает релиз ноды и <b>проверяет его SHA256</b> перед распаковкой в <code>/opt/genlayer/v0.6.1</code>, затем направляет <code>/opt/genlayer/current</code> на эту папку.</li>
+<li>Запускает <code>setup.py</code> из GenVM <b>из настоящей папки с номером версии</b>, а не через симлинк <code>current</code>. Именно запуск через симлинк вызывает падение «interpreter path is stale».</li>
+<li>Записывает <code>config.yaml</code> для Clarke: chain ID 4221, адрес консенсуса, манифест протокола (protocol manifest) и <code>rollup.provider: conduit</code>.</li>
+<li>Запускает контейнер webdriver для GenVM (headless Chrome) и устанавливает systemd-сервис, который стартует при загрузке и перезапускается после сбоя.</li>
+</ol>
+
+<h2 id="keys">6. Добавьте ключ RPC, ключ LLM и пароли</h2>
+<p>Ноде нужны три секрета. Каждый вспомогательный скрипт скрывает ввод и записывает его в <code>/opt/genlayer/node.env</code> (доступ только root, режим 600):</p>
+<pre><code>bash /root/setkey.sh         # Conduit RPC key (app.conduit.xyz → Nodes)
+bash /root/setllm.sh         # LLM provider key, e.g. OpenRouter
+bash /root/setnodepass.sh    # password for the node's own keystore
+bash /root/import-operator.sh /root/.genlayer/keystores/operator.json</code></pre>
+<p class="meta">Комментарии выше по порядку: ключ RPC от Conduit; ключ провайдера LLM (например, OpenRouter); пароль для собственного keystore ноды; последняя строка импортирует keystore Operator.</p>
+<div class="card note"><b>Зачем ключ Conduit?</b> CLI общается с Clarke по обычному HTTP без ключа, но WebSocket-соединение ноды без ключа получает <code>401 Unauthorized</code>. На этом спотыкаются многие: раз «CLI работает», кажется, что с RPC всё в порядке.</div>
+<div class="card note"><b>Зачем ключ LLM?</b> Intelligent Contract просят валидаторов выполнять LLM-промпты и читать веб. Ваша нода использует этот ключ для промптов, а контейнер webdriver — для веба.</div>
+
+<h2 id="start">7. Запустите ноду и читайте логи</h2>
+<pre><code>systemctl start genlayer-node
+journalctl -u genlayer-node -f</code></pre>
+<p>При нормальном запуске сначала идёт предкомпиляция GenVM (в первый раз это может занять несколько минут), затем появляются строки вроде <code>all metrics collectors started successfully mode=validator network=clarke</code>. Проверить, как вас видит блокчейн, можно так:</p>
+<pre><code>genlayer staking validator-info &lt;VALIDATOR_WALLET&gt; --network testnet-clarke
+genlayer staking epoch-info --network testnet-clarke</code></pre>
+
+<h2 id="selfheal">8. Сделайте ноду самовосстанавливающейся</h2>
+<p>Мы нашли сбой, который systemd не ловит. Headless Chrome внутри контейнера webdriver может зависнуть. Docker помечает контейнер как <i>unhealthy</i>, но никогда его не перезапускает, потому что <code>restart: unless-stopped</code> срабатывает только когда контейнер завершается. Тогда контракты падают с <code>WEBDRIVER_UNAVAILABLE</code>, хотя всё выглядит «работающим». На одном из наших серверов это длилось около 46 часов, прежде чем мы заметили.</p>
+<p>Решение — cron-сторож (watchdog), который запускается каждые пять минут и перезапускает контейнер, если тот unhealthy или отсутствует. Набор устанавливает его как <code>/root/webdriver-watchdog.sh</code>.</p>
+
+<h2 id="alerts">9. Получайте оповещения на телефон</h2>
+<p>Установите бесплатное приложение <a href="https://ntfy.sh">ntfy</a>, подпишитесь на длинное случайное имя топика, затем выполните на сервере (замените your-long-random-topic на имя своего топика):</p>
+<pre><code>echo your-long-random-topic &gt; /root/.ntfy_topic</code></pre>
+<p>Монитор запускается каждые 5 минут и присылает оповещение, когда нода <b>падает</b>, <b>зависает</b> (нет вывода в лог 15 минут) или <b>восстанавливается</b>, плюс одно оповещение, когда ваш собственный стейк достигает 42,000 GEN.</p>
+
+<h2 id="identity">10. Опубликуйте профиль валидатора</h2>
+<p>Пока вы не опубликуете профиль, делегаторы и дашборды видят только адрес. Кошелёк Owner задаёт профиль одним вызовом (замените значения в кавычках на свои):</p>
+<pre><code>genlayer staking set-identity &lt;VALIDATOR_WALLET&gt; \
+  --moniker "Your Name" \
+  --logo-uri "https://…/logo.jpg" \
+  --website "https://…" \
+  --description "What you offer delegators" \
+  --account owner --network testnet-clarke</code></pre>
+<div class="card warn"><b>Команда заменяет весь профиль.</b> Любое поле, которое вы не передали, очищается, поэтому всегда передавайте все поля, которые хотите сохранить.</div>
+
+<h2 id="delegation">11. Как работает делегирование</h2>
+<ul>
+<li>Любой может делегировать кошельку валидатора <b>от 42 GEN</b>. Делегирование некастодиальное: GEN попадают в стейк валидатора через контракт стейкинга, и делегатор может позже выйти.</li>
+<li>Делегаторы вызывают <code>delegatorJoin(validator)</code>, прикрепив GEN, чтобы войти, <code>delegatorExit(validator, shares)</code>, чтобы выйти, и <code>delegatorClaim(delegator, validator)</code>, чтобы забрать выведенные GEN, когда их станет можно получить.</li>
+<li>Наша <a href="stake.html">страница стейкинга</a> оборачивает эти вызовы для пользователей MetaMask. Она добавляет сеть Clarke, показывает ваши позиции и выполняет вывод и получение средств.</li>
+</ul>
+
+<h2 id="errors">12. Ошибки, которые вы почти наверняка встретите</h2>
+<table>
+<tr><th>Что вы видите</th><th>Причина</th><th>Решение</th></tr>
+<tr><td><code>genvm interpreter path is stale</code></td><td>Настройку GenVM запускали через симлинк <code>current</code></td><td>Перезапустите <code>setup.py</code> из <code>/opt/genlayer/v0.6.1</code>, затем перезапустите ноду</td></tr>
+<tr><td><code>patchelf is not on PATH</code></td><td>Не хватает пакета</td><td><code>apt-get install -y patchelf</code>, затем повторите настройку</td></tr>
+<tr><td><code>401 Unauthorized</code> от RPC</td><td>Нет ключа Conduit для WebSocket</td><td><code>rollup.provider: conduit</code> плюс ваш ключ в <code>node.env</code></td></tr>
+<tr><td><code>WEBDRIVER_UNAVAILABLE</code> / GenVM internal error</td><td>Завис headless Chrome</td><td><code>docker restart genlayer-node-webdriver</code>, и установите watchdog</td></tr>
+<tr><td><code>validator-deposit</code> молча ничего не делает</td><td>Keystore владельца заблокирован, а интерактивного запроса пароля нет</td><td>Передайте <code>--password "$(cat /root/owner-password.txt)"</code> из файла, доступного только root</td></tr>
+<tr><td>Команды из Windows PowerShell приходят искажёнными</td><td>PowerShell удаляет внутренние кавычки и разбивает команду по <code>|</code></td><td>Заключите удалённую команду в одинарные кавычки или скопируйте скрипт через <code>scp</code> и запустите его через <code>bash</code></td></tr>
+</table>
+<p>Подробнее — в <a href="https://github.com/yoyoblair333-wq/clarke-validator-kit/blob/main/docs/TROUBLESHOOTING.md">TROUBLESHOOTING.md</a> набора и в <a href="https://github.com/yoyoblair333-wq/clarke-validator-kit/blob/main/docs/OPERATIONS.md">руководстве по эксплуатации</a> (на английском).</p>
+
+<h2 id="access">13. Как попасть на сервер</h2>
+<p>Эти проблемы чаще всего возникают сразу после пересоздания сервера или при подключении из Windows.</p>
+<h3>SSH пишет «REMOTE HOST IDENTIFICATION HAS CHANGED»</h3>
+<p>После пересоздания сервера это нормально: у него теперь новый ключ хоста. Удалите старый отпечаток (fingerprint) и подключитесь заново:</p>
+<pre><code>ssh-keygen -R &lt;SERVER_IP&gt;</code></pre>
+<h3>Windows сообщает, что ваш ключ — «UNPROTECTED PRIVATE KEY FILE»</h3>
+<p>Ограничьте доступ к файлу ключа только своим пользователем. В PowerShell:</p>
+<pre><code>icacls &lt;path-to-key&gt; /inheritance:r
+icacls &lt;path-to-key&gt; /grant:r "$($env:USERNAME):(R)"</code></pre>
+<h3>По SSH вообще не войти</h3>
+<p>Воспользуйтесь веб-консолью провайдера (Hetzner: project → server → Console). Она пускает вас под root без ключа. Оттуда добавьте новый публичный ключ в <code>/root/.ssh/authorized_keys</code>. Консоль Hetzner обычно не поддерживает вставку, поэтому печатайте медленно.</p>
+<h3>Команды ломаются при отправке из Windows PowerShell</h3>
+<p>Заключите удалённую команду в <b>одинарные кавычки</b>, чтобы PowerShell не раскрывал <code>$(...)</code> у вас на компьютере. Даже так PowerShell может удалить внутренние двойные кавычки и разбить команду по <code>|</code>. Для всего, что сложнее простой команды, скопируйте скрипт на сервер через <code>scp</code> и запустите его через <code>bash</code>.</p>
+
+<h2 id="errors-detail">14. Частые ошибки по шагам</h2>
+<p>Подробная версия таблицы из раздела 12.</p>
+<h3>Нода сразу завершается: «genvm interpreter path is stale»</h3>
+<pre><code>ERR Failed to execute root command error="start lifecycle: starting manager process:
+genvm interpreter path is stale (PT_INTERP=/lib/ld-musl-x86_64.so.1 does not exist -
+was the genvm tree moved after setup?); re-run the genvm setup in the final install directory"</code></pre>
+<p><b>Причина:</b> <code>setup.py</code> из GenVM патчит свои бинарные файлы, чтобы они указывали на встроенный загрузчик musl. Если запустить настройку через симлинк <code>/opt/genlayer/current</code> или до того, как файлы окажутся в своей окончательной папке, пропатченный путь не совпадёт с реальным расположением файлов.</p>
+<p><b>Решение:</b> запустите настройку из настоящей папки с номером версии:</p>
+<pre><code>cd /opt/genlayer/v0.6.1
+python3 /opt/genlayer/v0.6.1/opt/genvm/current/bin/setup.py
+systemctl restart genlayer-node</code></pre>
+<p>Если сама настройка падает с <code>patchelf is not on PATH</code>, сначала выполните <code>apt-get install -y patchelf</code>. В облачных образах Ubuntu его нет.</p>
+<h3>Контракты падают с «GenVM internal error»</h3>
+<p>Обычно причина одна из трёх:</p>
+<ol>
+<li><b>Нет ключа провайдера LLM.</b> Добавьте хотя бы один ключ (OpenRouter, Heurist, Comput3, Chutes…) в <code>node.env</code> и перезапустите ноду.</li>
+<li><b>Завис контейнер webdriver</b> (в логах <code>WEBDRIVER_UNAVAILABLE</code>). Сейчас же выполните <code>docker restart genlayer-node-webdriver</code> и установите watchdog из раздела 8, чтобы это не повторилось.</li>
+<li><b>Устаревшие пути GenVM после обновления.</b> См. предыдущую ошибку.</li>
+</ol>
+<h3>Нода получает <code>401 Unauthorized</code> от RPC блокчейна</h3>
+<p>WebSocket-соединению ноды нужен ваш собственный API-ключ Conduit, хотя CLI работает и без него. Создайте ключ: app.conduit.xyz → Nodes → Create API key. В <code>config.yaml</code> укажите <code>rollup.provider: conduit</code>, затем положите ключ в <code>node.env</code> как <code>GENLAYERNODE_ROLLUP_GENLAYERCHAINRPCKEY</code> (это сделает за вас вспомогательный скрипт <code>setkey.sh</code>). Затем перезапустите ноду.</p>
+<h3><code>validator-deposit</code> ничего не делает или зависает на запросе пароля</h3>
+<p>В некоторых терминалах запрос пароля keystore так и не принимает ввод. Передайте пароль через <code>--password</code>, прочитав его из файла, доступного только root, — так он не появится ни на экране, ни в истории shell:</p>
+<pre><code>genlayer staking validator-deposit &lt;VALIDATOR_WALLET&gt; --amount 42000gen \
+  --account owner --network testnet-clarke --password "$(cat /root/owner-password.txt)"</code></pre>
+<p>GEN, отправленные на кошелёк Owner, — это просто баланс, пока вы не внесёте их в стейк вот так. Оставьте на кошельке Owner около 10 GEN на комиссии.</p>
+<p>Все подробности: <a href="https://github.com/yoyoblair333-wq/clarke-validator-kit/blob/main/docs/TROUBLESHOOTING.md">TROUBLESHOOTING.md</a> и <a href="https://github.com/yoyoblair333-wq/clarke-validator-kit/blob/main/docs/FAQ.md">FAQ.md</a> набора (на английском).</p>

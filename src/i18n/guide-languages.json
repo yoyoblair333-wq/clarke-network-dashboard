@@ -1,0 +1,13 @@
+{
+  "base": "https://yoyoblair333-wq.github.io/clarke-network-dashboard/",
+  "source": {"guide": "aff5921", "guideDate": "2026-12-02", "troubleshooting": "0732be1", "faq": "2e400e6", "kitDate": "2026-12-02"},
+  "languages": [
+    {"lang": "en", "file": "guide.html", "label": "English"},
+    {"lang": "zh-Hans", "file": "guide-zh.html", "label": "简体中文"},
+    {"lang": "vi", "file": "guide-vi.html", "label": "Tiếng Việt"},
+    {"lang": "tr", "file": "guide-tr.html", "label": "Türkçe"},
+    {"lang": "ru", "file": "guide-ru.html", "label": "Русский"},
+    {"lang": "es", "file": "guide-es.html", "label": "Español"},
+    {"lang": "id", "file": "guide-id.html", "label": "Bahasa Indonesia"}
+  ]
+}

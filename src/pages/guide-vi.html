@@ -1,0 +1,174 @@
+<!--TITLE: Chạy validator GenLayer Clarke từ con số không: hướng dẫn thực chiến-->
+<!--DESC: Hướng dẫn từng bước dựng một validator testnet GenLayer Clarke trên máy chủ Ubuntu mới: ví, đăng ký, cài node, khóa, giám sát, danh tính và ủy thác (delegation).-->
+<!--LANG: vi-->
+<!--LANGSWITCH-->
+<div class="card note i18n-note"><b>Về bản dịch:</b> Trang này được dịch từ <a href="guide.html">bản hướng dẫn tiếng Anh</a> (commit aff5921, 2026-12-02); mục 13–14 lấy từ TROUBLESHOOTING.md (0732be1) và FAQ.md (2e400e6) của clarke-validator-kit, 2026-12-02. Bản dịch có sự hỗ trợ của AI (Claude) và <b>chưa được người bản ngữ kiểm tra</b>; nếu có chỗ khác nhau, bản tiếng Anh là bản chuẩn. Mọi lệnh, đường dẫn, địa chỉ và con số được giữ nguyên y hệt bản tiếng Anh. Con số viết theo kiểu tiếng Anh: 42,000 nghĩa là bốn mươi hai nghìn (không phải 42 có phần thập phân). Báo lỗi bản dịch tại <a href="https://github.com/yoyoblair333-wq/clarke-network-dashboard/issues">GitHub</a>.</div>
+<h1>Chạy validator GenLayer Clarke từ con số không</h1>
+<p class="lede">Bản hướng dẫn thực chiến này được viết trong lúc chúng tôi đưa hai validator Clarke lên Hetzner Cloud vào tháng Mười Hai năm 2026. Mọi bước ở đây đều đã được chạy thật, và mọi khung báo lỗi đều là lỗi chúng tôi đã thực sự gặp.</p>
+<p class="meta">Tác giả: 3books (ForeignRiches Capital) · Clarke testnet, chain ID 4221 · node v0.6.1</p>
+
+<div class="card note"><b>Dành cho ai:</b> bạn đã quen dán lệnh vào terminal nhưng chưa từng chạy validator. Mất khoảng một giờ thao tác, sau đó node tự đồng bộ.</div>
+
+<div class="toc">
+<ol>
+<li><a href="#concepts">Bốn địa chỉ bạn sẽ làm việc cùng</a></li>
+<li><a href="#server">Thuê một máy chủ</a></li>
+<li><a href="#wallets">Cài CLI và tạo ví</a></li>
+<li><a href="#join">Đăng ký làm validator</a></li>
+<li><a href="#install">Cài node</a></li>
+<li><a href="#keys">Thêm khóa RPC, khóa LLM và mật khẩu</a></li>
+<li><a href="#start">Khởi động và đọc log</a></li>
+<li><a href="#selfheal">Cho node tự phục hồi</a></li>
+<li><a href="#alerts">Nhận cảnh báo trên điện thoại</a></li>
+<li><a href="#identity">Công bố danh tính validator</a></li>
+<li><a href="#delegation">Ủy thác (delegation) hoạt động thế nào</a></li>
+<li><a href="#errors">Những lỗi bạn rất có thể sẽ gặp</a></li>
+<li><a href="#access">Vào được máy chủ của bạn</a></li>
+<li><a href="#errors-detail">Lỗi thường gặp, từng bước</a></li>
+</ol>
+</div>
+
+<h2 id="concepts">1. Bốn địa chỉ bạn sẽ làm việc cùng</h2>
+<p>Clarke tách riêng người sở hữu khoản stake và người ký block. Nắm rõ phần này ngay từ đầu sẽ đỡ rối rất nhiều về sau.</p>
+<table>
+<tr><th>Địa chỉ</th><th>Là gì</th><th>Nằm ở đâu</th></tr>
+<tr><td><b>Owner (chủ sở hữu)</b></td><td>Ví tiền của bạn. Ví này trả khoản stake và điều khiển validator: nạp, rút, danh tính và thay đổi Operator.</td><td>Giữ offline hoặc trên một máy chủ bạn kiểm soát. Nếu tránh được thì đừng bao giờ để trên chính node.</td></tr>
+<tr><td><b>Operator (người vận hành)</b></td><td>Khóa nóng mà node dùng để ký công việc đồng thuận. Ví này không giữ stake.</td><td>Được nhập vào keystore của node.</td></tr>
+<tr><td><b>Ví validator (validator wallet)</b></td><td>Một hợp đồng được tạo ra khi bạn đăng ký. Khoản stake của bạn nằm ở đây, và đây là địa chỉ mà mọi người khác (dashboard, người ủy thác) nhìn thấy.</td><td>Trên chuỗi. Bạn lấy địa chỉ của nó từ giao dịch join.</td></tr>
+<tr><td><b>Hợp đồng staking</b></td><td>Hợp đồng staking của mạng Clarke: <code>0x711d111510Af2Bb35c3929b709677a1E9f8ffce2</code>.</td><td>Trên chuỗi.</td></tr>
+</table>
+
+<h2 id="server">2. Thuê một máy chủ</h2>
+<ul>
+<li>Ubuntu 22.04 hoặc 24.04, <b>tối thiểu 8 vCPU và 16 GB RAM</b>, đăng nhập bằng root. Chúng tôi dùng Hetzner Cloud.</li>
+<li>Đăng nhập bằng khóa SSH. Trên Windows, <code>ssh-keygen</code> chạy được trong PowerShell, và bạn dán nội dung tệp <code>.pub</code> vào trang quản trị của nhà cung cấp khi tạo máy chủ.</li>
+<li>Không cần mở cổng vào nào ngoài SSH. Các cổng RPC (9151), ops (9153) và admin (9155) của node chỉ nằm trên localhost.</li>
+</ul>
+
+<h2 id="wallets">3. Cài CLI và tạo ví</h2>
+<p>Cài Node.js, rồi cài GenLayer CLI (xem lệnh cài đặt hiện hành trong <a href="https://docs.genlayer.com">tài liệu GenLayer</a>). Sau đó chạy:</p>
+<pre><code>genlayer account create --name owner
+genlayer account create --name operator
+genlayer account list</code></pre>
+<div class="card warn"><b>Không có seed phrase (cụm từ khôi phục).</b> Ví tạo bằng CLI là một tệp keystore được mã hóa cộng với mật khẩu của nó. Mất một trong hai thứ là mất ví. Hãy sao chép <code>~/.genlayer/keystores/</code> và các mật khẩu tới một nơi an toàn <i>không phải</i> máy chủ này, và cất mỗi mật khẩu ở chỗ khác với keystore của nó.</div>
+<p>Nạp GEN testnet vào ví Owner. Bạn cần <b>42,000 GEN</b> tự stake (self-stake) để được kích hoạt, cộng thêm một ít để trả phí gas.</p>
+
+<h2 id="join">4. Đăng ký làm validator</h2>
+<pre><code>genlayer staking validator-join \
+  --amount 42000gen \
+  --operator &lt;OPERATOR_ADDRESS&gt; \
+  --account owner \
+  --network testnet-clarke</code></pre>
+<p>Ghi lại địa chỉ <b>ví validator</b> mà lệnh in ra. Mọi bước từ đây trở đi đều dùng địa chỉ này. Nếu bạn đăng ký với ít hơn 42,000 GEN (CLI sẽ yêu cầu <code>--force</code>), bạn có thể nạp thêm sau bằng <code>genlayer staking validator-deposit</code>, nhưng bạn sẽ không được kích hoạt cho tới khi đạt mức tối thiểu.</p>
+
+<h2 id="install">5. Cài node</h2>
+<p>Bạn có thể làm theo các bước thủ công chính thức, hoặc dùng <a href="https://github.com/yoyoblair333-wq/clarke-validator-kit">clarke-validator-kit</a> mã nguồn mở, bộ công cụ đã tích hợp sẵn mọi cách sửa lỗi bên dưới:</p>
+<pre><code>git clone https://github.com/yoyoblair333-wq/clarke-validator-kit.git
+cd clarke-validator-kit
+sudo bash install.sh &lt;VALIDATOR_WALLET&gt; &lt;OPERATOR_ADDRESS&gt;</code></pre>
+<p>Những gì nó làm, để bạn biết chuyện gì đang diễn ra trên máy của mình:</p>
+<ol>
+<li>Cài Docker, <code>python3-yaml</code> và <b><code>patchelf</code></b>. Bước thiết lập của GenVM không thể hoàn tất nếu thiếu patchelf, mà các image cloud của Ubuntu lại không có sẵn nó.</li>
+<li>Thêm 16 GB swap và một tường lửa chỉ cho phép SSH.</li>
+<li>Tải bản phát hành của node và <b>kiểm tra SHA256</b> trước khi giải nén vào <code>/opt/genlayer/v0.6.1</code>, rồi trỏ <code>/opt/genlayer/current</code> tới thư mục đó.</li>
+<li>Chạy <code>setup.py</code> của GenVM <b>từ thư mục thật có số phiên bản</b>, không đi qua symlink <code>current</code>. Chạy qua symlink chính là nguyên nhân gây ra lỗi sập "interpreter path is stale".</li>
+<li>Ghi tệp <code>config.yaml</code> cho Clarke: chain ID 4221, địa chỉ đồng thuận, protocol manifest và <code>rollup.provider: conduit</code>.</li>
+<li>Khởi động container webdriver của GenVM (Chrome chạy headless) và cài một dịch vụ systemd tự chạy khi khởi động máy và tự khởi động lại khi bị sập.</li>
+</ol>
+
+<h2 id="keys">6. Thêm khóa RPC, khóa LLM và mật khẩu</h2>
+<p>Node cần ba thông tin bí mật. Mỗi script hỗ trợ đều ẩn những gì bạn gõ và ghi vào <code>/opt/genlayer/node.env</code> (chỉ root đọc được, quyền 600):</p>
+<pre><code>bash /root/setkey.sh         # Conduit RPC key (app.conduit.xyz → Nodes)
+bash /root/setllm.sh         # LLM provider key, e.g. OpenRouter
+bash /root/setnodepass.sh    # password for the node's own keystore
+bash /root/import-operator.sh /root/.genlayer/keystores/operator.json</code></pre>
+<p class="meta">Các chú thích ở trên lần lượt là: khóa RPC của Conduit; khóa của nhà cung cấp LLM (ví dụ OpenRouter); mật khẩu cho keystore riêng của node; dòng cuối nhập keystore của Operator.</p>
+<div class="card note"><b>Vì sao cần khóa Conduit?</b> CLI kết nối tới Clarke qua HTTP thường mà không cần khóa, nhưng kết nối WebSocket của node sẽ bị <code>401 Unauthorized</code> nếu không có khóa. Rất nhiều người vướng ở đây, vì thấy "CLI vẫn chạy" nên tưởng RPC không có vấn đề gì.</div>
+<div class="card note"><b>Vì sao cần khóa LLM?</b> Intelligent Contract yêu cầu validator chạy các prompt LLM và đọc dữ liệu trên web. Node của bạn dùng khóa này cho các prompt và dùng container webdriver để truy cập web.</div>
+
+<h2 id="start">7. Khởi động và đọc log</h2>
+<pre><code>systemctl start genlayer-node
+journalctl -u genlayer-node -f</code></pre>
+<p>Một lần khởi động bình thường sẽ thấy GenVM biên dịch trước (lần đầu có thể mất vài phút), sau đó là những dòng như <code>all metrics collectors started successfully mode=validator network=clarke</code>. Kiểm tra trạng thái của bạn theo góc nhìn của chuỗi bằng:</p>
+<pre><code>genlayer staking validator-info &lt;VALIDATOR_WALLET&gt; --network testnet-clarke
+genlayer staking epoch-info --network testnet-clarke</code></pre>
+
+<h2 id="selfheal">8. Cho node tự phục hồi</h2>
+<p>Chúng tôi phát hiện một lỗi mà systemd không bắt được. Chrome headless bên trong container webdriver có thể bị treo. Docker đánh dấu container là <i>unhealthy</i> nhưng không bao giờ khởi động lại nó, vì <code>restart: unless-stopped</code> chỉ phản ứng khi container thoát ra. Khi đó các hợp đồng lỗi với <code>WEBDRIVER_UNAVAILABLE</code> trong khi mọi thứ trông vẫn "đang chạy". Trên một máy chủ của chúng tôi, tình trạng này kéo dài khoảng 46 giờ mới bị phát hiện.</p>
+<p>Cách sửa là một watchdog chạy bằng cron mỗi năm phút, khởi động lại container bất cứ khi nào nó unhealthy hoặc không tồn tại. Bộ công cụ cài nó tại <code>/root/webdriver-watchdog.sh</code>.</p>
+
+<h2 id="alerts">9. Nhận cảnh báo trên điện thoại</h2>
+<p>Cài ứng dụng miễn phí <a href="https://ntfy.sh">ntfy</a>, đăng ký (subscribe) một tên chủ đề ngẫu nhiên thật dài, rồi chạy trên máy chủ (thay your-long-random-topic bằng tên chủ đề của bạn):</p>
+<pre><code>echo your-long-random-topic &gt; /root/.ntfy_topic</code></pre>
+<p>Script giám sát chạy mỗi 5 phút và gửi cảnh báo khi node <b>ngừng hoạt động</b>, <b>bị đứng</b> (không có log trong 15 phút) hoặc <b>hoạt động lại</b>, cộng thêm một cảnh báo khi khoản tự stake của bạn đạt 42,000 GEN.</p>
+
+<h2 id="identity">10. Công bố danh tính validator</h2>
+<p>Người ủy thác và các dashboard chỉ thấy một địa chỉ cho tới khi bạn công bố hồ sơ. Ví Owner đặt hồ sơ bằng một lệnh duy nhất (thay các giá trị trong dấu ngoặc kép bằng thông tin của bạn):</p>
+<pre><code>genlayer staking set-identity &lt;VALIDATOR_WALLET&gt; \
+  --moniker "Your Name" \
+  --logo-uri "https://…/logo.jpg" \
+  --website "https://…" \
+  --description "What you offer delegators" \
+  --account owner --network testnet-clarke</code></pre>
+<div class="card warn"><b>Lệnh này thay thế toàn bộ hồ sơ.</b> Trường nào bạn bỏ trống sẽ bị xóa, nên lần nào cũng phải truyền đủ mọi trường bạn muốn giữ.</div>
+
+<h2 id="delegation">11. Ủy thác (delegation) hoạt động thế nào</h2>
+<ul>
+<li>Bất kỳ ai cũng có thể ủy thác <b>từ 42 GEN trở lên</b> cho một ví validator. Ủy thác là phi lưu ký (non-custodial): GEN đi vào khoản stake của validator thông qua hợp đồng staking, và người ủy thác có thể rút ra sau.</li>
+<li>Người ủy thác gọi <code>delegatorJoin(validator)</code> kèm GEN để tham gia, <code>delegatorExit(validator, shares)</code> để rời đi, và <code>delegatorClaim(delegator, validator)</code> để nhận số GEN đã rút khi nó có thể nhận được.</li>
+<li><a href="stake.html">Trang staking</a> của chúng tôi gói sẵn các lệnh gọi này cho người dùng MetaMask. Trang tự thêm mạng Clarke, hiển thị các vị thế của bạn và xử lý rút/nhận.</li>
+</ul>
+
+<h2 id="errors">12. Những lỗi bạn rất có thể sẽ gặp</h2>
+<table>
+<tr><th>Bạn thấy</th><th>Nguyên nhân</th><th>Cách sửa</th></tr>
+<tr><td><code>genvm interpreter path is stale</code></td><td>Bước thiết lập GenVM được chạy qua symlink <code>current</code></td><td>Chạy lại <code>setup.py</code> từ <code>/opt/genlayer/v0.6.1</code>, rồi khởi động lại node</td></tr>
+<tr><td><code>patchelf is not on PATH</code></td><td>Thiếu gói phần mềm</td><td><code>apt-get install -y patchelf</code>, rồi chạy lại bước thiết lập</td></tr>
+<tr><td><code>401 Unauthorized</code> từ RPC</td><td>Không có khóa Conduit cho WebSocket</td><td><code>rollup.provider: conduit</code> cộng với khóa của bạn trong <code>node.env</code></td></tr>
+<tr><td><code>WEBDRIVER_UNAVAILABLE</code> / GenVM internal error</td><td>Chrome headless bị treo</td><td><code>docker restart genlayer-node-webdriver</code>, và cài watchdog</td></tr>
+<tr><td><code>validator-deposit</code> không làm gì cả, không báo lỗi</td><td>Keystore của Owner đang khóa và không có lời nhắc nhập mật khẩu</td><td>Truyền <code>--password "$(cat /root/owner-password.txt)"</code> từ một tệp chỉ root đọc được</td></tr>
+<tr><td>Lệnh bị sai lệch khi gửi từ Windows PowerShell</td><td>PowerShell xóa dấu ngoặc kép bên trong và tách lệnh tại <code>|</code></td><td>Đặt lệnh từ xa trong dấu nháy đơn, hoặc dùng <code>scp</code> chép một script lên rồi chạy bằng <code>bash</code></td></tr>
+</table>
+<p>Chi tiết hơn có trong <a href="https://github.com/yoyoblair333-wq/clarke-validator-kit/blob/main/docs/TROUBLESHOOTING.md">TROUBLESHOOTING.md</a> của bộ công cụ và <a href="https://github.com/yoyoblair333-wq/clarke-validator-kit/blob/main/docs/OPERATIONS.md">sổ tay vận hành</a> (tiếng Anh).</p>
+
+<h2 id="access">13. Vào được máy chủ của bạn</h2>
+<p>Những tình huống này hay gặp nhất ngay sau khi dựng lại máy chủ, hoặc khi bạn kết nối từ Windows.</p>
+<h3>SSH báo "REMOTE HOST IDENTIFICATION HAS CHANGED"</h3>
+<p>Thông báo này là bình thường sau khi bạn dựng lại máy chủ, vì máy chủ giờ có host key mới. Xóa fingerprint cũ, rồi kết nối lại:</p>
+<pre><code>ssh-keygen -R &lt;SERVER_IP&gt;</code></pre>
+<h3>Windows báo khóa của bạn là "UNPROTECTED PRIVATE KEY FILE"</h3>
+<p>Giới hạn quyền truy cập tệp khóa chỉ cho người dùng của bạn. Trong PowerShell:</p>
+<pre><code>icacls &lt;path-to-key&gt; /inheritance:r
+icacls &lt;path-to-key&gt; /grant:r "$($env:USERNAME):(R)"</code></pre>
+<h3>Bạn hoàn toàn không vào được SSH</h3>
+<p>Dùng console web của nhà cung cấp (Hetzner: project → server → Console). Nó đăng nhập bạn bằng root mà không cần khóa. Từ đó, thêm một public key mới vào <code>/root/.ssh/authorized_keys</code>. Console của Hetzner thường không hỗ trợ dán, nên hãy gõ chậm.</p>
+<h3>Lệnh bị hỏng khi gửi từ Windows PowerShell</h3>
+<p>Đặt lệnh từ xa trong <b>dấu nháy đơn</b> để PowerShell không tự diễn giải <code>$(...)</code> ngay trên máy tính của bạn. Dù vậy, PowerShell vẫn có thể xóa dấu ngoặc kép bên trong và tách lệnh tại <code>|</code>. Với việc gì phức tạp hơn một chút, hãy dùng <code>scp</code> chép một script lên máy chủ rồi chạy nó bằng <code>bash</code>.</p>
+
+<h2 id="errors-detail">14. Lỗi thường gặp, từng bước</h2>
+<p>Phiên bản chi tiết hơn của bảng ở mục 12.</p>
+<h3>Node thoát ngay lập tức: "genvm interpreter path is stale"</h3>
+<pre><code>ERR Failed to execute root command error="start lifecycle: starting manager process:
+genvm interpreter path is stale (PT_INTERP=/lib/ld-musl-x86_64.so.1 does not exist -
+was the genvm tree moved after setup?); re-run the genvm setup in the final install directory"</code></pre>
+<p><b>Nguyên nhân:</b> <code>setup.py</code> của GenVM sửa các tệp nhị phân để chúng trỏ tới bộ nạp musl đi kèm. Nếu bạn chạy bước thiết lập qua symlink <code>/opt/genlayer/current</code>, hoặc chạy trước khi các tệp được chuyển tới thư mục cuối cùng, thì đường dẫn đã sửa sẽ không khớp với vị trí thật của các tệp.</p>
+<p><b>Cách sửa:</b> chạy bước thiết lập từ thư mục thật có số phiên bản:</p>
+<pre><code>cd /opt/genlayer/v0.6.1
+python3 /opt/genlayer/v0.6.1/opt/genvm/current/bin/setup.py
+systemctl restart genlayer-node</code></pre>
+<p>Nếu chính bước thiết lập báo lỗi <code>patchelf is not on PATH</code>, hãy chạy <code>apt-get install -y patchelf</code> trước. Các image cloud của Ubuntu không có sẵn gói này.</p>
+<h3>Hợp đồng lỗi với "GenVM internal error"</h3>
+<p>Thường là do một trong ba nguyên nhân:</p>
+<ol>
+<li><b>Không có khóa của nhà cung cấp LLM.</b> Thêm ít nhất một khóa (OpenRouter, Heurist, Comput3, Chutes…) vào <code>node.env</code> rồi khởi động lại node.</li>
+<li><b>Container webdriver bị treo</b> (log có <code>WEBDRIVER_UNAVAILABLE</code>). Chạy <code>docker restart genlayer-node-webdriver</code> ngay, và cài watchdog ở mục 8 để chuyện này không lặp lại.</li>
+<li><b>Đường dẫn GenVM bị cũ sau khi nâng cấp.</b> Xem lỗi ở trên.</li>
+</ol>
+<h3>Node nhận <code>401 Unauthorized</code> từ RPC của chuỗi</h3>
+<p>Kết nối WebSocket của node cần khóa API Conduit của riêng bạn, dù CLI vẫn chạy được khi không có khóa. Tạo khóa tại app.conduit.xyz → Nodes → Create API key. Trong <code>config.yaml</code>, đặt <code>rollup.provider: conduit</code>, rồi đưa khóa vào <code>node.env</code> dưới tên <code>GENLAYERNODE_ROLLUP_GENLAYERCHAINRPCKEY</code> (script hỗ trợ <code>setkey.sh</code> làm việc này giúp bạn). Sau đó khởi động lại node.</p>
+<h3><code>validator-deposit</code> không làm gì cả, hoặc bị treo ở lời nhắc nhập mật khẩu</h3>
+<p>Ở một số terminal, lời nhắc nhập mật khẩu keystore không bao giờ nhận được dữ liệu bạn gõ. Hãy truyền mật khẩu bằng <code>--password</code>, đọc từ một tệp chỉ root đọc được, để mật khẩu không bao giờ hiện trên màn hình hay trong lịch sử shell:</p>
+<pre><code>genlayer staking validator-deposit &lt;VALIDATOR_WALLET&gt; --amount 42000gen \
+  --account owner --network testnet-clarke --password "$(cat /root/owner-password.txt)"</code></pre>
+<p>GEN gửi vào ví Owner chỉ là số dư cho tới khi bạn nạp (deposit) nó như trên. Hãy giữ khoảng 10 GEN trong ví Owner để trả phí.</p>
+<p>Chi tiết đầy đủ: <a href="https://github.com/yoyoblair333-wq/clarke-validator-kit/blob/main/docs/TROUBLESHOOTING.md">TROUBLESHOOTING.md</a> và <a href="https://github.com/yoyoblair333-wq/clarke-validator-kit/blob/main/docs/FAQ.md">FAQ.md</a> của bộ công cụ (tiếng Anh).</p>
