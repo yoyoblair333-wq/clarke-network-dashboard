@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transaction Autopsy · GenLayer studionet, Bradbury and Clarke</title>
+<meta name="description" content="Paste a GenLayer transaction hash and get a step-by-step replay of its life (submitted, activated, leader proposal, commits, reveals, rotations, appeals, finalized) with each validator's vote and a plain-English verdict on why it ended as it did. Studionet, Bradbury and Clarke, read live in your browser.">
+<meta property="og:title" content="Transaction Autopsy · GenLayer">
+<meta property="og:description" content="Why did my GenLayer transaction stall, rotate, time out or get appealed? A step-by-step replay and a plain-English verdict for any studionet, Bradbury or Clarke transaction.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6.5' fill='none' stroke='%237c9cff' stroke-width='2'/%3E%3Cpath d='M8 4v4l3 2' stroke='%237c9cff' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:dark;--bg:#0b0e13;--panel:#131820;--panel2:#171d27;--line:#232a36;--text:#e7ebf2;--muted:#8b95a7;--accent:#7c9cff;--ok:#3dd6b0;--warn:#f5b84b;--bad:#ff6b6b;--info:#7c9cff;--on-accent:#0b0e13;--shadow:0 10px 30px #0007;--code:#0f141b}
+@media (prefers-color-scheme: light){:root:not(.dark){color-scheme:light;--bg:#f5f6fa;--panel:#fff;--panel2:#f9fafc;--line:#e2e6ee;--text:#141922;--muted:#5d697c;--accent:#3b5bdb;--ok:#08875f;--warn:#b54708;--bad:#c92a2a;--info:#3b5bdb;--on-accent:#fff;--shadow:0 10px 30px #1b23331a;--code:#f2f4f8}}
+:root.light{color-scheme:light;--bg:#f5f6fa;--panel:#fff;--panel2:#f9fafc;--line:#e2e6ee;--text:#141922;--muted:#5d697c;--accent:#3b5bdb;--ok:#08875f;--warn:#b54708;--bad:#c92a2a;--info:#3b5bdb;--on-accent:#fff;--shadow:0 10px 30px #1b23331a;--code:#f2f4f8}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+body{margin:0;font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:var(--panel);padding:8px 12px;border-radius:8px;z-index:20}
+header,main,footer{max-width:1080px;margin:0 auto;padding-left:18px;padding-right:18px}
+header{padding-top:16px}
+.hrow{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+h1{font-size:21px;margin:0;display:flex;align-items:center;gap:9px;letter-spacing:-.01em}
+h1 .dot{width:12px;height:12px;border-radius:50%;border:2px solid var(--accent);flex:none;position:relative}
+nav.top{display:flex;gap:2px;flex-wrap:wrap;font-size:13.5px}nav.top a{padding:6px 9px;border-radius:8px;color:var(--muted)}
+nav.top a[aria-current],nav.top a:hover{background:var(--panel);color:var(--text);text-decoration:none}
+.intro{color:var(--muted);font-size:14px;margin:8px 0 0;max-width:780px}
+input,select,button{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:40px}
+button{cursor:pointer}button:hover{border-color:var(--muted)}button:disabled{opacity:.55;cursor:default}
+.btn-primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:650;padding:8px 18px}
+.btn-primary:hover{filter:brightness(1.08);border-color:var(--accent)}
+.ghost{background:transparent}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg)}
+.seg button{border:0;border-radius:0;background:transparent;color:var(--muted);padding:6px 12px;min-height:38px}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);font-weight:600}
+main{padding-top:14px;padding-bottom:40px;display:grid;gap:16px;min-width:0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+h2{font-size:16px;margin:0 0 4px;letter-spacing:-.01em}
+.sub{color:var(--muted);font-size:13px;margin:0 0 12px}
+.muted{color:var(--muted)}.small{font-size:12.5px}.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.93em}
+/* search */
+#search form{display:grid;grid-template-columns:1fr auto;gap:10px}
+#q{width:100%;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;min-height:46px;padding:10px 14px}
+#go{min-height:46px}
+.srow{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:12px}
+.examples{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;align-items:center}
+.examples .lab{color:var(--muted);font-size:12.5px;margin-right:4px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 11px;font-size:12.5px;background:var(--panel2);color:var(--text);min-height:30px;cursor:pointer}
+.chip:hover{border-color:var(--accent);text-decoration:none}
+.chip .tg{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.chip i{width:8px;height:8px;border-radius:50%;flex:none}
+.t-ok{--tone:var(--ok)}.t-warn{--tone:var(--warn)}.t-bad{--tone:var(--bad)}.t-info{--tone:var(--info)}.t-muted{--tone:var(--muted)}
+.chip i,.dotc{background:var(--tone,var(--muted))}
+#err{background:color-mix(in srgb,var(--bad) 12%,transparent);border:1px solid color-mix(in srgb,var(--bad) 60%,transparent);border-radius:12px;padding:12px 16px}
+#err h2{color:var(--bad)}
+/* progress */
+#progress{display:flex;flex-direction:column;gap:6px}
+.prow{display:flex;gap:10px;align-items:center;font-size:13.5px}
+.spin{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--accent);animation:sp .8s linear infinite;flex:none}
+.tick{width:14px;height:14px;flex:none;color:var(--ok);font-weight:700;line-height:14px;text-align:center}
+@keyframes sp{to{transform:rotate(360deg)}}@media (prefers-reduced-motion: reduce){.spin{animation:none;border-top-color:var(--muted)}}
+/* verdict */
+#verdict{position:relative;overflow:hidden;padding:22px 22px 18px;border-color:color-mix(in srgb,var(--tone) 45%,var(--line))}
+#verdict::before{content:"";position:absolute;inset:0 auto 0 0;width:5px;background:var(--tone)}
+#verdict::after{content:"";position:absolute;inset:0;background:radial-gradient(700px 160px at 0 0,color-mix(in srgb,var(--tone) 13%,transparent),transparent);pointer-events:none}
+.vtop{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;position:relative;z-index:1}
+.kicker{font-size:11.5px;text-transform:uppercase;letter-spacing:.09em;color:var(--tone);font-weight:700;display:flex;gap:8px;align-items:center}
+.vh{font-size:27px;line-height:1.2;margin:8px 0 8px;letter-spacing:-.02em;position:relative;z-index:1}
+.vt{font-size:16px;margin:0;max-width:820px;position:relative;z-index:1;overflow-wrap:anywhere}
+.vnotes{margin:12px 0 0;padding:0;list-style:none;position:relative;z-index:1}
+.vnotes li{color:var(--muted);font-size:13.5px;padding-left:16px;position:relative;margin:4px 0}
+.vnotes li::before{content:"";position:absolute;left:3px;top:.62em;width:5px;height:5px;border-radius:50%;background:var(--muted)}
+.vlinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;position:relative;z-index:1}
+.vlinks a{border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px;background:var(--panel2)}
+.vlinks a:hover{border-color:var(--accent);text-decoration:none}
+.vmeta{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-top:16px;padding-top:12px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted);position:relative;z-index:1}
+.tag{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:999px;padding:2px 9px;font-size:12px;white-space:nowrap;color:var(--text)}
+.icon-btn{min-height:30px;padding:2px 10px;font-size:12.5px;border-radius:8px;background:transparent}
+#theme{min-width:34px;font-size:15px;margin-left:4px}
+/* facts */
+.facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.fact{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0}
+.fact .k{color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.05em}
+.fact .v{font-size:19px;font-weight:650;margin-top:2px;font-variant-numeric:tabular-nums;line-height:1.25;overflow-wrap:break-word;hyphens:manual}
+.fact .s{color:var(--muted);font-size:12px;margin-top:2px}
+/* call */
+.call{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}
+.call code{font-size:13px;background:var(--code);border:1px solid var(--line);border-radius:8px;padding:4px 8px;overflow-wrap:anywhere;white-space:pre-wrap}
+/* round strip */
+.rstrip{display:flex;align-items:stretch;gap:0;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:thin}
+.rnode{display:flex;flex-direction:column;gap:3px;min-width:128px;max-width:170px;border:1px solid var(--line);border-top:3px solid var(--tone);border-radius:10px;padding:8px 10px;background:var(--panel2);color:var(--text);text-align:left;font:inherit;cursor:pointer}
+.rnode:hover{border-color:var(--tone);text-decoration:none}
+.rnode .rk{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.rnode .rt{font-weight:650;font-size:13px;line-height:1.3}
+.rnode .rv{font-size:12px;color:var(--muted)}
+.rarrow{align-self:center;color:var(--muted);padding:0 6px;flex:none}
+.vbar{display:flex;height:6px;border-radius:3px;overflow:hidden;gap:1px;margin-top:3px;background:var(--line)}
+.vbar span{display:block}
+/* timeline */
+.tl{list-style:none;margin:0;padding:0;position:relative}
+.tl::before{content:"";position:absolute;left:15px;top:6px;bottom:6px;width:2px;background:color-mix(in srgb,var(--muted) 38%,transparent)}
+.tl>li{position:relative;padding:0 0 18px 44px}
+.tl>li:last-child{padding-bottom:2px}
+.tl .node{position:absolute;left:8px;top:3px;width:16px;height:16px;border-radius:50%;background:var(--panel);border:3px solid var(--tone);box-shadow:0 0 0 4px var(--panel)}
+.tl .node.solid{background:var(--tone)}
+.tl li.rhead{padding:6px 0 16px 44px}
+.tl li.rhead .node{width:22px;height:22px;left:5px;top:4px;border-width:0;background:var(--tone);color:var(--on-accent);font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.rhead .rh{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;border-bottom:1px dashed var(--line);padding-bottom:6px;scroll-margin-top:12px}
+.rhead .rh b{font-size:15px}
+.st-head{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+.st-title{font-weight:650}
+.st-time{color:var(--muted);font-size:12.5px;font-variant-numeric:tabular-nums}
+.st-text{margin:2px 0 0;color:var(--text);max-width:820px;overflow-wrap:anywhere}
+#result{min-width:0}#result>*{min-width:0}
+.st-who{font-size:12.5px;color:var(--muted);margin-top:2px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.output{margin-top:8px;background:var(--code);border:1px solid var(--line);border-radius:10px;padding:10px 12px;max-width:820px}
+.output .ol{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:4px;display:flex;justify-content:space-between;gap:8px}
+.output pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.more{background:none;border:0;padding:0;min-height:0;color:var(--accent);font-size:12.5px;cursor:pointer;margin-top:6px}
+.more:hover{text-decoration:underline}
+.votes{margin-top:8px;max-width:860px}
+.scroll{overflow-x:auto;max-width:100%}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;white-space:nowrap}
+th{color:var(--muted);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+td.wrap{white-space:normal;min-width:160px}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.vote{display:inline-flex;align-items:center;gap:6px;padding:1px 9px;border-radius:999px;font-size:12px;border:1px solid color-mix(in srgb,var(--tone) 55%,var(--line));color:var(--text);white-space:nowrap}
+.vote::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--tone)}
+.selfmark{font-size:10.5px;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:0 5px;margin-left:4px}
+/* fees */
+.ratio{display:flex;gap:4px;flex-wrap:wrap;margin:8px 0 4px}
+.ratio span{height:22px;min-width:36px;flex:0 0 auto;border-radius:6px;background:color-mix(in srgb,var(--accent) 22%,transparent);border:1px solid color-mix(in srgb,var(--accent) 55%,transparent);font-size:11px;display:flex;align-items:center;justify-content:center;color:var(--text);padding:0 6px}
+.ratio span.part{background:repeating-linear-gradient(45deg,color-mix(in srgb,var(--accent) 22%,transparent) 0 6px,transparent 6px 10px)}
+dl.kv{display:grid;grid-template-columns:minmax(140px,auto) 1fr;gap:6px 16px;margin:8px 0 0;font-size:13.5px}
+dl.kv dt{color:var(--muted)}dl.kv dd{margin:0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}.two>*{min-width:0}
+@media(max-width:860px){.two{grid-template-columns:1fr}}
+details summary{cursor:pointer;color:var(--muted);padding:4px 0}
+.about h3{font-size:14px;margin:16px 0 4px}.about p,.about li{color:var(--muted);font-size:13.5px;max-width:860px}.about code{font-size:12px;background:var(--code);border-radius:5px;padding:1px 5px}
+.gaps li{color:var(--muted);font-size:13.5px}
+.empty{display:grid;gap:10px;justify-items:start}
+.empty .big{font-size:18px;font-weight:650}
+footer{padding-bottom:30px;color:var(--muted);font-size:12px;line-height:1.7}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 14px;box-shadow:var(--shadow);font-size:13px;z-index:40}
+[hidden]{display:none!important}
+@media(max-width:640px){.examples{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}.examples .chip{flex:none}nav.top{font-size:13px}header,main,footer{padding-left:11px;padding-right:11px}.panel{padding:14px}#search form{grid-template-columns:1fr}.vh{font-size:22px}.tl>li{padding-left:36px}.tl li.rhead{padding-left:36px}.tl::before{left:11px}.tl .node{left:4px}.tl li.rhead .node{left:1px}.fact .v{font-size:17px}.facts{grid-template-columns:1fr 1fr}dl.kv{grid-template-columns:1fr}}
+@media print{nav.top,#search,#theme,.vlinks,.icon-btn,.more{display:none!important}body{background:#fff;color:#000}.panel{border-color:#ccc}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the autopsy</a>
+<header>
+  <div class="hrow">
+    <h1><span class="dot" aria-hidden="true"></span>Transaction Autopsy</h1>
+    <nav class="top" aria-label="Site"><a href="index.html">Network dashboard</a><a href="consensus.html">Consensus health</a><a href="appeals.html">Appeals</a><a href="autopsy.html" aria-current="page">Tx autopsy</a><a href="validator.html">Validator profiles</a><a href="explorer.html">Explorer</a><a href="contracts.html">Contracts</a><a href="#about">How it works</a><button id="theme" class="icon-btn" type="button" aria-label="Switch between light and dark" title="Light / dark">◐</button></nav>
+  </div>
+  <p class="intro">Paste any GenLayer transaction hash and get a step-by-step replay of its life, from submission to finality, with every round, vote and appeal, and a plain-English verdict on why it ended the way it did. Works for <b>studionet</b> and for <b>Bradbury</b> and <b>Clarke</b> (chain 4221). Everything is read live in your browser.</p>
+</header>
+<main id="main">
+  <section class="panel" id="search" aria-label="Look up a transaction">
+    <form id="form" autocomplete="off">
+      <label for="q" class="small muted" style="grid-column:1/-1">Transaction hash or link</label>
+      <input id="q" name="tx" spellcheck="false" placeholder="0x… (a GenLayer transaction id, a chain-4221 EVM hash, or a link)" aria-describedby="qhelp">
+      <button id="go" class="btn-primary" type="submit">Examine</button>
+    </form>
+    <div class="srow">
+      <span class="small muted" id="qhelp">Network</span>
+      <div class="seg" role="group" aria-label="Network" id="net"></div>
+      <span class="small muted" id="nethint">Auto-detect tries studionet, Bradbury and Clarke.</span>
+    </div>
+    <div class="examples" id="examples" aria-label="Real example transactions"></div>
+  </section>
+  <section class="panel" id="progressPanel" hidden aria-live="polite"><div id="progress"></div></section>
+  <section id="err" role="alert" hidden></section>
+  <div id="result" hidden></div>
+  <section class="panel about" id="about">
+    <h2>How it works, and what it can and cannot see</h2>
+    <h3>Where the data comes from</h3>
+    <ul>
+      <li><b>Studionet</b> (chain 61999): one <code>eth_getTransactionByHash</code> to <code>studio.genlayer.com/api</code> returns the whole transaction: every consensus attempt with the leader's receipt and output, each validator's vote and node labels, Studio's own phase timestamps and the fee record. The contract source comes from <code>gen_getContractCode</code>.</li>
+      <li><b>Bradbury and Clarke</b> (chain 4221): the stored record is read with <code>getStoredTransactionDataLight</code> (the read genlayer-js <code>getTransaction</code> makes), then every <code>ConsensusMain</code> event of the transaction (<code>topics[1]</code> = its id) from its activation block forward, with the same decoders the Consensus, Appeals and Validator pages use. An EVM hash is accepted too: its receipt names the GenLayer transaction it acted on. Requests go one at a time, 250 ms apart (at most 240 a minute, under the RPC's 300).</li>
+    </ul>
+    <h3>How to read the timeline</h3>
+    <ul>
+      <li><b>Rounds.</b> A round is one leader's attempt and the committee's vote on it. "Leader rotated" means validators rejected the result and a new leader tries again; an appeal round is a fresh, larger panel voting on the decision (validator appeal) or a new leader re-running it (leader appeal).</li>
+      <li><b>Votes.</b> On studionet, "stopped early" seats are validators Studio cancels once the remaining votes can no longer change the outcome; Studio records them as <code>idle</code>. "Leader's own check" is the leader validating its own proposal, which Studio counts as a seat. On chain 4221, commits and reveals are separate events and vote types 1 and 2 are agree (2 = agreed on an error), 3 timeout, 4 disagree.</li>
+      <li><b>Model labels</b> are copied from the receipt. A <code>policy:</code> label names a router policy, not the model that answered; the receipt does not record that.</li>
+      <li><b>Fees</b> are in base units, never converted to money. On studionet one round is the receipt fee of the first leader execution, and the total is shown as a multiple of it; time units are what the fee record settled per round. Chain-4221 events do not itemise fees, so work is shown as rounds and validator seats.</li>
+      <li><b>Equivalence principle.</b> Read from the contract source: the functions reachable from the called method that use <code>strict_eq</code>, <code>prompt_comparative</code>, <code>prompt_non_comparative</code> or a custom validator (<code>run_nondet</code>). A method that can use several is shown with all of them.</li>
+    </ul>
+    <h3>Verdict rules</h3>
+    <p>The verdict is built only from fields in the transaction, checked in this order: in progress; cancelled; appealed (overturned, upheld, or open); leader timeout; validators timeout; undetermined (free AI text that differed every round with no validator agreeing and <code>strict_eq</code> in reach, the same result rejected every time, or a plain stall); accepted in leader-only mode; accepted on a rollback or contract error; accepted after rotations; accepted in round 1.</p>
+    <h3>Limits</h3>
+    <ul>
+      <li>Chain-4221 events do not carry leader outputs or model names, so those columns are empty for Bradbury and Clarke.</li>
+      <li>A chain-4221 transaction whose events are spread over more than 400,000 blocks is read up to that limit and the page says where it stopped.</li>
+      <li>GenLayer Studio Next (<code>explorer-studio-next.genlayer.com</code>) and local Studio instances are different networks this page does not read.</li>
+    </ul>
+    <h3>What was verified</h3>
+    <p>The studionet path was run live against <code>studio.genlayer.com/api</code> and is unit-tested on 13 captured studionet transactions with hand-worked timelines and verdicts. The Bradbury and Clarke path is verified offline only: its tests replay logs, receipts and records encoded with viem from the genlayer-js 2.2.0 ABIs through the real paced client, because the chain RPC was not reachable from the machine that built this page. In the browser console, <code>__autopsy</code> holds the last result and the RPC counters.</p>
+  </section>
+</main>
+<noscript><p style="padding:16px">This page needs JavaScript to read the networks.</p></noscript>
+<footer>
+  Reads studionet from <span class="mono">studio.genlayer.com/api</span> and chain 4221 from <span class="mono" id="rpcName">rpc.testnet-chain.genlayer.com</span>, with no backend and no tracking.
+  <a href="https://github.com/yoyoblair333-wq/clarke-network-dashboard#transaction-autopsy">README section</a> ·
+  <a href="https://github.com/yoyoblair333-wq/clarke-network-dashboard">source (MIT)</a> · built by ForeignRiches Capital
+</footer>
+<script src="autopsy.js?v=7b73b46b53"></script>
+</body>
+</html>
