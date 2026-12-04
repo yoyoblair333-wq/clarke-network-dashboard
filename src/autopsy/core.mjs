@@ -60,8 +60,7 @@ export const EXAMPLES = [
   { net: 'studionet', hash: '0x327471189473e4bf4d562b488914a115da953ca22568f876c188830135d8071c', label: 'Undetermined, then rescued', tone: 'ok', source: 'research/gas-simulator-scenarios S08' },
   { net: 'studionet', hash: '0x5967ee9d933c3f4ee5b9e0cbfd9a81b4bb62e893a23191a342e4ba45b2d823cd', label: 'Leader timed out', tone: 'bad', source: 'research/gas-simulator-scenarios S10' },
   { net: 'studionet', hash: '0x22565a583d58ad94e9dfebe77ad9bddde9e5df80101dbec8a8a7c978f20bf202', label: 'Agreed on a rollback', tone: 'warn', source: 'integrations/glevm live evidence #13' },
-  { net: 'bradbury', hash: '0x93097c61be2db7bed33ca5b68fbf70690a6ff02835d503ba5e3252a585e18522', label: 'Bradbury: from its submission call', tone: 'info', source: 'research/quantum-exposure sample (addTransaction, block 811,876)' },
-  { net: 'bradbury', hash: '0x7961214aa6eeb231444da595d1738c9c16b1cbcba08acf6b28b9cf45844f6bd9', label: 'Bradbury: from its finalize call', tone: 'info', source: 'research/quantum-exposure sample (finalizeTransaction, block 811,869)' },
+  { net: 'bradbury', hash: '0xedc223ca57d8f5127fadd8d3147df3ddde6533094d067ff37db21e0f7e89ccc0', label: 'Bradbury: appeal upheld', tone: 'info', source: 'Appeals Explorer, live Bradbury data, Dec 3 2026' },
 ];
 
 // ------------------------------------------------------------------------------------------------
