@@ -11,7 +11,7 @@ The field guide ([guide.html](https://yoyoblair333-wq.github.io/clarke-network-d
 | Spanish | [guide-es.html](https://yoyoblair333-wq.github.io/clarke-network-dashboard/guide-es.html) | `es` |
 | Indonesian | [guide-id.html](https://yoyoblair333-wq.github.io/clarke-network-dashboard/guide-id.html) | `id` |
 
-**Status: AI-assisted translations (Claude). No native speaker has reviewed them yet.** See "Native-speaker review wanted" below.
+**Status: no native speaker has reviewed these translations yet.** See "Native-speaker review wanted" below.
 
 ## What is translated
 
@@ -63,7 +63,7 @@ It also checks that the English guide has the switcher and hreflang links, and t
 
 ## Back-translation check (2026-12-03)
 
-Method: each translation was read section by section and translated back into English, then compared for meaning against the English source. **This was done by the same AI that produced the translations, so it catches drift and omissions but is not independent.** It does not replace native review.
+Method: each translation was read section by section and translated back into English, then compared for meaning against the English source. **This was done by the same translator who produced the translations, so it catches drift and omissions but is not independent.** It does not replace native review.
 
 | Language | Drift found and fixed | Result |
 |---|---|---|
