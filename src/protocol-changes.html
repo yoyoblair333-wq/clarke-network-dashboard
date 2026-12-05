@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protocol Change Explorer · GenLayer Bradbury and Clarke</title>
+<meta name="description" content="Did anyone change the rules? Every proxy implementation and admin on GenLayer Bradbury and Clarke (chain 4221) checked against the deployment book, with a timeline of every upgrade, facet swap, address-book change, ownership move, role grant and pause. Read in your browser.">
+<meta property="og:title" content="Protocol Change Explorer · GenLayer testnet">
+<meta property="og:description" content="Upgrades, facet swaps, address-book changes, ownership moves, role grants and pauses on GenLayer Bradbury and Clarke, against the published deployment book. Open source, no backend.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%23f5b84b'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:dark;--bg:#0c0f14;--panel:#141922;--line:#232a36;--text:#e7ebf2;--muted:#8b95a7;--accent:#7c9cff;--accent2:#3dd6b0;--warn:#f5b84b;--bad:#ff6b6b;--grid:#232a36;
+  --s1:#338ced;--s2:#e76624;--s3:#00a888;--on-accent:#0c0f14}
+@media (prefers-color-scheme: light){:root:not(.dark){color-scheme:light;--bg:#f6f7fb;--panel:#fff;--line:#e3e6ee;--text:#151a23;--muted:#5f6b7e;--accent:#3b5bdb;--accent2:#08875f;--warn:#b54708;--bad:#c92a2a;--grid:#e3e6ee;
+  --s1:#257de0;--s2:#f47230;--s3:#00b894;--on-accent:#fff}}
+:root.light{color-scheme:light;--bg:#f6f7fb;--panel:#fff;--line:#e3e6ee;--text:#151a23;--muted:#5f6b7e;--accent:#3b5bdb;--accent2:#08875f;--warn:#b54708;--bad:#c92a2a;--grid:#e3e6ee;
+  --s1:#257de0;--s2:#f47230;--s3:#00b894;--on-accent:#fff}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:var(--panel);padding:8px 12px;border-radius:8px;z-index:20}
+header,main,footer{max-width:1280px;margin:0 auto;padding-left:16px;padding-right:16px}
+header{padding-top:16px;padding-bottom:4px}
+.hrow{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+h1{font-size:20px;margin:0;display:flex;align-items:center;gap:8px}
+h1 .dot{width:12px;height:12px;border-radius:50%;background:var(--warn);flex:none}
+h2{font-size:15px;margin:0 0 4px}
+.sub{color:var(--muted);font-size:12px;margin:0 0 10px}
+nav.top{display:flex;gap:4px;flex-wrap:wrap}nav.top a{padding:6px 10px;border-radius:8px;color:var(--muted)}
+nav.top a[aria-current],nav.top a:hover{background:var(--panel);color:var(--text);text-decoration:none}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input,select,button{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-height:34px}
+button{cursor:pointer}button:hover{border-color:var(--muted)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;background:transparent;color:var(--muted);padding:6px 12px}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+main{padding-top:8px;padding-bottom:36px;display:grid;gap:16px;min-width:0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}
+#fresh{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;padding:10px 14px}
+.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-weight:600;white-space:nowrap}
+.pill .ic{width:9px;height:9px;border-radius:50%;background:var(--muted)}
+.pill.live{border-color:var(--accent2)}.pill.live .ic{background:var(--accent2)}
+.pill.loading .ic{background:var(--accent);animation:pl 1.2s infinite}
+.pill.stale{border-color:var(--warn)}.pill.stale .ic{background:var(--warn);border-radius:2px}
+.pill.error{border-color:var(--bad)}.pill.error .ic{background:var(--bad);border-radius:0;transform:rotate(45deg)}
+@keyframes pl{50%{opacity:.25}}
+@media (prefers-reduced-motion: reduce){.pill.loading .ic{animation:none}}
+.fitem{color:var(--muted);font-size:12px}.fitem b{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
+progress{width:120px;height:6px;vertical-align:middle;accent-color:var(--accent)}
+#err{background:color-mix(in srgb,var(--bad) 14%,transparent);border:1px solid var(--bad);border-radius:10px;padding:10px 14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
+.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.v{font-size:24px;font-weight:650;margin:4px 0;font-variant-numeric:tabular-nums;line-height:1.2}
+.v small{font-size:13px;font-weight:500;color:var(--muted)}
+.s{color:var(--muted);font-size:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}.two>*{min-width:0}
+@media(max-width:900px){.two{grid-template-columns:1fr}}
+.muted{color:var(--muted)}.small{font-size:12px}.mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+.chart{position:relative;width:100%}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart text{font:11px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;fill:var(--muted)}
+.chart .grid{stroke:var(--grid);stroke-width:1}.chart .axis{stroke:var(--line);stroke-width:1}
+.chart .hit{fill:transparent}.chart .hit:hover,.chart .hit.on{fill:color-mix(in srgb,var(--text) 7%,transparent)}
+.legend{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:2px 0 6px}
+.legend span{display:inline-flex;align-items:center;gap:6px}.sw{width:10px;height:10px;border-radius:3px;flex:none}.sw.line{height:3px;width:14px;border-radius:2px}
+#tip{position:fixed;z-index:30;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;box-shadow:0 6px 20px #0006;max-width:240px}
+#tip .tt{color:var(--muted);margin-bottom:4px}#tip .tr{display:flex;gap:8px;align-items:center;justify-content:space-between}#tip .tr b{font-variant-numeric:tabular-nums}
+#tip .tk{display:inline-flex;align-items:center;gap:6px;color:var(--muted)}
+.stack{display:flex;height:14px;border-radius:4px;overflow:hidden;gap:2px;margin:8px 0 6px;background:transparent}
+.stack i{display:block;min-width:2px}
+dl.facts{display:grid;grid-template-columns:1fr auto;gap:6px 12px;margin:8px 0 0}
+dl.facts dt{color:var(--muted)}dl.facts dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.scroll{overflow-x:auto;max-width:100%}
+table{width:100%;border-collapse:collapse}
+th,td{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;white-space:nowrap}
+th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+th button{all:unset;cursor:pointer;display:inline-flex;gap:4px;align-items:center}th button:hover{color:var(--text)}
+th button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+th[aria-sort="ascending"] button,th[aria-sort="descending"] button{color:var(--text)}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+#vt td:first-child,#vt th:first-child{position:sticky;left:0;background:var(--panel);z-index:1;white-space:normal;min-width:150px;max-width:220px}
+.st{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:999px;font-size:12px;white-space:nowrap;border:1px solid var(--line)}
+.st.active{border-color:var(--accent2)}.st.banned{border-color:var(--bad)}.st.quarantined,.st.out{border-color:var(--warn)}
+.st .g{font-weight:700}.st.active .g{color:var(--accent2)}.st.banned .g{color:var(--bad)}.st.quarantined .g,.st.out .g{color:var(--warn)}
+.flag{color:var(--bad);font-weight:700}
+details summary{cursor:pointer;color:var(--muted);padding:4px 0}
+footer{padding-bottom:30px;color:var(--muted);font-size:12px;line-height:1.7}
+.sk{color:var(--muted)}
+@media(max-width:600px){header,main,footer{padding-left:10px;padding-right:10px}.kpis{grid-template-columns:1fr 1fr;gap:8px}.kpi{padding:10px}.v{font-size:19px}.panel{padding:12px}th,td{padding:7px 6px}.tools{width:100%}}
+
+.intro{max-width:900px;color:var(--muted);font-size:13px;margin:6px 0 0}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:999px;font-size:12px;white-space:nowrap;border:1px solid var(--line)}
+.badge .g{font-weight:700}.badge.overturned{border-color:var(--warn)}.badge.overturned .g{color:var(--warn)}.badge.kept{border-color:var(--accent2)}.badge.kept .g{color:var(--accent2)}
+.detail td{background:color-mix(in srgb,var(--text) 3%,transparent);white-space:normal}
+.detail table th,.detail table td{padding:5px 8px}
+.chg{color:var(--warn);font-weight:700}
+.about h3{font-size:14px;margin:14px 0 4px}.about p,.about li{color:var(--muted);font-size:13px;max-width:900px}.about code{font-size:12px}
+
+.badge.changed{border-color:var(--warn)}.badge.changed .g{color:var(--warn)}.badge.unchanged{border-color:var(--accent2)}.badge.unchanged .g{color:var(--accent2)}
+.srclink{font-size:11px;margin-left:6px}
+.vote-disagree{color:var(--warn);font-weight:600}.vote-timeout{color:var(--bad);font-weight:600}
+.healthy{max-width:900px}.healthy p,.healthy li{font-size:13px;color:var(--muted)}.healthy b{color:var(--text)}
+.diff{border-left:3px solid var(--accent);padding:6px 12px;margin:10px 0 0;max-width:900px;font-size:13px;color:var(--muted)}
+.seeds label{display:inline-flex;gap:6px;align-items:center;margin:2px 12px 2px 0;font-size:12px}
+.linkbtn{all:unset;cursor:pointer;color:var(--accent);font-variant-numeric:tabular-nums}.linkbtn:hover{text-decoration:underline}.linkbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+pre.req{white-space:pre-wrap;word-break:break-all;font-size:11px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;margin:4px 0 10px;max-width:100%}
+.unv{border:1px dashed var(--warn);border-radius:999px;padding:0 6px;font-size:11px;color:var(--warn);white-space:nowrap}
+
+.tree{list-style:none;margin:6px 0 0;padding:0}
+.tree ul{list-style:none;margin:0;padding-left:22px;border-left:1px dashed var(--line)}
+.tree li{margin:6px 0;position:relative}
+.tree ul>li::before{content:"";position:absolute;left:-22px;top:12px;width:16px;border-top:1px dashed var(--line)}
+.nodeline{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+.edge{display:inline-flex;flex-wrap:wrap;gap:4px;align-items:center}
+.tag{display:inline-flex;align-items:center;gap:4px;padding:1px 7px;border-radius:999px;font-size:11px;border:1px solid var(--line);white-space:nowrap;color:var(--muted)}
+.tag.acc{border-color:var(--s1);color:var(--text)}.tag.fin{border-color:var(--s3);color:var(--text)}.tag.unk{border-style:dashed}
+.tag.ext{border-color:var(--s2);color:var(--text)}.tag.bad{border-color:var(--bad);color:var(--bad);font-weight:600}.tag.warn{border-color:var(--warn);color:var(--warn)}
+.tag .g{font-weight:700}
+.rootcard{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0;background:color-mix(in srgb,var(--text) 2%,transparent)}
+.rootcard>summary{cursor:pointer;color:var(--text);list-style-position:inside}
+.decl{margin:6px 0 2px;font-size:12px}.decl table th,.decl table td{padding:4px 8px}
+.bar{display:inline-block;height:8px;border-radius:2px;background:var(--s1);vertical-align:middle;margin-right:6px}
+.bar.f{background:var(--bad)}.bar.x{background:var(--s2)}
+.reading{border-left:3px solid var(--accent2);padding:8px 12px;max-width:900px;font-size:13px}
+.reading.held{border-color:var(--warn)}
+.examples button{margin:2px 6px 2px 0}
+.zero{color:var(--muted)}
+input{max-width:100%}
+.stackgrid{display:grid;gap:16px;min-width:0}
+[hidden]{display:none!important}
+
+.case{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0;background:color-mix(in srgb,var(--text) 2%,transparent)}
+.case>summary{cursor:pointer;color:var(--text)}
+.steps{list-style:none;margin:8px 0 0;padding:0;border-left:2px solid var(--line)}
+.steps li{margin:4px 0;padding-left:12px;position:relative;font-size:13px}
+.steps li::before{content:"";position:absolute;left:-5px;top:7px;width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.steps li.ok::before{background:var(--accent2)}.steps li.bad::before{background:var(--bad)}.steps li.wait::before{background:var(--warn)}
+.clock{font-variant-numeric:tabular-nums;font-weight:600}
+.flagrow td{white-space:normal}
+#profile[hidden]{display:none}
+
+.kpi.alert{border-color:var(--bad)}.kpi.alert .v{color:var(--bad)}
+tr.sevred td:first-child{box-shadow:inset 3px 0 0 var(--bad)}tr.sevamber td:first-child{box-shadow:inset 3px 0 0 var(--warn)}
+td.wrap{white-space:normal;min-width:220px;max-width:420px}
+.hyp{margin:6px 0 0;padding-left:18px}.hyp li{margin:4px 0;font-size:13px}
+.watch{border:1px solid var(--line);border-left:3px solid var(--muted);border-radius:10px;padding:10px 12px;margin:8px 0;max-width:980px}
+.watch.done{border-left-color:var(--accent2)}.watch.started{border-left-color:var(--warn)}
+.watch p{margin:6px 0}
+#facts dl.facts{grid-template-columns:minmax(0,1fr) auto}#facts dt,#facts dd{min-width:0;overflow-wrap:anywhere}
+@media(max-width:600px){#facts dl.facts{grid-template-columns:minmax(0,1fr)}#facts dd{text-align:left;margin-bottom:6px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the explorer</a>
+<header>
+  <div class="hrow">
+    <h1><span class="dot" aria-hidden="true"></span>Protocol Change Explorer</h1>
+    <nav class="top" aria-label="Site"><a href="index.html">Network dashboard</a><a href="consensus.html">Consensus health</a><a href="penalties.html">Penalties</a><a href="protocol-changes.html" aria-current="page">Protocol changes</a><a href="contracts.html">Contracts</a><a href="validator.html">Validator profiles</a><a href="explorer.html">Explorer</a><a href="#about">How it works</a></nav>
+  </div>
+  <p class="intro">Did anyone change the rules? For Bradbury and Clarke (chain 4221): every proxy's <b>implementation</b> and <b>admin</b> against the published deployment book, who <b>owns</b> each ProxyAdmin, whether the <b>address book</b> is still sealed with the published manifest, whether the protocol is <b>paused</b>, and a <b>timeline</b> of every upgrade, facet swap, address-book change, ownership move, role grant and pause since the deployments were created. Anything that differs from the book is red. The announced reserve upgrade and governance handoff are shown as pending items that turn green when they happen.</p>
+  <p class="diff" id="difference"><b>How this page differs from the others.</b> The other pages decode consensus, staking, message and penalty events. None reads an upgrade, a facet swap, an address-book change, a role grant or a ProxyAdmin's owner, and none compares the live contracts with the book. Validator operators can get the same events as phone alerts with <code>glv-protocol-watch</code> in clarke-validator-kit.</p>
+  <div class="hrow" style="margin-top:10px">
+    <div class="muted small">Read live in your browser · times are in your local time zone</div>
+    <div class="tools">
+      <div class="seg" role="group" aria-label="Network" id="net"></div>
+      <button id="refresh" type="button">Refresh</button>
+      <button id="theme" type="button" aria-label="Switch between light and dark">◐</button>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <section class="panel" id="fresh" aria-label="Data freshness and coverage" role="status" aria-live="polite">
+    <span class="pill loading" id="pill"><span class="ic" aria-hidden="true"></span><span id="pillText">Loading</span></span>
+    <span class="fitem" id="fDetail">Connecting…</span>
+    <span class="fitem" id="fProg" hidden><progress id="prog" max="100" value="0" aria-label="Load progress"></progress> <span id="progText"></span></span>
+  </section>
+  <p class="small muted" id="covered" style="margin:-6px 4px 0"></p>
+  <div id="err" role="alert" hidden></div>
+
+  <section class="kpis" id="kpis" aria-label="Headline numbers"></section>
+  <section class="panel"><h2>The reading</h2><div id="reading"></div></section>
+  <section class="panel"><h2>Watched items</h2><p class="sub">Changes the deployment notes announce. Each stays pending until it happens on chain.</p><div id="watched"></div></section>
+
+  <section class="panel">
+    <h2>Timeline</h2>
+    <p class="sub" id="tlsub"></p>
+    <div class="tools" style="margin-bottom:8px"><div class="seg" role="group" aria-label="Which events" id="tlview"><button type="button" data-v="all">All</button><button type="button" data-v="after">After sealing</button><button type="button" data-v="flags">Flagged</button></div><button id="csv" type="button">Download as CSV</button></div>
+    <div class="scroll" tabindex="0" role="region" aria-label="Timeline, scrolls sideways"><table>
+      <thead><tr><th scope="col">Time</th><th scope="col">Contract</th><th scope="col">Event</th><th scope="col">Old → new</th><th scope="col">Phase</th><th scope="col">Flag</th></tr></thead>
+      <tbody id="tlrows"><tr><td colspan="6" class="muted">Loading…</td></tr></tbody>
+    </table></div>
+  </section>
+
+  <section class="panel">
+    <h2>Current state against the book</h2>
+    <p class="sub" id="stsub"></p>
+    <div class="scroll" tabindex="0" role="region" aria-label="Proxies, scrolls sideways"><table id="st">
+      <thead><tr><th scope="col">Proxy</th><th scope="col">Implementation slot (P1)</th><th scope="col">Admin slot (P2)</th><th scope="col">ProxyAdmin owner (P3)</th><th class="num" scope="col">Events</th></tr></thead>
+      <tbody id="strows"><tr><td colspan="5" class="muted">Loading…</td></tr></tbody>
+    </table></div>
+  </section>
+
+  <section class="two">
+    <div class="panel"><h2>Address book, pause and beacons</h2><p class="sub">P4 against the README, P5 pause state, P6 beacons against the book's Blueprint entries.</p><div id="facts"></div></div>
+    <div class="panel"><h2>ProxyAdmin owners</h2><p class="sub">The owner of a ProxyAdmin can upgrade its proxy. Owners other than the deployer come first.</p>
+      <div class="scroll" tabindex="0" role="region" aria-label="ProxyAdmin owners"><table><thead><tr><th scope="col">ProxyAdmin</th><th scope="col">Address</th><th scope="col">owner()</th></tr></thead><tbody id="adrows"></tbody></table></div></div>
+  </section>
+
+  <section class="panel" id="sources">
+    <h2>Sources: every request behind the numbers</h2>
+    <p class="sub">Every value on this page is built from the requests below and nothing else. Copy one into a terminal to check it.</p>
+    <div id="srcList" class="small"></div>
+  </section>
+
+  <section class="panel about" id="about">
+    <h2>About: method, limits and what was checked</h2>
+    <h3>What is watched</h3>
+    <ul>
+      <li>From genlayer-networks commit <code>f1f0c92</code>: every book key with a <code>…Implementation</code> entry is a proxy (49 addresses on Clarke, 40 on Bradbury; keys at one address are one proxy), every <code>…ProxyAdmin</code> key (49 on Clarke; Bradbury's book has none, so its admins are read from the proxies' admin slots), the two beacons and, on Clarke, <code>GovernancePause</code>.</li>
+      <li>15 events: <code>Upgraded</code>, <code>AdminChanged</code>, <code>BeaconUpgraded</code>, <code>Initialized</code>, <code>OwnershipTransferStarted</code>, <code>OwnershipTransferred</code>, <code>RoleGranted</code>, <code>RoleRevoked</code>, <code>AddressUpdated</code>, <code>ProtocolSealed</code>, <code>ProtocolPauseBound</code>, <code>FacetSet</code>, <code>FacetBatchApplied</code>, <code>Paused</code>, <code>Unpaused</code>. A log is decoded only when it comes from a contract that declares its topic and fits the definition exactly; an ERC-1967 event from an address in neither book is listed as "unknown address" and never joined to a book key.</li>
+      <li>Names beside raw values: an address-book key from the hash of each book key, a role from the hash of each <code>…_ROLE</code> getter in the artifacts (the role the deployer still holds on the staking contracts, <code>0x155e7f76…</code>, is <code>QUARANTINE_MANAGER_ROLE</code>), a facet selector from the staking artifacts' functions.</li>
+    </ul>
+    <h3>Rules (fixed before the page was written)</h3>
+    <ul>
+      <li><b>P1, P2.</b> Each implementation and admin slot is "unchanged" when it equals the book and no change is logged, "changed by a logged upgrade" or "matches book, upgraded since creation" when an event explains it, and <b>drift</b> otherwise. <b>P3</b> ProxyAdmin owners, labelled when they are the README's deployer. <b>P4</b> <code>isSealed()</code>, <code>manifestCommitment()</code> and the pause binding against the README and the book. <b>P5</b> pause state. <b>P6</b> beacons against the book's Blueprint entries.</li>
+      <li>Setup ends at the deployment's first <code>ProtocolSealed</code>. After it: <b>F1</b> implementation or admin changed, <b>F2</b> address book changed, <b>F3</b> facet swap, <b>F4</b> ownership or role change, <b>F5</b> pause.</li>
+      <li>Hypotheses: <b>H1</b> on Clarke every implementation slot equals the book except where a logged upgrade explains it; <b>H2</b> the reserve still holds the placeholder.</li>
+    </ul>
+    <h3>Limits</h3>
+    <ul>
+      <li>Staking routes calls through a selector-to-facet router, so a facet swap changes behaviour without an <code>Upgraded</code>: the page reads <code>FacetSet</code> from Staking. Any other contract with a custom router would be missed.</li>
+      <li>The state reads catch a slot change, not a behaviour change behind an unchanged slot.</li>
+      <li>If nothing changed since creation, the timeline holds only setup events. That is a reading, not an error: the page is for the day something does change.</li>
+    </ul>
+    <h3>What was verified</h3>
+    <p><code>npm test</code> (<code>test/protocol-changes.test.mjs</code>, no network): the books, slots, topics, selectors, role and key hashes re-derive from their definitions and match genlayer-networks <code>f1f0c92</code>; 12 hand-worked chain cases and the negative controls; three decoders compared field by field (this page's, viem's, and a standard-library Python decoder with its own Keccak, <code>scripts/protocol_crosscheck.py</code>). The built page was loaded in headless Chrome against a mocked RPC serving the fixture logs and state. The chain-4221 path was checked on synthetic fixtures only: the build machine could not reach the chain RPC.</p>
+    <p class="small">In the browser console, <code>__protocol</code> holds the load state, counts and errors; <code>__protocol.analysis()</code> the reading; <code>__protocol.refresh()</code> reloads and <code>__protocol.clearCache()</code> starts from empty.</p>
+  </section>
+</main>
+<noscript><p style="padding:16px">This page needs JavaScript to read the chain.</p></noscript>
+<footer>
+  Reads chain 4221 from <span class="mono" id="rpcName">rpc.testnet-chain.genlayer.com</span> with no backend and no tracking; results are cached in this browser.
+  <a href="https://github.com/yoyoblair333-wq/clarke-network-dashboard">source (MIT)</a> · <a href="https://github.com/yoyoblair333-wq/clarke-network-dashboard/blob/main/docs/PROTOCOL_CHANGES.md">docs</a> · built by ForeignRiches Capital
+</footer>
+<script src="protocol-changes.js"></script>
+</body>
+</html>

@@ -101,3 +101,50 @@ The chain-4221 path is checked in a browser (5 minutes): the build machine canno
 - Staking routes calls through a selector-to-facet router: a facet swap changes behaviour without any `Upgraded`, so the page reads `FacetSet` from Staking. Any other contract with a custom router would be missed.
 - An implementation can change behaviour through its own storage or a write to the slot without an event; the state reads catch a slot change, not a behaviour change behind an unchanged slot.
 - Nothing may have changed since 26 Nov. The value is the watcher for the day something does.
+
+## Views
+
+| View | What it shows |
+|---|---|
+| Headline numbers | Changes after sealing by kind, implementation slots read and drifting, ProxyAdmin owners read and not the deployer, the address book (P4), the pause state (P5), ERC-1967 events from unknown addresses |
+| The reading | One plain paragraph, and H1 and H2 judged with their transactions (H1 is shown for Bradbury too, marked as not pre-registered there) |
+| Watched items | W1 and W2 on Clarke, with the slot, the epoch at the head and the transactions that moved them |
+| Timeline | Every decoded event, newest first: time, block and EVM transaction, contract (book name), event, old → new (book names for addresses, function names for a facet selector, role and key names from their hashes), setup or after sealing, flag. Filters: all, after sealing, flagged. CSV export |
+| Current state against the book | One row per proxy address: P1 and P2 with the slot, the explaining transaction or the conflicting book entries, the ProxyAdmin's owner, and the number of watched events at that address. Rows that differ from the book come first |
+| Address book, pause and beacons | P4, P5 and P6 with the README or book value and its line |
+| ProxyAdmin owners | Every ProxyAdmin (book key, or "found in an admin slot" on Bradbury) and its `owner()` |
+| Sources | The log filter and example state reads as `curl` commands, unknown addresses, skipped logs and errors |
+
+## Reads
+
+`eth_blockNumber`, one `eth_getLogs` filter over every watched address of both deployments (143 contracts, 15 topics) from block 694,000 to the head with the shared range scanner (cached; later refreshes read only new blocks), then, for the deployment on screen, `eth_getStorageAt` on the implementation and admin slot of each proxy and `eth_call` for `epoch()`, `isSealed()`, `manifestCommitment()`, `protocolPause()`, `paused()`, the beacons' `implementation()` and `owner()` of every ProxyAdmin, the AddressManager and GovernancePause (about 160 requests on Clarke). On Bradbury the admins found in the slots get `owner()` and a second log pass for `OwnershipTransferred`. Requests go through the shared client in `src/consensus/core.mjs`: one at a time, 250 ms apart, with backoff on rate limits. A first visit takes about a minute.
+
+## Verification
+
+`npm test` runs `test/protocol-changes.test.mjs`: 34 tests, no network.
+
+- **Provenance.** The commit is `f1f0c92`. The counts in the pre-registration hold (49 and 40 proxy addresses, 49 ProxyAdmins from 50 keys, 2 beacons each, GovernancePause, 15 events). Every topic0, the three ERC-1967 slots and the view selectors re-derive with viem; every role name, key hash and staking selector re-derives from its text. `python3 -I scripts/protocol_crosscheck.py --networks <checkout>` compared both books, every proxy pairing, every admin key and every declaration of a watched event in both `abi/` trees with `abi.mjs`; no problems.
+- **A finding from the derivation.** keccak256(`QUARANTINE_MANAGER_ROLE`) is `0x155e7f76…ec386f`, the role clarke-validator-kit `research/upgrade-keys` found the deployer still holding on all 17 staking contracts and could not name (`README.md:61-63`). The name comes from the `QUARANTINE_MANAGER_ROLE()` getter in the f1f0c92 artifacts; what it permits is still not read from code.
+- **Chain fixtures.** [`test/fixtures/protocol-chain.json`](../test/fixtures/protocol-chain.json) holds 73 logs in the exact `eth_getLogs` shape, encoded with viem from the stored fragments by [`test/fixtures/make-protocol-chain.mjs`](../test/fixtures/make-protocol-chain.mjs) (a test regenerates it and checks the bytes), 9 negative-control logs, and three head states (clean, the scenario, the scenario with a planted drift).
+- **Each case.** Every one of the 12 cases has its own test. The scenario produces exactly the planted flags (five F1, one F2, one F3, five F4, three F5); the setup alone produces none, with H1 and H2 holding and W1 and W2 pending; with no `ProtocolSealed` in the scan nothing is flagged.
+- **Negative controls.** The unknown-address `Upgraded` is listed and joined to nothing; a `FacetSet` from AddressManager, an `AddressUpdated` from an unrelated contract, a `RoleGranted` from FeeManager (which does not declare it), a missing topic, an address word with high bits, extra data and a `bytes4` with a non-zero tail are not decoded, each with its reason; a slot equal to the book with no event reads "unchanged" on every proxy; a planted slot with no event reads "drift" and H1 fails.
+- **Three decoders, field by field.** Every log is decoded by the page's decoder, by viem's `decodeEventLog` (strict) and by [`scripts/protocol_crosscheck.py`](../scripts/protocol_crosscheck.py) (standard library only, its own Keccak, every topic0, slot and hash recomputed). All three agree on every field; the Python script also judges P1, the setup boundary, F1-F5 and the role and key names on its own, and they match `core.mjs`.
+- **Browser.** The built page was loaded in headless Chrome against a mocked RPC that answers `eth_getLogs` by its filter from the fixture and the state reads from the fixture states: Clarke and Bradbury at 1280 px dark, Clarke at 390 px light, and the planted-drift state. Each run had zero console errors and no horizontal overflow, and read the same counts, flags and verdicts as the tests.
+- **Not verified live:** the chain-4221 path. The build machine could not reach `rpc.testnet-chain.genlayer.com`, so H1 and H2 have to be judged in a browser (below).
+
+## Live check (5 minutes, in a browser)
+
+1. Open `protocol-changes.html?net=clarke` and wait for the green "Live" pill (about a minute on a first visit). The line under it should say "State of Clarke read".
+2. Read the reading panel: note H1 and H2 (holds or fails) and the number of changes after sealing. If either hypothesis fails, click its transaction and keep the link.
+3. Check "Implementation slots" reads 49/49 and "ProxyAdmin owners" 49/49. If a row in "Current state against the book" is red, note its name and slot.
+4. Check "Address book" reads "sealed" and "Pause" reads "not paused".
+5. In the timeline, choose "After sealing". An empty list is a reading (nothing changed). Click "Download as CSV" either way.
+6. Open the Sources panel and note anything under "Skipped logs" or "Errors".
+7. Switch to Bradbury and repeat steps 2 to 6 (40 proxies; its admins are listed as "found in an admin slot").
+
+## Limits
+
+- Staking routes calls through a selector-to-facet router: a facet swap changes behaviour without an `Upgraded`, so the page reads `FacetSet` from Staking. Any other contract with a custom router would be missed.
+- The state reads catch a slot change, not a behaviour change behind an unchanged slot, and not an upgrade path outside the ProxyAdmin route.
+- The beacons' pairing with the book's `…Blueprint` entries is a reading from names (P6, amber, never red).
+- If nothing changed since 26 Nov the timeline holds only setup events. The page and the watcher are for the day something does change.

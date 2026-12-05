@@ -29,7 +29,16 @@ How it differs from consensus health: `consensus.html` counts appeals as part of
 
 **Live:** https://yoyoblair333-wq.github.io/clarke-network-dashboard/appeals.html · **Source:** `src/appeals.js`, `src/appeals/core.mjs`, `src/appeals.html` · **Tests:** `npm test`
 
-## Penalty and Tribunal Explorer (new)
+## Protocol Change Explorer (new)
+
+Did anyone change the rules? For Bradbury and Clarke (chain 4221): every proxy's ERC-1967 implementation and admin slot against the published deployment book, the owner of every ProxyAdmin, `AddressManager.isSealed()` and `manifestCommitment()` against the README, the pause state of `GovernancePause` and `FeeManager`, and a timeline of every upgrade, facet swap, address-book change, ownership move, role grant and pause since the deployments were created (old and new value, function names for a facet swap). Drift from the book is red. The reserve upgrade and the governance handoff the Clarke README announces are pending items that turn green when they happen. Validator operators can get the same events as phone alerts with `tools/glv-protocol-watch` in clarke-validator-kit.
+
+- **Method.** Books, 15 event definitions, README facts, staking selectors and role names from genlayer-networks `f1f0c92` (`scripts/extract-protocol-abis.mjs`); ERC-1967 slots and events from the standard, re-derived in the tests. One `eth_getLogs` filter over 143 contracts from block 694,000, then about 160 paced state reads. The drift rules, flags, watched items and two hypotheses were committed before the page (docs, "Pre-registration").
+- **Verified.** `npm test` (`test/protocol-changes.test.mjs`, 34 tests): 12 hand-worked cases and the negative controls (an `Upgraded` from an unknown address is never joined to a book key, colliding topics are not decoded, a slot equal to the book with no event reads "unchanged"), and three decoders compared field by field (the page's, viem's, and a standard-library Python decoder with its own Keccak, `scripts/protocol_crosscheck.py`). The built page was loaded in headless Chrome against a mocked RPC with no console errors. The chain-4221 path has not been run against the live chain from the build machine, which cannot reach the RPC.
+
+**Live:** https://yoyoblair333-wq.github.io/clarke-network-dashboard/protocol-changes.html · **Docs:** [`docs/PROTOCOL_CHANGES.md`](docs/PROTOCOL_CHANGES.md) · **Source:** `src/protocol-changes.js`, `src/protocol-changes/decode.mjs`, `src/protocol-changes/core.mjs`, `src/protocol-changes.html` · **Tests:** `npm test`
+
+## Penalty and Tribunal Explorer
 
 Every strike, ban, pending and enforced slash, quarantine, judicial restriction and deterministic-violation tribunal on Bradbury and Clarke (chain 4221), followed from cause to stake with its clock: a slash from the moment it is recorded, through its epoch delay, to the `validatorPrime()` call that takes it from self-stake and delegations; a tribunal from its frozen electorate through commits and reveals to its verdict, conviction or release, and settlement. Every sequence is checked against ten rules taken from the docs (`slashing.mdx`, `deterministic-violations-and-tribunals.mdx`, genlayer-docs `a171ba9`), and anything the docs do not allow is flagged with its transactions. A one-validator view shows what is pending against its stake and what share falls on its delegators; each validator profile links to it.
 
