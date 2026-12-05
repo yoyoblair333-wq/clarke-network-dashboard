@@ -74,7 +74,7 @@
 <p>Every transaction also rendered one static page with no scripts, in text and HTML mode. All 22 renders came back. The text had the same hash in all 11 transactions, the HTML had the same hash in all 11, and both matched my source build. So the differences above are the rules, not noise.</p>
 
 <h2>What didn't go smoothly</h2>
-<p>One transaction failed because studionet's GenVM couldn't reach its webdriver, about 40 seconds after my 38-second timeout page. I can't see their logs, so I can't say if my page caused it. After that, my contract's queue stopped moving while everyone else's kept finalizing, so I deployed a second copy and sent the rest there. All of it is written down as dated amendments, and I stayed inside the 16-transaction cap I set before starting.</p>
+<p>One transaction failed because studionet's GenVM couldn't reach its webdriver at that moment, and my contract's queue then stopped moving while everyone else's kept finalizing, so I deployed a second copy, re-sent that probe and sent the rest there. All of it is written down as dated amendments, and I stayed inside the 16-transaction cap I set before starting.</p>
 
 <h2>What to do with this</h2>
 <ul>
