@@ -381,7 +381,8 @@ function renderProfile() {
   ].sort((a, b) => b[0] - a[0]);
   root.append(panel('Bans, quarantine, slashes and strikes', 'ValidatorBannedIdleness, ValidatorBanRemoved, AllValidatorBansRemoved, ValidatorQuarantined / ValidatorQuarantineRemoved, ValidatorSlash, and SlashedFromIdleness from any contract. Strike types are the idleness-bans study\'s reading, not GenLayer documentation.',
     hist.length ? h('div', { class: 'scroll' }, h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, 'Block'), h('th', {}, 'Event'), h('th', {}, 'Detail'), h('th', {}, 'Transaction'))),
-      h('tbody', {}, ...hist.map(([b, e, d, tx]) => h('tr', {}, h('td', {}, fmt(b)), h('td', {}, e), h('td', {}, d), h('td', {}, tx && !/^0x0+$/.test(tx) ? txLink(tx) : '')))))) : h('p', { class: 'muted' }, 'None on record in the scanned range.')));
+      h('tbody', {}, ...hist.map(([b, e, d, tx]) => h('tr', {}, h('td', {}, fmt(b)), h('td', {}, e), h('td', {}, d), h('td', {}, tx && !/^0x0+$/.test(tx) ? txLink(tx) : '')))))) : h('p', { class: 'muted' }, 'None on record in the scanned range.'),
+    h('p', { class: 'small' }, h('a', { href: `penalties.html?addr=${pr.addr}&net=${vp.net}`, title: 'Penalty and Tribunal Explorer for this validator' }, 'Penalties tab: pending slashes and their clock, tribunals, judicial restrictions, and what share of a slash falls on delegators →'))));
 
   root.append(panel('What this page does not show, and why', null, h('ul', { class: 'small left-out' },
     h('li', {}, 'Identity change history and intermediate operator transfers: no documented event (see above).'),

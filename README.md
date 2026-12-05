@@ -29,7 +29,16 @@ How it differs from consensus health: `consensus.html` counts appeals as part of
 
 **Live:** https://yoyoblair333-wq.github.io/clarke-network-dashboard/appeals.html · **Source:** `src/appeals.js`, `src/appeals/core.mjs`, `src/appeals.html` · **Tests:** `npm test`
 
-## Message Explorer (new)
+## Penalty and Tribunal Explorer (new)
+
+Every strike, ban, pending and enforced slash, quarantine, judicial restriction and deterministic-violation tribunal on Bradbury and Clarke (chain 4221), followed from cause to stake with its clock: a slash from the moment it is recorded, through its epoch delay, to the `validatorPrime()` call that takes it from self-stake and delegations; a tribunal from its frozen electorate through commits and reveals to its verdict, conviction or release, and settlement. Every sequence is checked against ten rules taken from the docs (`slashing.mdx`, `deterministic-violations-and-tribunals.mdx`, genlayer-docs `a171ba9`), and anything the docs do not allow is flagged with its transactions. A one-validator view shows what is pending against its stake and what share falls on its delegators; each validator profile links to it.
+
+- **Method.** 48 event definitions per deployment from genlayer-networks `f1f0c92` (`TribunalAppeal`, the phase contracts, `Idleness`, `Slash`, `Staking`), one `eth_getLogs` filter, newest first, with the Appeals Explorer's scanner; `epoch()` and `delayInEpochs()` at the head. The event list, rules, window and hypothesis were committed before the page (docs, "Pre-registration"). The decoder (`src/penalties/decode.mjs`) has no dependencies and is meant to be reused.
+- **Verified.** `npm test` (`test/penalties.test.mjs`, 30 tests): 14 hand-worked cases and negative controls in synthetic `eth_getLogs` fixtures encoded with viem, one log of every event kind on both deployments, every rule fired on its own minimal sequence, and three decoders compared field by field (the page's, viem's, and a standard-library Python decoder with its own Keccak, `scripts/penalties_crosscheck.py`). The built page was loaded in headless Chrome against a mocked RPC with no console errors. The chain-4221 path has not been run against the live chain from the build machine, which cannot reach the RPC.
+
+**Live:** https://yoyoblair333-wq.github.io/clarke-network-dashboard/penalties.html · **Docs:** [`docs/PENALTY_EXPLORER.md`](docs/PENALTY_EXPLORER.md) · **Source:** `src/penalties.js`, `src/penalties/decode.mjs`, `src/penalties/core.mjs`, `src/penalties.html` · **Tests:** `npm test`
+
+## Message Explorer
 
 Every internal and external message on Bradbury and Clarke (chain 4221), decoded from all 20 `Messages` and all 26 `MessagePayments` events plus the message, creation and finalisation events of `ConsensusMainWithFees` (definitions and addresses from genlayer-networks `f1f0c92`). Four views: a **message tree** per transaction (parent, children, grandchildren; each link labelled on accepted or on finalized, internal or external, with value and budget), the **external-message ledger** (reserved, released, reimbursed, refunds owed, freezes, value claimed or returned to the ghost contract), the **failures** (all 13 kinds, zeros shown), and **network totals per day**. A studionet mode reads the same trees from `eth_getTransactionByHash` (`triggered_by` / `triggered_transactions`) and flags children that came from an execution an appeal overturned.
 
