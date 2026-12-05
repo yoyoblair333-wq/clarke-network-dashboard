@@ -29,6 +29,15 @@ How it differs from consensus health: `consensus.html` counts appeals as part of
 
 **Live:** https://yoyoblair333-wq.github.io/clarke-network-dashboard/appeals.html · **Source:** `src/appeals.js`, `src/appeals/core.mjs`, `src/appeals.html` · **Tests:** `npm test`
 
+## Message Explorer (new)
+
+Every internal and external message on Bradbury and Clarke (chain 4221), decoded from all 20 `Messages` and all 26 `MessagePayments` events plus the message, creation and finalisation events of `ConsensusMainWithFees` (definitions and addresses from genlayer-networks `f1f0c92`). Four views: a **message tree** per transaction (parent, children, grandchildren; each link labelled on accepted or on finalized, internal or external, with value and budget), the **external-message ledger** (reserved, released, reimbursed, refunds owed, freezes, value claimed or returned to the ghost contract), the **failures** (all 13 kinds, zeros shown), and **network totals per day**. A studionet mode reads the same trees from `eth_getTransactionByHash` (`triggered_by` / `triggered_transactions`) and flags children that came from an execution an appeal overturned.
+
+- **Method.** One `eth_getLogs` filter over the six contracts of both deployments, newest first, with the Appeals Explorer's scanner; lifecycle events only for transactions in trees; the parent's stored record (`getStoredTransactionDataLight`) on request for value and budget per link. A link is drawn only where an event names both ends; the phase rules, the "parent not in window" rule and the ledger statuses are listed in the docs. Shared paced client (one request at a time, 250 ms apart).
+- **Verified.** `npm test` (`test/messages.test.mjs`, 28 tests): twelve hand-worked chain cases and five negative controls in recorded `eth_getLogs` fixtures, one log of every event kind on both deployments, and three decoders compared field by field (the page's, viem's, and a standard-library Python decoder with its own Keccak, `scripts/messages_crosscheck.py`); four real studionet trees. The built page was loaded in headless Chrome (mocked chain RPC, live studionet) with no console errors. The chain-4221 path has not been run against the live chain from the build machine, which cannot reach the RPC.
+
+**Live:** https://yoyoblair333-wq.github.io/clarke-network-dashboard/messages.html · **Docs:** [docs/MESSAGE_EXPLORER.md](docs/MESSAGE_EXPLORER.md) · **Tests:** `npm test`
+
 ## Transaction Autopsy (new)
 
 Paste any GenLayer transaction hash and get a step-by-step replay of its life (submitted, activated, leader proposal, commits, reveals, decision, rotations, appeals, finalized) with the time, block and address of each step, and a plain-English verdict on why it ended as it did, for example "Stalled on free AI text: the leaders' free-text answers changed from round to round and no validator agreed in any round". It reads **studionet** and **Bradbury and Clarke** (chain 4221), auto-detecting the network from the hash. On studionet it also shows the leader's output, each validator's vote, model label and run time, the equivalence principle found in the contract source, appeal bonds and payouts, and the fee as a multiple of one round (base units, never money). Shareable links (`?tx=…&net=…`), ten one-click real examples, dark and light, mobile layout, a copyable text summary and a JSON download.
@@ -92,7 +101,7 @@ A status page for GenLayer's public endpoints with recorded uptime history: the 
 ```bash
 npm install
 npm run build   # bundles app.js and stamps a cache-busting version into docs/index.html
-npm test        # unit tests for the consensus dashboard, appeals explorer, contract explorer, chooser, validator profiles and status probe (no network)
+npm test        # unit tests for the consensus dashboard, appeals explorer, message explorer, contract explorer, chooser, validator profiles and status probe (no network)
 # open docs/index.html, or serve the docs/ folder (GitHub Pages: Settings → Pages → main /docs)
 ```
 
