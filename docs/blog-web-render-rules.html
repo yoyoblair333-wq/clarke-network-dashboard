@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What your contract gets from a web page: the eleven rules between gl.nondet.web.render and the page</title><meta name="description" content="A builder&#x27;s guide to what gl.nondet.web.render really returns to a GenLayer Intelligent Contract: eleven rules read from the GenVM source and each shown on studionet with its own test page.">
+<link rel="icon" href="foreignriches-capital-512.jpg"><link rel="stylesheet" href="site.css?v=c89164a51e"></head>
+<body><div class="wrap">
+<header class="top"><a class="brand" href="stake.html"><img src="foreignriches-capital-512.jpg" alt="">ForeignRiches Capital</a>
+<nav class="links"><a href="index.html">Network dashboard</a><a href="readiness.html">Mainnet readiness</a><a href="consensus.html">Consensus health</a><a href="appeals.html">Appeals</a> <a href="dissent.html">Dissent</a> <a href="diversity.html">Model diversity</a> <a href="messages.html">Messages</a><a href="autopsy.html">Tx autopsy</a><a href="contracts.html">Contracts</a><a href="validator.html">Validator profiles</a><a href="status.html">Status</a><a href="weather.html">Network weather</a><a href="guide.html">Validator guide</a><a href="diagrams.html">Diagrams</a><a href="research.html">Research</a><a href="labs-tests-fee-simulator.html">Labs tests</a><a href="blog.html">Blog</a><a href="stake.html">Stake</a></nav></header>
+<h1>What your contract gets from a web page: the eleven rules between <code>gl.nondet.web.render</code> and the page</h1>
+<p class="meta">By 3books · ForeignRiches Capital · December 5, 2026</p>
+
+<p class="lede">Your browser shows you one thing. Your Intelligent Contract gets something else. I read every layer between <code>gl.nondet.web.render</code> and the page in the GenVM source, wrote a tiny test page for each rule, and rendered every one from a contract on studionet. Nine of the eleven rules hold exactly as the source says. Here they are, with the line that makes each one true.</p>
+
+<h2>One call, four layers</h2>
+<p>When your contract calls <code>gl.nondet.web.render(url, mode="text")</code>, the call goes through four pieces of code before a browser ever sees the URL:</p>
+<ol>
+<li><b>The Python standard library</b> packs the URL, the mode and <code>wait_after_loaded</code> into a request (<a href="https://github.com/genlayerlabs/genvm/blob/abb71bf891695b737e6a4f5211f4740a3b25543d/runners/genlayer-py-std/src/genlayer/nondet/web.py#L137-L190">web.py:137-190</a>).</li>
+<li><b>The GenVM host</b> clamps the wait and attaches a size limit taken from your contract's free memory (<a href="https://github.com/genlayerlabs/genvm/blob/abb71bf891695b737e6a4f5211f4740a3b25543d/modules/implementation/src/web/handler.rs#L60-L70">handler.rs:60-70</a>, <a href="https://github.com/genlayerlabs/genvm/blob/abb71bf891695b737e6a4f5211f4740a3b25543d/executor/src/wasi/genlayer_sdk.rs#L1063-L1087">genlayer_sdk.rs:1063-1087</a>).</li>
+<li><b>A Lua web module</b> checks the URL, calls the webdriver and decides what counts as failure (<a href="https://github.com/genlayerlabs/genvm/blob/abb71bf891695b737e6a4f5211f4740a3b25543d/modules/install/config/genvm-web-default.lua#L4-L56">genvm-web-default.lua</a>, <a href="https://github.com/genlayerlabs/genvm/blob/abb71bf891695b737e6a4f5211f4740a3b25543d/modules/install/lib/genvm-lua/lib-web.lua#L27-L71">lib-web.lua</a>).</li>
+<li><b>The webdriver</b>, a headless Chromium driven by Puppeteer, loads the page and hands back text, HTML or a screenshot (<a href="https://github.com/genlayerlabs/genvm/blob/abb71bf891695b737e6a4f5211f4740a3b25543d/modules/webdriver/src/prj/src/index.ts">index.ts</a>).</li>
+</ol>
+<p>Studionet runs that webdriver as the image <code>yeagerai/genlayer-genvm-webdriver:0.0.12</code> (Studio v0.123.6, <code>docker-compose.yml:229-230</code>). The image can be older than the source, so I didn't just read the code. I tested each rule on studionet and on the source build run on my own machine.</p>
+
+<h2>The eleven rules</h2>
+<table>
+<tr><th>#</th><th>Rule</th><th>Source (genvm abb71bf)</th><th>Studionet</th></tr>
+<tr><td>1</td><td>Text mode is the body's <code>innerText</code>, with whitespace collapsed</td><td>index.ts:50-56, 116-123</td><td>held</td></tr>
+<tr><td>2</td><td>HTML mode is the body only: no title, meta tags or JSON-LD</td><td>index.ts:125-129</td><td>held</td></tr>
+<tr><td>3</td><td>The page counts as loaded at <code>DOMContentLoaded</code></td><td>index.ts:93, 232-234</td><td>held</td></tr>
+<tr><td>4</td><td><code>wait_after_loaded</code> is capped at 60 s, twice</td><td>handler.rs:60-70, config.rs:10-12, index.ts:35-38</td><td>held</td></tr>
+<tr><td>5</td><td>The page load times out at 30 s, as status 408</td><td>index.ts:58-60, 93</td><td>held</td></tr>
+<tr><td>6</td><td>The window is 960 × 540, so you get the tablet layout</td><td>index.ts:241</td><td>held</td></tr>
+<tr><td>7</td><td>Any status outside 2xx and 304 raises <code>WEBPAGE_LOAD_FAILED</code></td><td>genvm-web-default.lua:4-6, 33-45</td><td>held</td></tr>
+<tr><td>8</td><td>A navigation that fails for an unlisted reason comes back as 418</td><td>index.ts:31, 58-71, 101-106</td><td>held</td></tr>
+<tr><td>9</td><td>A page over 1,024 MB of JavaScript heap comes back as 507</td><td>index.ts:33, 141-200, 289-294</td><td>not provoked</td></tr>
+<tr><td>10</td><td>Only <code>http</code> and <code>https</code> are allowed</td><td>lib-web.lua:27-32, 62-71</td><td>held</td></tr>
+<tr><td>11</td><td>The body is read up to a size limit; past it you get an error, not a cut</td><td>genlayer_sdk.rs:1063-1087, scripting/mod.rs:271-286</td><td>not provoked</td></tr>
+</table>
+<p>Every test page is public in <a href="webprobe/rules/index.html">webprobe/rules/</a>, and every studionet transaction hash is in <a href="https://github.com/yoyoblair333-wq/clarke-validator-kit/blob/main/research/web-render-rules/RESULTS.md">the results</a>.</p>
+
+<h2>1. Text mode is <code>innerText</code>, tidied</h2>
+<p>The webdriver takes <code>document.body.innerText</code>, trims every line, turns any run of spaces, tabs or no-break spaces into one space, and squeezes three or more newlines down to two. My test page had double spaces, tabs, indented lines, trailing spaces and four blank lines in a row. Studionet returned <code>R1-PRE two spaces and tabs</code>, no indented lines, and never more than one blank line. One surprise for anyone parsing prices or names: <code>&lt;b&gt;bold&lt;/b&gt;&lt;i&gt;italic&lt;/i&gt;</code> arrives as <code>bolditalic</code>. The browser adds no space between inline elements, so neither does the text you get.</p>
+
+<h2>2. HTML mode is the body, and only the body</h2>
+<p><code>mode="html"</code> returns <code>document.body.innerHTML</code>. My page had its title, a description tag, an <code>og:title</code> and a JSON-LD block in <code>&lt;head&gt;</code>. None of them came back. Neither did the <code>&lt;html&gt;</code>, <code>&lt;head&gt;</code> or <code>&lt;body&gt;</code> tags. If your contract reads structured data from a product or article page, render won't give it to you. Use <code>gl.nondet.web.get</code> for the raw document.</p>
+
+<h2>3. Loaded means <code>DOMContentLoaded</code></h2>
+<p>The browser stops waiting as soon as the HTML is parsed. It doesn't wait for images, network calls or anything a script writes afterwards. My page wrote one line before that point and another three seconds later. Without a wait, studionet returned only the first line. With <code>wait_after_loaded="6s"</code>, it returned both. If a site fills itself in with JavaScript, you need the wait.</p>
+
+<h2>4. The wait stops at 60 seconds, twice over</h2>
+<p>The host clamps <code>wait_after_loaded</code> to 60 s, and the webdriver clamps it again with its own 60 s default. I asked for 75 s on a page that shows a running clock. The clock read <code>60001</code> ms. One transaction can't tell which of the two clamps did it, but the cap is real.</p>
+
+<h2>5. 30 seconds to load, or 408</h2>
+<p>Navigation has a 30-second timeout. My page holds the browser in a script for 38 seconds before it finishes parsing. Studionet raised <code>WEBPAGE_LOAD_FAILED</code> with status <code>408</code> and the body <code>Navigation timeout</code>. That 408 comes from the renderer, not from the website.</p>
+
+<h2>6. You are browsing on a 960 × 540 screen</h2>
+<p>The webdriver sets the viewport to 1920/2 × 1080/2. My page printed what it saw: <code>R6-VIEWPORT=960x540 DPR=1</code>, and its breakpoint check said <code>tablet</code>. The screenshot was a 960 × 540 PNG. If a site hides a price or a table on narrower screens, your contract sees the tablet version.</p>
+
+<h2>7. Anything outside 2xx and 304 is an error</h2>
+<p>The Lua module accepts statuses 200 to 299 and 304. For everything else it raises a <code>gl.nondet.NondetException</code> with the cause <code>WEBPAGE_LOAD_FAILED</code>, and puts the status and the page's text in the context. A missing page on my site came back as status <code>404</code>, with GitHub Pages' "File not found" text as the body. You can catch it and read the status instead of letting the transaction fail.</p>
+
+<h2>8. 418 means "the browser couldn't tell you why"</h2>
+<p>The webdriver turns browser errors into its own status codes: 408 for a timeout, 502 when DNS fails, 503 when the connection is refused, 495 for a certificate error. Everything else becomes <code>418</code>, and so does a navigation that gets no response at all. I linked a file that the browser downloads instead of displaying. Studionet returned 418 with <code>net::ERR_ABORTED</code>. If you see 418, check whether the URL is a download, a redirect loop or something else a browser won't render.</p>
+
+<h2>9. The 1 GB heap limit (not provoked)</h2>
+<p>The source checks the page's JavaScript heap every 200 ms and returns 507 above 1,024 MB. I didn't push studionet's shared renderer to 1 GB. When I tried it on the source build on my own machine, the browser stalled for 200 seconds and the webdriver answered HTTP 500, not 507. GenVM treats that as a fatal error your contract can't catch. Instead my page reported the memory numbers the monitor reads. That turned up the one real difference in this study. On my source build the browser's heap limit was 1,120 MB (it starts with <code>--max-old-space-size=1024</code>). On studionet it was 3,586 MB, and the page reported 10 MB in use while holding 64 MB. Studionet's browser doesn't run with the source's memory flags, and its memory readings are rounded. Don't count on a clean 507 there.</p>
+
+<h2>10. http and https only</h2>
+<p>Before anything is fetched, the Lua module checks the URL's scheme. <code>ftp://</code> and <code>data:</code> URLs both came back as <code>SCHEMA_FORBIDDEN</code>, with the scheme named in the error. Plain <code>http://</code> works, and gave exactly the same text as https.</p>
+
+<h2>11. A size limit, but no cut (not provoked)</h2>
+<p>There's no size parameter for you to set. The host lets the body take up to three quarters of your contract's free memory, and a render needs at least 128 MiB free, so the limit is never below 96 MiB. A bigger body isn't truncated. The read fails with <code>READING_BODY</code>, a fatal error. A page that big isn't a fair thing to send through a shared service, so I only showed the safe side: 4.6 MB of text came back whole, with the same hash as on my source build.</p>
+
+<h2>The control</h2>
+<p>Every transaction also rendered one static page with no scripts, in text and HTML mode. All 22 renders came back. The text had the same hash in all 11 transactions, the HTML had the same hash in all 11, and both matched my source build. So the differences above are the rules, not noise.</p>
+
+<h2>What didn't go smoothly</h2>
+<p>One transaction failed because studionet's GenVM couldn't reach its webdriver, about 40 seconds after my 38-second timeout page. I can't see their logs, so I can't say if my page caused it. After that, my contract's queue stopped moving while everyone else's kept finalizing, so I deployed a second copy and sent the rest there. All of it is written down as dated amendments, and I stayed inside the 16-transaction cap I set before starting.</p>
+
+<h2>What to do with this</h2>
+<ul>
+<li>Need <code>&lt;head&gt;</code> data (titles, meta tags, JSON-LD)? Use <code>gl.nondet.web.get</code>, not render.</li>
+<li>Page built by JavaScript? Pass <code>wait_after_loaded</code>, and keep it under 60 s.</li>
+<li>Expect the tablet layout, and don't expect spaces between inline elements.</li>
+<li>Catch <code>gl.nondet.NondetException</code> and read the status. 408 and 418 come from the renderer, not from the site.</li>
+<li>Pages that hide text from people are a separate story, covered in my concealed-text study (<code>research/web-concealed-text</code> in the kit).</li>
+</ul>
+
+<h2>Check it yourself</h2>
+<p>The rules, the pages, the checks and my predictions were committed before the first transaction (<a href="https://github.com/yoyoblair333-wq/clarke-validator-kit/blob/main/research/web-render-rules/PREREG.md">PREREG.md</a>, sha256 <code>ea0d07f3…c862</code>). <code>python3 -I verify.py</code> recomputes every number from the raw records with the standard library: 21 of 21 checks pass. Everything is in <a href="https://github.com/yoyoblair333-wq/clarke-validator-kit/tree/main/research/web-render-rules">clarke-validator-kit/research/web-render-rules</a>, including <a href="https://github.com/yoyoblair333-wq/clarke-validator-kit/blob/main/research/web-render-rules/docs_patch/web-access-render-rules.mdx">a paragraph ready for the docs' web-access page</a>, which doesn't cover any of these rules yet.</p>
+<p>3books</p>
+<p class="meta">Other posts: <a href="blog-two-validators.html">Two Clarke validators in one week</a> · <a href="blog.html">All posts</a></p>
+<footer>ForeignRiches Capital · GenLayer Clarke testnet validators · open source: <a href="https://github.com/yoyoblair333-wq/clarke-validator-kit">clarke-validator-kit</a> · <a href="https://github.com/yoyoblair333-wq/clarke-network-dashboard">dashboard source</a></footer>
+</div></body></html>
