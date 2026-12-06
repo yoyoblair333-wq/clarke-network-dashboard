@@ -1,78 +1,206 @@
 <!doctype html><html><head><meta charset="utf-8"><style>
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{width:var(--w);height:var(--h);overflow:hidden}
-body{font-family:"Inter","Segoe UI",system-ui,sans-serif;color:#f3f0ff;background:#05031a}
+body{font-family:"Inter",system-ui,sans-serif;color:#f4f1ff;background:#04021a;position:relative}
+.abs{position:absolute}
+/* ---------- atmosphere ---------- */
 .bg{position:absolute;inset:0;background:
- radial-gradient(900px 600px at 0% 0%,rgba(110,40,220,.55),transparent 70%),
- radial-gradient(900px 700px at 100% 100%,rgba(20,90,255,.55),transparent 70%),
- radial-gradient(500px 400px at 85% 10%,rgba(255,60,200,.22),transparent 70%),
- linear-gradient(135deg,#12063a 0%,#070426 45%,#04103a 100%)}
-svg.hex{position:absolute;inset:0;width:100%;height:100%}
-.card{position:absolute;inset:0;padding:var(--pad)}
-.kicker{font-size:var(--k);letter-spacing:.22em;text-transform:uppercase;color:#4ff0ff;font-weight:700;text-shadow:0 0 14px rgba(79,240,255,.6)}
-h1{font-size:var(--h1);line-height:1.04;font-weight:900;margin:18px 0 0;letter-spacing:-.02em}
-h1 .m{color:#ff4fd8;text-shadow:0 0 24px rgba(255,79,216,.65)}
-h1 .a{color:#ffb547;text-shadow:0 0 24px rgba(255,181,71,.55)}
-.stats{display:grid;gap:18px}
-.stat{border:1.5px solid rgba(160,120,255,.45);background:rgba(20,10,60,.55);border-radius:18px;padding:16px 20px;box-shadow:0 0 30px rgba(120,60,255,.18) inset}
-.stat b{display:block;font-size:var(--sn);font-weight:900;line-height:1;letter-spacing:-.01em}
-.stat span{display:block;font-size:var(--st);color:#cfc6ff;margin-top:8px;line-height:1.3}
-.c1 b{color:#ff4fd8;text-shadow:0 0 18px rgba(255,79,216,.55)}
-.c2 b{color:#4ff0ff;text-shadow:0 0 18px rgba(79,240,255,.55)}
-.c3 b{color:#ffb547;text-shadow:0 0 18px rgba(255,181,71,.5)}
-.chart{border:1.5px solid rgba(79,240,255,.35);background:rgba(5,10,40,.55);border-radius:20px;padding:14px 16px}
-.chart .t{font-size:var(--st);color:#cfc6ff;margin-bottom:4px}
-.foot{position:absolute;left:var(--pad);right:var(--pad);bottom:calc(var(--pad) * .6);display:flex;justify-content:space-between;font-size:var(--f);color:#a99fe0;gap:20px}
-.foot b{color:#f3f0ff}
-/* landscape */
-.L .grid{display:grid;grid-template-columns:1fr 640px;gap:40px;margin-top:34px}
-/* portrait */
-.P .grid{display:flex;flex-direction:column;gap:22px;margin-top:28px}
+ radial-gradient(60% 55% at 8% 0%,rgba(122,44,255,.62),transparent 70%),
+ radial-gradient(55% 60% at 100% 100%,rgba(24,92,255,.6),transparent 72%),
+ radial-gradient(35% 35% at 84% 16%,rgba(255,60,210,.30),transparent 72%),
+ radial-gradient(40% 30% at 50% 62%,rgba(60,120,255,.20),transparent 75%),
+ linear-gradient(160deg,#16063f 0%,#08042a 45%,#040d36 100%)}
+svg.lat{position:absolute;inset:0;width:100%;height:100%;-webkit-mask-image:radial-gradient(70% 70% at 70% 30%,#000 10%,transparent 80%)}
+.floorwrap{position:absolute;left:-30%;right:-30%;bottom:0;height:var(--floorH);perspective:520px;perspective-origin:50% 0%;overflow:hidden;
+ -webkit-mask-image:linear-gradient(to bottom,transparent 0%,transparent 6%,#000 40%,#000 100%)}
+.floor{position:absolute;left:0;right:0;top:0;height:260%;transform-origin:50% 0%;transform:rotateX(74deg);
+ background:
+  repeating-linear-gradient(90deg,rgba(79,240,255,.42) 0 2px,transparent 2px 70px),
+  repeating-linear-gradient(0deg,rgba(176,110,255,.38) 0 2px,transparent 2px 70px);
+ filter:drop-shadow(0 0 6px rgba(79,240,255,.8))}
+.horizon{position:absolute;left:0;right:0;height:2px;top:var(--horizon);background:linear-gradient(90deg,transparent 0%,transparent 30%,rgba(120,220,255,.9) 48%,#fff 62%,rgba(255,90,220,.9) 80%,transparent 100%);box-shadow:0 0 22px 6px rgba(110,170,255,.55),0 0 80px 20px rgba(160,80,255,.35)}
+.haze{position:absolute;left:0;right:0;top:calc(var(--horizon) - 160px);height:320px;background:radial-gradient(50% 50% at 50% 50%,rgba(120,90,255,.35),transparent 70%)}
+.scan{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.045) 0 1px,transparent 1px 4px);mix-blend-mode:overlay;pointer-events:none}
+.noise{position:absolute;inset:0;width:100%;height:100%;opacity:.10;mix-blend-mode:overlay}
+.fshade{position:absolute;left:0;right:0;bottom:0;height:var(--fsh);background:linear-gradient(to bottom,transparent,rgba(5,3,24,.88) 70%)}
+.vig{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 45%,transparent 55%,rgba(0,0,10,.65) 100%)}
+.dust i{position:absolute;width:3px;height:3px;border-radius:50%;background:#bfe9ff;box-shadow:0 0 8px 2px rgba(120,220,255,.8)}
+/* ---------- type ---------- */
+.kick{position:absolute;left:var(--pad);top:var(--kTop);display:flex;align-items:center;gap:14px;font:700 var(--k)/1 "DejaVu Sans Mono",monospace;letter-spacing:.24em;text-transform:uppercase;color:#7ff6ff;text-shadow:0 0 12px rgba(79,240,255,.9)}
+.kick .pip{width:12px;height:12px;border:2px solid #7ff6ff;transform:rotate(45deg);box-shadow:0 0 10px #4ff0ff}
+.kick .ln{height:2px;width:90px;background:linear-gradient(90deg,#4ff0ff,transparent)}
+h1{position:absolute;left:var(--pad);top:var(--hTop);font-family:"Inter Display","Inter",sans-serif;font-weight:900;font-size:var(--h1);line-height:1.02;letter-spacing:-.025em;color:#fff;
+ text-shadow:-3px 0 rgba(255,40,140,.55),3px 0 rgba(40,230,255,.55),0 0 34px rgba(170,140,255,.55)}
+h1 .m{color:#ff5fe0;text-shadow:-3px 0 rgba(255,30,90,.7),3px 0 rgba(40,230,255,.65),0 0 30px rgba(255,79,216,.85),0 0 70px rgba(255,79,216,.45)}
+h1 .a{color:#ffbd52;text-shadow:-3px 0 rgba(255,40,90,.6),3px 0 rgba(40,230,255,.55),0 0 30px rgba(255,170,60,.85),0 0 70px rgba(255,140,40,.4)}
+/* ---------- glass ---------- */
+.glass{position:absolute;border-radius:14px;
+ background:linear-gradient(155deg,rgba(255,255,255,.14) 0%,rgba(120,100,255,.10) 30%,rgba(14,8,52,.62) 100%);
+ backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);
+ border:1px solid rgba(180,160,255,.38);
+ box-shadow:0 0 0 1px rgba(79,240,255,.08),0 0 28px rgba(110,70,255,.35),inset 0 1px 0 rgba(255,255,255,.28),inset 0 0 40px rgba(120,80,255,.16)}
+.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px);pointer-events:none}
+.glass::after{content:"";position:absolute;left:12%;right:12%;top:-1px;height:2px;background:linear-gradient(90deg,transparent,var(--edge,#4ff0ff),transparent);box-shadow:0 0 12px var(--edge,#4ff0ff);border-radius:2px}
+.br{position:absolute;width:22px;height:22px;border:0 solid var(--edge,#4ff0ff);filter:drop-shadow(0 0 5px var(--edge,#4ff0ff))}
+.br.tl{left:-7px;top:-7px;border-left-width:3px;border-top-width:3px}
+.br.tr{right:-7px;top:-7px;border-right-width:3px;border-top-width:3px}
+.br.bl{left:-7px;bottom:-7px;border-left-width:3px;border-bottom-width:3px}
+.br.bb{right:-7px;bottom:-7px;border-right-width:3px;border-bottom-width:3px}
+.stat{padding:var(--sp)}
+.stat .tag{font:700 var(--tg)/1 "DejaVu Sans Mono",monospace;letter-spacing:.2em;color:rgba(200,190,255,.75);margin-bottom:10px}
+.stat b{display:block;font-family:"Inter Display","Inter",sans-serif;font-size:var(--sn);font-weight:900;line-height:1;letter-spacing:-.015em}
+.stat span{display:block;font-size:var(--st);color:#ddd6ff;margin-top:10px;line-height:1.32}
+.c1{--edge:#ff4fd8}.c2{--edge:#4ff0ff}.c3{--edge:#ffb547}
+.c1 b{color:#ff63e2;text-shadow:-2px 0 rgba(255,30,90,.5),2px 0 rgba(40,230,255,.45),0 0 22px rgba(255,79,216,.8)}
+.c2 b{color:#6ff4ff;text-shadow:-2px 0 rgba(255,40,140,.45),2px 0 rgba(120,255,255,.4),0 0 22px rgba(79,240,255,.85)}
+.c3 b{color:#ffbd52;text-shadow:-2px 0 rgba(255,40,90,.45),2px 0 rgba(40,230,255,.4),0 0 22px rgba(255,181,71,.8)}
+/* ---------- chart projection ---------- */
+.chartwrap{position:absolute;transform-style:preserve-3d}
+.beam{position:absolute;left:0;right:0;bottom:0;height:var(--beamH);clip-path:polygon(43% 100%,57% 100%,100% 0,0 0);
+ background:linear-gradient(to top,rgba(110,240,255,.55),rgba(110,200,255,.18) 35%,rgba(140,110,255,.05) 75%,transparent);filter:blur(2px)}
+.rays{position:absolute;left:0;right:0;bottom:0;height:var(--beamH);clip-path:polygon(43% 100%,57% 100%,100% 0,0 0);
+ background:repeating-linear-gradient(90deg,rgba(180,250,255,.10) 0 2px,transparent 2px 26px);-webkit-mask-image:linear-gradient(to top,#000,transparent 85%)}
+.chart{--edge:#4ff0ff;border-color:rgba(79,240,255,.5);backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:linear-gradient(170deg,rgba(30,70,170,.72),rgba(10,8,48,.82) 55%,rgba(14,40,110,.74));
+ box-shadow:0 0 0 1px rgba(79,240,255,.12),0 0 40px rgba(79,240,255,.30),0 0 90px rgba(90,60,255,.30),inset 0 0 50px rgba(79,240,255,.12)}
+.chart .t{position:absolute;left:22px;top:16px;font-size:var(--ct);font-weight:600;color:#e6f9ff;text-shadow:0 0 10px rgba(79,240,255,.6)}
+.chart svg{position:absolute;left:0;top:0}
+.emit{position:absolute;height:26px;border-radius:50%;background:radial-gradient(50% 50% at 50% 50%,#fff 0%,#9ff8ff 25%,rgba(79,240,255,.5) 55%,transparent 75%);filter:blur(1px)}
+.emitbase{position:absolute;height:14px;border-radius:7px;border:2px solid rgba(79,240,255,.8);background:linear-gradient(90deg,rgba(79,240,255,.15),rgba(255,79,216,.25),rgba(79,240,255,.15));box-shadow:0 0 18px rgba(79,240,255,.8),0 0 40px rgba(255,79,216,.35)}
+/* ---------- emblem ---------- */
+.emb{position:absolute;overflow:visible}
+.emb .bloom{position:absolute;inset:-35%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,79,216,.45),rgba(110,60,255,.28) 50%,transparent 75%)}
+/* ---------- footer ---------- */
+.foot{position:absolute;left:var(--pad);right:var(--pad);bottom:var(--fB);display:flex;justify-content:space-between;align-items:center;gap:20px;font-size:var(--f);color:#b9b0ee}
+.foot b{color:#fff;font-weight:800;text-shadow:0 0 10px rgba(255,79,216,.7)}
+.foot .gl{font:700 calc(var(--f) * .95)/1 "DejaVu Sans Mono",monospace;letter-spacing:.18em;color:#7ff6ff;text-shadow:0 0 10px rgba(79,240,255,.8)}
+.foot .url{color:#cfe9ff}
 </style></head><body>
 <div class="bg"></div>
-<svg class="hex" xmlns="http://www.w3.org/2000/svg"><defs>
-<pattern id="hp" width="56" height="97" patternUnits="userSpaceOnUse"><path d="M28 0 L56 16 L56 48.5 L28 64.5 L0 48.5 L0 16 Z M28 64.5 L28 97" fill="none" stroke="rgba(150,120,255,.10)" stroke-width="1.2"/></pattern>
-<filter id="gl"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
-<rect width="100%" height="100%" fill="url(#hp)"/>
-<g filter="url(#gl)" fill="none" stroke-width="3">
-<path id="hx1" stroke="rgba(255,79,216,.75)"/><path id="hx2" stroke="rgba(79,240,255,.7)"/><path id="hx3" stroke="rgba(255,181,71,.6)"/></g></svg>
-<div class="card" id="root">
-<div class="kicker">GenLayer Pre-Mainnet Staking · seat math</div>
-<h1><span class="m">42,000 GEN</span> makes you eligible.<br><span class="a">Days</span> win the seat.</h1>
-<div class="grid">
-<div class="stats">
-<div class="stat c1"><b>84,000 GEN</b><span>staked on day 30 to match 42,000 staked on day 0 (day-60 snapshot). Points = GEN × days.</span></div>
-<div class="stat c2"><b>21.6M GEN</b><span>average program stake where 42k from day 0 is worth exactly 1 seat (514 seats). Above it, the remainder round decides.</span></div>
-<div class="stat c3"><b>Points ↑, share ↑, seat → 0</b><span>Largest-remainder paradox: one day later, your fraction can lose the leftover seat.</span></div>
+<svg class="lat" xmlns="http://www.w3.org/2000/svg"><defs>
+<pattern id="hp" width="56" height="97" patternUnits="userSpaceOnUse"><path d="M28 0 L56 16 L56 48.5 L28 64.5 L0 48.5 L0 16 Z M28 64.5 L28 97" fill="none" stroke="rgba(170,140,255,.16)" stroke-width="1.2"/></pattern></defs>
+<rect width="100%" height="100%" fill="url(#hp)"/></svg>
+<div class="haze"></div>
+<div class="floorwrap"><div class="floor"></div></div>
+<div class="horizon"></div>
+<div class="dust" id="dust"></div>
+
+<div class="kick"><span class="pip"></span>GenLayer Pre-Mainnet Staking · seat math<span class="ln"></span></div>
+<h1 id="h1"><span class="m">42,000 GEN</span> makes you<span id="sp1"> </span>eligible.<br><span class="a">Days</span> win the seat.</h1>
+
+<div class="emb" id="emb"><div class="bloom"></div><svg id="embsvg" xmlns="http://www.w3.org/2000/svg"></svg></div>
+
+<div class="glass stat c1" id="s1"><div class="tag">◆ TIMING</div><b>84,000 GEN</b><span>staked on day 30 to match 42,000 staked on day 0 (day-60 snapshot). <i style="font-style:normal;white-space:nowrap">Points = GEN × days.</i></span></div>
+<div class="glass stat c2" id="s2"><div class="tag">◆ CROSSOVER</div><b>21.6M GEN</b><span>average program stake where 42k from day 0 is worth exactly 1 seat (514 seats). Above it, the remainder round decides.</span></div>
+<div class="glass stat c3" id="s3"><div class="tag">◆ PARADOX</div><b>Points ↑, share ↑, seat → 0</b><span>Largest-remainder paradox: one day later, your fraction can lose the leftover seat.</span></div>
+
+<div class="chartwrap" id="cw">
+ <div class="beam" id="beam"></div><div class="rays" id="rays"></div>
+ <div class="glass chart" id="chart"><div class="t">GEN needed to match 42,000 staked on day 0, by start day</div><svg id="ch" xmlns="http://www.w3.org/2000/svg"></svg></div>
+ <div class="emitbase" id="eb"></div><div class="emit" id="em"></div>
 </div>
-<div class="chart"><div class="t">GEN needed to match 42,000 staked on day 0, by start day</div><svg id="ch" width="100%"></svg></div>
-</div></div>
-<div class="foot"><span><b>3books</b> · Clarke validator since epoch 0 · scenarios, not advice</span><span>full math + calculator: yoyoblair333-wq.github.io/clarke-network-dashboard/seat-math.html</span></div>
+
+<div class="fshade"></div>
+<div class="foot"><span><span class="gl">GENLAYER</span> &nbsp;·&nbsp; <b>3books</b> · Clarke validator since epoch 0 · scenarios, not advice</span><span class="url">full math + calculator: yoyoblair333-wq.github.io/clarke-network-dashboard/seat-math.html</span></div>
+
+<div class="scan"></div>
+<svg class="noise" xmlns="http://www.w3.org/2000/svg"><filter id="nz"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0"/></filter><rect width="100%" height="100%" filter="url(#nz)"/></svg>
+<div class="vig"></div>
 <script>
 const P=new URLSearchParams(location.search).get('m')||'L';
 const L=P==='L', W=L?1600:1080, H=L?900:1350;
 const r=document.documentElement.style;
-r.setProperty('--w',W+'px');r.setProperty('--h',H+'px');
-const v=L?{pad:'64px',k:'20px',h1:'76px',sn:'46px',st:'21px',f:'17px'}:{pad:'60px',k:'20px',h1:'76px',sn:'48px',st:'20px',f:'16px'};
+const v=L?{w:W+'px',h:H+'px',pad:'64px',k:'17px',kTop:'50px',hTop:'84px',h1:'78px',sn:'42px',st:'17.5px',tg:'12px',sp:'18px 24px',ct:'17px',f:'16px',fB:'26px',floorH:'440px',horizon:'460px',beamH:'320px',fsh:'130px'}
+ :{w:W+'px',h:H+'px',pad:'60px',k:'16px',kTop:'54px',hTop:'86px',h1:'80px',sn:'46px',st:'19.5px',tg:'12px',sp:'18px 22px',ct:'17px',f:'15.5px',fB:'26px',floorH:'560px',horizon:'790px',beamH:'360px',fsh:'150px'};
 for(const k in v)r.setProperty('--'+k,v[k]);
-document.body.className=P;
-if(!L){document.querySelector('.foot').style.flexDirection='column';document.querySelector('.foot').style.gap='4px'}
-function hex(cx,cy,R){let d='';for(let i=0;i<6;i++){const a=Math.PI/3*i+Math.PI/6;d+=(i?'L':'M')+(cx+R*Math.cos(a)).toFixed(1)+' '+(cy+R*Math.sin(a)).toFixed(1)}return d+'Z'}
-if(L){hx1.setAttribute('d',hex(1530,70,120));hx2.setAttribute('d',hex(1450,40,60));hx3.setAttribute('d',hex(-10,470,70))}
-else{hx1.setAttribute('d',hex(1020,80,120));hx2.setAttribute('d',hex(930,40,55));hx3.setAttribute('d',hex(-10,640,60))}
-// chart
-const cw=L?606:956, chh=L?470:400; const svg=document.getElementById('ch'); svg.setAttribute('height',chh); svg.setAttribute('viewBox',`0 0 ${cw} ${chh}`);
-const m={l:62,r:24,t:16,b:40},xM=45,yM=200000;
-const X=d=>m.l+d/xM*(cw-m.l-m.r),Y=g=>chh-m.b-g/yM*(chh-m.t-m.b);
-let s='';
-for(let g=0;g<=yM;g+=50000)s+=`<line x1="${m.l}" x2="${cw-m.r}" y1="${Y(g)}" y2="${Y(g)}" stroke="rgba(160,140,255,.18)"/><text x="${m.l-10}" y="${Y(g)+5}" fill="#a99fe0" font-size="15" text-anchor="end">${g/1000}k</text>`;
-for(let d=0;d<=xM;d+=15)s+=`<text x="${X(d)}" y="${chh-m.b+24}" fill="#a99fe0" font-size="15" text-anchor="middle">day ${d}</text>`;
-const ser=[{T:60,c:'#ff4fd8'},{T:90,c:'#4ff0ff'}];
-for(const q of ser){let p='';for(let d=0;d<=xM;d+=0.25){const g=42000*q.T/(q.T-d);if(g>yM)break;p+=(p?'L':'M')+X(d).toFixed(1)+' '+Y(g).toFixed(1)}
- s+=`<path d="${p}" fill="none" stroke="${q.c}" stroke-width="7" opacity=".25"/><path d="${p}" fill="none" stroke="${q.c}" stroke-width="3"/>`}
-s+=`<text x="${X(40)}" y="${Y(42000*60/20)-12}" fill="#ff4fd8" font-size="17" font-weight="700" text-anchor="end">snapshot day 60</text>`;
-s+=`<text x="${X(45)}" y="${Y(58000)}" fill="#4ff0ff" font-size="17" font-weight="700" text-anchor="end">snapshot day 90</text>`;
-s+=`<circle cx="${X(30)}" cy="${Y(84000)}" r="9" fill="#ffb547" stroke="#05031a" stroke-width="3"/><text x="${X(30)-14}" y="${Y(84000)-14}" fill="#ffb547" font-size="18" font-weight="800" text-anchor="end">day 30 → 84k (2×)</text>`;
-s+=`<circle cx="${X(0)}" cy="${Y(42000)}" r="7" fill="#f3f0ff"/><text x="${X(0)+12}" y="${Y(42000)+26}" fill="#f3f0ff" font-size="16">42k on day 0</text>`;
-svg.innerHTML=s;
+const $=id=>document.getElementById(id);
+const place=(el,x,y,w,h)=>Object.assign(el.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});
+// corner brackets on every glass panel
+document.querySelectorAll('.glass').forEach(g=>['tl','tr','bl','bb'].forEach(c=>{const i=document.createElement('i');i.className='br '+c;g.appendChild(i)}));
+// layout
+let CH; // chart geometry
+if(L){
+ $('h1').querySelector('#sp1').outerHTML='<br>';
+ $('h1').innerHTML='<span class="m">42,000 GEN</span> makes you eligible.<br><span class="a">Days</span> win the seat.';
+ place($('s1'),64,292,660,162);place($('s2'),64,474,660,162);place($('s3'),64,656,660,162);
+ place($('cw'),776,292,760,532);
+ CH={w:760,h:494};
+ $('cw').style.transform='perspective(2200px) rotateY(-7deg)';
+ place($('emb'),1290,48,230,230);
+}else{
+ place($('s1'),60,420,468,206);place($('s2'),552,420,468,206);place($('s3'),60,646,960,138);
+ place($('cw'),60,804,960,440);
+ CH={w:960,h:398};
+ $('cw').style.transform='perspective(2400px) rotateX(6deg)';$('cw').style.transformOrigin='50% 100%';
+ place($('emb'),780,170,240,240);
+ document.querySelector('.foot').style.flexDirection='column';document.querySelector('.foot').style.alignItems='flex-start';document.querySelector('.foot').style.gap='6px';
+}
+place($('chart'),0,0,CH.w,CH.h);
+place($('beam'),0,0,CH.w,null);$('beam').style.top='auto';$('beam').style.bottom=(-(parseInt($('cw').style.height)-CH.h)+6)+'px';$('beam').style.height=v.beamH;
+Object.assign($('rays').style,{top:'auto',bottom:$('beam').style.bottom,height:v.beamH,width:CH.w+'px'});
+$('beam').style.bottom=$('rays').style.bottom=(CH.h-parseInt($('cw').style.height)+ (parseInt($('cw').style.height)-CH.h))+'px';
+// emitter sits below the panel, beam rises from it into the panel
+const gap=parseInt($('cw').style.height)-CH.h; // space under panel
+Object.assign($('beam').style,{bottom:'0px',height:(parseInt(v.beamH))+'px'});
+Object.assign($('rays').style,{bottom:'0px',height:(parseInt(v.beamH))+'px'});
+place($('eb'),CH.w*.40,CH.h+gap*0.48,CH.w*.20,14);
+place($('em'),CH.w*.36,CH.h+gap*0.48-6,CH.w*.28,26);
+// dust
+let ds='';const seed=[.12,.33,.71,.52,.9,.27,.64,.08,.81,.45,.19,.58,.97,.38,.76];
+seed.forEach((a,i)=>{const x=(a*W*1.07+i*53)%W,y=(seed[(i+5)%15]*H*.9+i*31)%H;ds+=`<i style="left:${x.toFixed(0)}px;top:${y.toFixed(0)}px;opacity:${(.25+seed[(i+3)%15]*.5).toFixed(2)};transform:scale(${(.5+seed[(i+7)%15]).toFixed(2)})"></i>`});
+$('dust').innerHTML=ds;
+// ---------- emblem ----------
+(function(){
+ const S=parseInt($('emb').style.width),c=S/2,e=$('embsvg');e.setAttribute('width',S);e.setAttribute('height',S);e.setAttribute('viewBox',`0 0 ${S} ${S}`);e.style.overflow='visible';e.style.position='absolute';
+ const hex=(R,rot=Math.PI/6)=>{let d='';for(let i=0;i<6;i++){const a=Math.PI/3*i+rot;d+=(i?'L':'M')+(c+R*Math.cos(a)).toFixed(1)+' '+(c+R*Math.sin(a)).toFixed(1)}return d+'Z'};
+ const R=S*.46;
+ let t='';for(let i=0;i<72;i++){const a=i*5*Math.PI/180,r1=R*1.02,r2=R*(i%6?1.06:1.12);t+=`<line x1="${c+r1*Math.cos(a)}" y1="${c+r1*Math.sin(a)}" x2="${c+r2*Math.cos(a)}" y2="${c+r2*Math.sin(a)}"/>`}
+ // seat glyph (chair) centred
+ const u=S/230;
+ const chair=`<g transform="translate(${c} ${c+4*u}) scale(${u})" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M-26 -44 L-26 4 M26 -44 L26 4 M-26 -44 Q0 -56 26 -44"/><path d="M-36 4 L36 4 L32 20 L-32 20 Z"/><path d="M-26 20 L-30 46 M26 20 L30 46"/></g>`;
+ e.innerHTML=`<defs>
+  <linearGradient id="eg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff4fd8"/><stop offset=".5" stop-color="#9a6bff"/><stop offset="1" stop-color="#4ff0ff"/></linearGradient>
+  <radialGradient id="ef" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="rgba(255,120,230,.55)"/><stop offset=".55" stop-color="rgba(90,60,255,.35)"/><stop offset="1" stop-color="rgba(20,10,80,.15)"/></radialGradient>
+  <filter id="eglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${5*u}" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="eglow2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${3*u}" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+  <g stroke="rgba(150,230,255,.55)" stroke-width="${1.4*u}">${t}</g>
+  <circle cx="${c}" cy="${c}" r="${R*1.2}" fill="none" stroke="rgba(255,79,216,.45)" stroke-width="${1.5*u}" stroke-dasharray="${4*u} ${10*u}"/>
+  <path d="${hex(R)}" fill="url(#ef)" stroke="url(#eg)" stroke-width="${5*u}" filter="url(#eglow)"/>
+  <path d="${hex(R*.80)}" fill="none" stroke="rgba(127,246,255,.75)" stroke-width="${2*u}" filter="url(#eglow2)"/>
+  <path d="${hex(R*.80)}" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="${1*u}" stroke-dasharray="${18*u} ${8*u}"/>
+  <g filter="url(#eglow)" style="color:#fff">${chair}</g>
+`;
+})();
+// ---------- chart ----------
+(function(){
+ const cw=CH.w,chh=CH.h,svg=$('ch');svg.setAttribute('width',cw);svg.setAttribute('height',chh);svg.setAttribute('viewBox',`0 0 ${cw} ${chh}`);
+ const m={l:70,r:34,t:56,b:46},xM=45,yM=200000;
+ const X=d=>m.l+d/xM*(cw-m.l-m.r),Y=g=>chh-m.b-g/yM*(chh-m.t-m.b);
+ let s=`<defs>
+  <filter id="gl" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="gl2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter>
+  <filter id="tg" x="-10%" y="-40%" width="120%" height="180%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <linearGradient id="a60" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(255,79,216,.42)"/><stop offset="1" stop-color="rgba(255,79,216,0)"/></linearGradient>
+  <linearGradient id="a90" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(79,240,255,.38)"/><stop offset="1" stop-color="rgba(79,240,255,0)"/></linearGradient>
+ </defs>`;
+ s+=`<defs><linearGradient id="cone" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="rgba(140,245,255,.30)"/><stop offset=".55" stop-color="rgba(120,160,255,.08)"/><stop offset="1" stop-color="rgba(120,160,255,0)"/></linearGradient></defs><polygon points="${cw*.44},${chh} ${cw*.56},${chh} ${cw-m.r},${m.t-10} ${m.l},${m.t-10}" fill="url(#cone)"/>`;
+ for(let g=0;g<=yM;g+=25000){const major=g%50000===0;s+=`<line x1="${m.l}" x2="${cw-m.r}" y1="${Y(g)}" y2="${Y(g)}" stroke="${major?'rgba(120,230,255,.28)':'rgba(150,130,255,.12)'}" ${major?'':'stroke-dasharray="3 6"'}/>`;
+  if(major)s+=`<text x="${m.l-12}" y="${Y(g)+5}" fill="#b9e6ff" font-size="15" font-family="DejaVu Sans Mono" text-anchor="end">${g/1000}k</text>`}
+ for(let d=0;d<=xM;d+=5){s+=`<line x1="${X(d)}" x2="${X(d)}" y1="${m.t}" y2="${chh-m.b}" stroke="rgba(150,130,255,${d%15?'.08':'.18'})"/>`}
+ for(let d=0;d<=xM;d+=15)s+=`<text x="${X(d)}" y="${chh-m.b+26}" fill="#b9e6ff" font-size="15" font-family="DejaVu Sans Mono" text-anchor="middle">day ${d}</text>`;
+ const ser=[{T:90,c:'#4ff0ff',a:'a90'},{T:60,c:'#ff4fd8',a:'a60'}];
+ for(const q of ser){let p='',lx=0;for(let d=0;d<=xM;d+=0.25){const g=42000*q.T/(q.T-d);if(g>yM)break;p+=(p?'L':'M')+X(d).toFixed(1)+' '+Y(g).toFixed(1);lx=d}
+  s+=`<path d="${p}L${X(lx).toFixed(1)} ${Y(0)}L${X(0)} ${Y(0)}Z" fill="url(#${q.a})"/>`;
+  s+=`<path d="${p}" fill="none" stroke="${q.c}" stroke-width="12" opacity=".35" filter="url(#gl2)"/><path d="${p}" fill="none" stroke="${q.c}" stroke-width="3.5" filter="url(#gl)"/><path d="${p}" fill="none" stroke="#fff" stroke-width="1.2" opacity=".85"/>`}
+ s+=`<text x="${X(40)}" y="${Y(42000*60/20)-14}" fill="#ff7ae6" font-size="17" font-weight="800" text-anchor="end" filter="url(#tg)">snapshot day 60</text>`;
+ s+=`<text x="${X(45)}" y="${Y(58000)}" fill="#7ff6ff" font-size="17" font-weight="800" text-anchor="end" filter="url(#tg)">snapshot day 90</text>`;
+ // day-30 point: drop line + rings
+ const px=X(30),py=Y(84000);
+ s+=`<line x1="${px}" x2="${px}" y1="${py}" y2="${Y(0)}" stroke="rgba(255,190,90,.6)" stroke-dasharray="4 5"/>`;
+ s+=`<circle cx="${px}" cy="${py}" r="26" fill="rgba(255,181,71,.18)" filter="url(#gl2)"/><circle cx="${px}" cy="${py}" r="18" fill="none" stroke="rgba(255,190,90,.5)" stroke-width="1.5"/><circle cx="${px}" cy="${py}" r="9" fill="#ffbd52" stroke="#fff" stroke-width="2" filter="url(#gl)"/>`;
+ s+=`<text x="${px-24}" y="${py-18}" fill="#ffc666" font-size="19" font-weight="800" text-anchor="end" filter="url(#tg)">day 30 → 84k (2×)</text>`;
+ const ox=X(0),oy=Y(42000);
+ s+=`<circle cx="${ox}" cy="${oy}" r="18" fill="rgba(255,255,255,.18)" filter="url(#gl2)"/><circle cx="${ox}" cy="${oy}" r="7" fill="#fff" filter="url(#gl)"/><text x="${ox+14}" y="${oy+28}" fill="#f4f1ff" font-size="16" font-weight="600">42k on day 0</text>`;
+ svg.innerHTML=s;
+})();
 </script></body></html>
