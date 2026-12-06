@@ -1,0 +1,221 @@
+{
+ "constants": {
+  "seat_gen": 42000,
+  "mainnet_seats": 1543,
+  "community_upper": 514
+ },
+ "timing": [
+  {
+   "snapshot_day": 45,
+   "start_day": 0,
+   "gen_needed": 42000.0,
+   "multiple": 1.0
+  },
+  {
+   "snapshot_day": 45,
+   "start_day": 7,
+   "gen_needed": 49736.84210526316,
+   "multiple": 1.1842105263157894
+  },
+  {
+   "snapshot_day": 45,
+   "start_day": 14,
+   "gen_needed": 60967.74193548387,
+   "multiple": 1.4516129032258065
+  },
+  {
+   "snapshot_day": 45,
+   "start_day": 30,
+   "gen_needed": 126000.0,
+   "multiple": 3.0
+  },
+  {
+   "snapshot_day": 60,
+   "start_day": 0,
+   "gen_needed": 42000.0,
+   "multiple": 1.0
+  },
+  {
+   "snapshot_day": 60,
+   "start_day": 7,
+   "gen_needed": 47547.16981132075,
+   "multiple": 1.1320754716981132
+  },
+  {
+   "snapshot_day": 60,
+   "start_day": 14,
+   "gen_needed": 54782.608695652176,
+   "multiple": 1.3043478260869565
+  },
+  {
+   "snapshot_day": 60,
+   "start_day": 30,
+   "gen_needed": 84000.0,
+   "multiple": 2.0
+  },
+  {
+   "snapshot_day": 90,
+   "start_day": 0,
+   "gen_needed": 42000.0,
+   "multiple": 1.0
+  },
+  {
+   "snapshot_day": 90,
+   "start_day": 7,
+   "gen_needed": 45542.1686746988,
+   "multiple": 1.0843373493975903
+  },
+  {
+   "snapshot_day": 90,
+   "start_day": 14,
+   "gen_needed": 49736.84210526316,
+   "multiple": 1.1842105263157894
+  },
+  {
+   "snapshot_day": 90,
+   "start_day": 30,
+   "gen_needed": 63000.0,
+   "multiple": 1.5
+  }
+ ],
+ "crossover": {
+  "300": 12600000,
+  "400": 16800000,
+  "514": 21588000
+ },
+ "population_paradox": {
+  "seats": 3,
+  "gen": [
+   126000,
+   84000,
+   420000
+  ],
+  "start": [
+   4,
+   0,
+   4
+  ],
+  "day": 5,
+  "pts_day": [
+   126000,
+   420000,
+   420000
+  ],
+  "pts_next": [
+   252000,
+   504000,
+   840000
+  ],
+  "alloc_day": [
+   1,
+   1,
+   1
+  ],
+  "alloc_next": [
+   0,
+   1,
+   2
+  ]
+ },
+ "alabama": {
+  "seats": 3,
+  "seats_next": 4,
+  "gen": [
+   42000,
+   126000,
+   126000
+  ],
+  "start": [
+   0,
+   0,
+   0
+  ],
+  "day": 10,
+  "pts": [
+   420000,
+   1260000,
+   1260000
+  ],
+  "alloc": [
+   1,
+   1,
+   1
+  ],
+  "alloc_next": [
+   0,
+   2,
+   2
+  ]
+ },
+ "cap_example": {
+  "seats": 5,
+  "gen": [
+   84000,
+   126000,
+   84000
+  ],
+  "start": [
+   0,
+   50,
+   40
+  ],
+  "day": 60,
+  "pts": [
+   5040000,
+   1260000,
+   1680000
+  ],
+  "caps": [
+   2,
+   3,
+   2
+  ],
+  "quotas": [
+   3.1578947368421053,
+   0.7894736842105263,
+   1.0526315789473684
+  ],
+  "uncapped": [
+   3,
+   1,
+   1
+  ],
+  "reshare": [
+   2,
+   1,
+   2
+  ],
+  "forfeit": [
+   2,
+   1,
+   1
+  ],
+  "forfeit_unfilled": 1
+ },
+ "tie_example": {
+  "holders": 600,
+  "seats": 514,
+  "quota": 0.8566666666666667,
+  "whole_each": 0,
+  "remainder_seats": 514
+ },
+ "referral": {
+  "referee_gen_for_one_42k_equivalent": 420000
+ },
+ "cutoff_sim": {
+  "seed": 104,
+  "holders": 2000,
+  "seats": 514,
+  "day": 60,
+  "seated": 462,
+  "seats_assigned": 514,
+  "remainder_seats": 428,
+  "cutoff": 0.2864471926503249
+ },
+ "clarke_snapshot": {
+  "source": "docs/clarke-validators-snapshot-2026-12-02.csv (block 799,243)",
+  "registered": 47,
+  "at_or_above_42k": 32,
+  "stake_at_or_above": 1347024
+ }
+}

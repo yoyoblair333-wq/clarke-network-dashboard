@@ -1,0 +1,78 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:var(--w);height:var(--h);overflow:hidden}
+body{font-family:"Inter","Segoe UI",system-ui,sans-serif;color:#f3f0ff;background:#05031a}
+.bg{position:absolute;inset:0;background:
+ radial-gradient(900px 600px at 0% 0%,rgba(110,40,220,.55),transparent 70%),
+ radial-gradient(900px 700px at 100% 100%,rgba(20,90,255,.55),transparent 70%),
+ radial-gradient(500px 400px at 85% 10%,rgba(255,60,200,.22),transparent 70%),
+ linear-gradient(135deg,#12063a 0%,#070426 45%,#04103a 100%)}
+svg.hex{position:absolute;inset:0;width:100%;height:100%}
+.card{position:absolute;inset:0;padding:var(--pad)}
+.kicker{font-size:var(--k);letter-spacing:.22em;text-transform:uppercase;color:#4ff0ff;font-weight:700;text-shadow:0 0 14px rgba(79,240,255,.6)}
+h1{font-size:var(--h1);line-height:1.04;font-weight:900;margin:18px 0 0;letter-spacing:-.02em}
+h1 .m{color:#ff4fd8;text-shadow:0 0 24px rgba(255,79,216,.65)}
+h1 .a{color:#ffb547;text-shadow:0 0 24px rgba(255,181,71,.55)}
+.stats{display:grid;gap:18px}
+.stat{border:1.5px solid rgba(160,120,255,.45);background:rgba(20,10,60,.55);border-radius:18px;padding:16px 20px;box-shadow:0 0 30px rgba(120,60,255,.18) inset}
+.stat b{display:block;font-size:var(--sn);font-weight:900;line-height:1;letter-spacing:-.01em}
+.stat span{display:block;font-size:var(--st);color:#cfc6ff;margin-top:8px;line-height:1.3}
+.c1 b{color:#ff4fd8;text-shadow:0 0 18px rgba(255,79,216,.55)}
+.c2 b{color:#4ff0ff;text-shadow:0 0 18px rgba(79,240,255,.55)}
+.c3 b{color:#ffb547;text-shadow:0 0 18px rgba(255,181,71,.5)}
+.chart{border:1.5px solid rgba(79,240,255,.35);background:rgba(5,10,40,.55);border-radius:20px;padding:14px 16px}
+.chart .t{font-size:var(--st);color:#cfc6ff;margin-bottom:4px}
+.foot{position:absolute;left:var(--pad);right:var(--pad);bottom:calc(var(--pad) * .6);display:flex;justify-content:space-between;font-size:var(--f);color:#a99fe0;gap:20px}
+.foot b{color:#f3f0ff}
+/* landscape */
+.L .grid{display:grid;grid-template-columns:1fr 640px;gap:40px;margin-top:34px}
+/* portrait */
+.P .grid{display:flex;flex-direction:column;gap:22px;margin-top:28px}
+</style></head><body>
+<div class="bg"></div>
+<svg class="hex" xmlns="http://www.w3.org/2000/svg"><defs>
+<pattern id="hp" width="56" height="97" patternUnits="userSpaceOnUse"><path d="M28 0 L56 16 L56 48.5 L28 64.5 L0 48.5 L0 16 Z M28 64.5 L28 97" fill="none" stroke="rgba(150,120,255,.10)" stroke-width="1.2"/></pattern>
+<filter id="gl"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<rect width="100%" height="100%" fill="url(#hp)"/>
+<g filter="url(#gl)" fill="none" stroke-width="3">
+<path id="hx1" stroke="rgba(255,79,216,.75)"/><path id="hx2" stroke="rgba(79,240,255,.7)"/><path id="hx3" stroke="rgba(255,181,71,.6)"/></g></svg>
+<div class="card" id="root">
+<div class="kicker">GenLayer Pre-Mainnet Staking · seat math</div>
+<h1><span class="m">42,000 GEN</span> makes you eligible.<br><span class="a">Days</span> win the seat.</h1>
+<div class="grid">
+<div class="stats">
+<div class="stat c1"><b>84,000 GEN</b><span>staked on day 30 to match 42,000 staked on day 0 (day-60 snapshot). Points = GEN × days.</span></div>
+<div class="stat c2"><b>21.6M GEN</b><span>average program stake where 42k from day 0 is worth exactly 1 seat (514 seats). Above it, the remainder round decides.</span></div>
+<div class="stat c3"><b>Points ↑, share ↑, seat → 0</b><span>Largest-remainder paradox: one day later, your fraction can lose the leftover seat.</span></div>
+</div>
+<div class="chart"><div class="t">GEN needed to match 42,000 staked on day 0, by start day</div><svg id="ch" width="100%"></svg></div>
+</div></div>
+<div class="foot"><span><b>3books</b> · Clarke validator since epoch 0 · scenarios, not advice</span><span>full math + calculator: yoyoblair333-wq.github.io/clarke-network-dashboard/seat-math.html</span></div>
+<script>
+const P=new URLSearchParams(location.search).get('m')||'L';
+const L=P==='L', W=L?1600:1080, H=L?900:1350;
+const r=document.documentElement.style;
+r.setProperty('--w',W+'px');r.setProperty('--h',H+'px');
+const v=L?{pad:'64px',k:'20px',h1:'76px',sn:'46px',st:'21px',f:'17px'}:{pad:'60px',k:'20px',h1:'76px',sn:'48px',st:'20px',f:'16px'};
+for(const k in v)r.setProperty('--'+k,v[k]);
+document.body.className=P;
+if(!L){document.querySelector('.foot').style.flexDirection='column';document.querySelector('.foot').style.gap='4px'}
+function hex(cx,cy,R){let d='';for(let i=0;i<6;i++){const a=Math.PI/3*i+Math.PI/6;d+=(i?'L':'M')+(cx+R*Math.cos(a)).toFixed(1)+' '+(cy+R*Math.sin(a)).toFixed(1)}return d+'Z'}
+if(L){hx1.setAttribute('d',hex(1530,70,120));hx2.setAttribute('d',hex(1450,40,60));hx3.setAttribute('d',hex(-10,470,70))}
+else{hx1.setAttribute('d',hex(1020,80,120));hx2.setAttribute('d',hex(930,40,55));hx3.setAttribute('d',hex(-10,640,60))}
+// chart
+const cw=L?606:956, chh=L?470:400; const svg=document.getElementById('ch'); svg.setAttribute('height',chh); svg.setAttribute('viewBox',`0 0 ${cw} ${chh}`);
+const m={l:62,r:24,t:16,b:40},xM=45,yM=200000;
+const X=d=>m.l+d/xM*(cw-m.l-m.r),Y=g=>chh-m.b-g/yM*(chh-m.t-m.b);
+let s='';
+for(let g=0;g<=yM;g+=50000)s+=`<line x1="${m.l}" x2="${cw-m.r}" y1="${Y(g)}" y2="${Y(g)}" stroke="rgba(160,140,255,.18)"/><text x="${m.l-10}" y="${Y(g)+5}" fill="#a99fe0" font-size="15" text-anchor="end">${g/1000}k</text>`;
+for(let d=0;d<=xM;d+=15)s+=`<text x="${X(d)}" y="${chh-m.b+24}" fill="#a99fe0" font-size="15" text-anchor="middle">day ${d}</text>`;
+const ser=[{T:60,c:'#ff4fd8'},{T:90,c:'#4ff0ff'}];
+for(const q of ser){let p='';for(let d=0;d<=xM;d+=0.25){const g=42000*q.T/(q.T-d);if(g>yM)break;p+=(p?'L':'M')+X(d).toFixed(1)+' '+Y(g).toFixed(1)}
+ s+=`<path d="${p}" fill="none" stroke="${q.c}" stroke-width="7" opacity=".25"/><path d="${p}" fill="none" stroke="${q.c}" stroke-width="3"/>`}
+s+=`<text x="${X(40)}" y="${Y(42000*60/20)-12}" fill="#ff4fd8" font-size="17" font-weight="700" text-anchor="end">snapshot day 60</text>`;
+s+=`<text x="${X(45)}" y="${Y(58000)}" fill="#4ff0ff" font-size="17" font-weight="700" text-anchor="end">snapshot day 90</text>`;
+s+=`<circle cx="${X(30)}" cy="${Y(84000)}" r="9" fill="#ffb547" stroke="#05031a" stroke-width="3"/><text x="${X(30)-14}" y="${Y(84000)-14}" fill="#ffb547" font-size="18" font-weight="800" text-anchor="end">day 30 → 84k (2×)</text>`;
+s+=`<circle cx="${X(0)}" cy="${Y(42000)}" r="7" fill="#f3f0ff"/><text x="${X(0)+12}" y="${Y(42000)+26}" fill="#f3f0ff" font-size="16">42k on day 0</text>`;
+svg.innerHTML=s;
+</script></body></html>

@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seat math for Pre-Mainnet Staking: why 42,000 GEN buys eligibility and days buy the seat</title><meta name="description" content="A validator operator&#x27;s worked analysis of GenLayer&#x27;s Pre-Mainnet Staking seat rule: points as GEN x days, the 42k-per-seat cap, the largest-remainder (Hamilton) method and its paradoxes, referrals, and an interactive seat calculator. Scenarios, not predictions.">
+<link rel="icon" href="foreignriches-capital-512.jpg"><link rel="stylesheet" href="site.css?v=c89164a51e"></head>
+<body><div class="wrap">
+<header class="top"><a class="brand" href="stake.html"><img src="foreignriches-capital-512.jpg" alt="">ForeignRiches Capital</a>
+<nav class="links"><a href="index.html">Network dashboard</a><a href="readiness.html">Mainnet readiness</a><a href="consensus.html">Consensus health</a><a href="appeals.html">Appeals</a> <a href="dissent.html">Dissent</a> <a href="diversity.html">Model diversity</a> <a href="messages.html">Messages</a><a href="penalties.html">Penalties</a><a href="protocol-changes.html">Protocol changes</a><a href="autopsy.html">Tx autopsy</a><a href="contracts.html">Contracts</a><a href="validator.html">Validator profiles</a><a href="status.html">Status</a><a href="weather.html">Network weather</a><a href="guide.html">Validator guide</a><a href="diagrams.html">Diagrams</a><a href="research.html">Research</a><a href="labs-tests-fee-simulator.html">Labs tests</a><a href="blog.html">Blog</a><a href="stake.html">Stake</a></nav></header>
+<style>
+.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px 16px}
+.calc label{display:flex;flex-direction:column;font-size:14px;color:var(--muted);gap:4px}
+.calc input,.calc select{background:#081626;border:1px solid var(--line);border-radius:8px;color:var(--text);padding:7px 9px;font:15px system-ui,sans-serif}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+.kpi{background:#081626;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.kpi b{display:block;font-size:22px;color:var(--text);font-variant-numeric:tabular-nums}
+.kpi span{font-size:13px;color:var(--muted)}
+button.run{background:var(--gold);color:#06111d;border:0;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer;margin-top:12px}
+#chart{width:100%;height:auto;display:block}
+#tip{position:absolute;pointer-events:none;background:#081626;border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:13px;display:none;white-space:nowrap}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}
+.big{font-size:20px;color:var(--gold2);font-weight:700}
+</style>
+<h1>Seat math for Pre-Mainnet Staking</h1>
+<p class="lede">42,000 GEN makes you eligible for a seat. It doesn't buy one. The seat goes to Staking Points, and Staking Points are GEN multiplied by days. Here is the rule worked through with exact arithmetic, the quirks of the method GenLayer chose, and a calculator so you can run your own scenarios.</p>
+<p class="meta">By 3books (ForeignRiches Capital), Clarke validator since epoch 0 · 5 December 2026 · Source: Iván Raskovsky, <a href="https://x.com/GenLayer/status/2125984521577193484">"Testnet Clarke and Pre-Mainnet Staking"</a> · Reproducible: <code>seatmath.py</code> and <code>verify.py</code> in this repo's <a href="https://github.com/yoyoblair333-wq/clarke-network-dashboard/tree/main/research/seat-math">research/seat-math</a></p>
+
+<div class="card warn"><b>Scenarios, not predictions, and not advice.</b> The post does not publish how many seats go into the program after the sub-42k pool, the total points that will exist, or the snapshot date. Every number below that depends on those is labelled as a scenario. Where the post is silent on a rule, I show each reasonable reading side by side.</div>
+
+<div class="card note"><b>Headline findings</b>
+<ol>
+<li><b>Time is a multiplier.</b> Points are GEN × days, so a late start can only be bought back with more GEN. If the snapshot lands on day 60, 42,000 GEN staked on day 0 earns the same points as <b>84,000 GEN staked on day 30</b>. With a day-45 snapshot it's <b>126,000 GEN</b>, three times as much.</li>
+<li><b>There is a tipping point.</b> If everyone stakes for the whole window, 42,000 GEN from day 0 is worth exactly one seat's quota when the program averages <b>seats × 42,000 GEN</b> staked: <b>21,588,000 GEN</b> at 514 seats, 16,800,000 at 400, 12,600,000 at 300. Below that, your points exceed what one 42k seat can hold and GEN is the limit. Above it, 42k earns less than a whole seat and days decide.</li>
+<li><b>Your seat can disappear on a day your points grow.</b> Largest remainder is exact, but it has two known paradoxes, and both can happen under this rule. Worked examples in section 4.</li>
+<li><b>Referral points add share, not eligibility.</b> The bonus is 10% of your referees' points, so matching one extra 42k stake takes 420,000 GEN of referees, and it never raises your 42k-per-seat cap.</li>
+<li><b>Two questions the post leaves open</b>: what happens to points beyond your 42k cap, and how exact ties are broken. Both matter most for people staking exactly 42,000 GEN on the same day.</li>
+</ol></div>
+
+<h2>1. The rule, as published</h2>
+<ul>
+<li>Mainnet has <b>1,543 consensus seats</b>. The active set is picked each 24-hour epoch from all registered validators by stake weight (top 1,543).</li>
+<li>Labs, investors and early contributors run about <b>2/3</b> of seats. About <b>1/3</b> is reserved for early participants, backed by Foundation delegation that lasts about a year. 1,543 / 3 = 514.33, so <b>514 is an upper bound</b> for the program; the seats for stakers under 42k come out of the same third, and that split is not published.</li>
+<li><b>1 Staking Point per GEN per day</b>, same rate for everyone, no minimum. Withdrawal: request, wait 24 h, claim. GEN stops earning at the request; points already earned are kept.</li>
+<li>Eligible for <b>N</b> seats with <b>≥ 42k GEN × N</b> staked (unclaimed community airdrop counts; Asimov/Bradbury validator allocations don't).</li>
+<li><span class="mono">share = seats_in_program × your_points / total_points</span>. Whole seats first; leftover seats go to the largest fractional parts ("nothing is left to chance"). Below 42k: a smaller set of seats by random selection weighted by Staking Points.</li>
+<li>Referral: <b>+10%</b> of referees' points daily, only if the referrer has ≥ 42k GEN staked.</li>
+<li>To activate: run N Clarke nodes concurrently for 30 days. Snapshot around Mainnet launch.</li>
+</ul>
+<p>The allocation is the <b>largest-remainder method</b>, also called <b>Hamilton's method</b>: a classic apportionment rule, and the one in which the Alabama and population paradoxes were first noticed. Everyone gets the whole part of their quota, then the leftover seats go one each to the largest fractional parts. It is simple and exact, and its quirks are well documented.</p>
+
+<h2>2. Time is a multiplier</h2>
+<p>Points are linear in GEN and in days. If you start on day <i>d</i> and the snapshot is day <i>T</i>, your points are <span class="mono">GEN × (T − d)</span>. To match someone who staked <i>g</i> on day 0, you need <span class="mono">g × T / (T − d)</span>. That curve is a hyperbola: it starts flat and then gets steep fast as the snapshot approaches.</p>
+<figure style="position:relative"><svg id="chart" viewBox="0 0 760 340" role="img" aria-label="GEN needed to match 42,000 GEN staked on day 0, by start day, for snapshots on day 60 and day 90"></svg><div id="tip"></div>
+<figcaption>GEN you need, starting on a given day, to earn the same points as 42,000 GEN staked on day 0. Snapshot day is a scenario (the post says only "around Mainnet launch"). Hover for values.</figcaption></figure>
+<table><tr><th>Snapshot</th><th>Start day 0</th><th>Day 7</th><th>Day 14</th><th>Day 30</th></tr>
+<tr><td>Day 45</td><td>42,000</td><td>49,737</td><td>60,968</td><td><b>126,000 (3.0×)</b></td></tr>
+<tr><td>Day 60</td><td>42,000</td><td>47,547</td><td>54,783</td><td><b>84,000 (2.0×)</b></td></tr>
+<tr><td>Day 90</td><td>42,000</td><td>45,542</td><td>49,737</td><td><b>63,000 (1.5×)</b></td></tr></table>
+<p>Every day of delay costs a 42k staker exactly 42,000 points, which is the same as every other day. What changes is how many days are left to make it back.</p>
+
+<h2>3. The 42k cap meets the share formula</h2>
+<p>Two separate gates decide your seats: <b>eligibility</b> (GEN staked, 42k per seat) and <b>share</b> (points). Points are what you compete on. GEN only sets your ceiling.</p>
+<p><b>The tipping point.</b> One seat's worth of points is <span class="mono">total_points / seats</span>. If everyone stays staked for the whole window, total_points = (average program stake) × T, and a 42k day-0 staker's quota is <span class="mono">seats × 42,000 / average_stake</span>. That equals 1 when the average stake is <b>seats × 42,000</b>:</p>
+<table><tr><th>Seats in the program (scenario)</th><th>Program stake where 42k from day 0 = exactly 1 seat</th></tr>
+<tr><td>514 (upper bound)</td><td><b>21,588,000 GEN</b></td></tr><tr><td>400</td><td>16,800,000 GEN</td></tr><tr><td>300</td><td>12,600,000 GEN</td></tr></table>
+<p>Below the tipping point, a 42k staker's points are worth more than one seat but the cap holds them at one: GEN is the binding constraint. Above it, the quota is below 1 and the seat comes down to the remainder round, where your fractional part has to beat other people's.</p>
+<p><b>Points beyond your cap: two readings.</b> The post says you are eligible for N seats and that seats follow share, but not what happens when your share says more than N. Toy example, 5 seats, snapshot day 60:</p>
+<table><tr><th>Holder</th><th>GEN, start day</th><th>Points</th><th>Cap</th><th>Quota</th><th>No cap</th><th>Cap, then re-share</th><th>Cap, then forfeit</th></tr>
+<tr><td>A</td><td>84,000 from day 0</td><td>5,040,000</td><td>2</td><td>3.158</td><td>3</td><td>2</td><td>2</td></tr>
+<tr><td>B</td><td>126,000 from day 50</td><td>1,260,000</td><td>3</td><td>0.789</td><td>1</td><td>1</td><td>1</td></tr>
+<tr><td>C</td><td>84,000 from day 40</td><td>1,680,000</td><td>2</td><td>1.053</td><td>1</td><td><b>2</b></td><td>1 (1 seat unfilled)</td></tr></table>
+<p>Under "re-share", A's surplus goes back into the pool and C picks up a second seat. Under "forfeit", the seat is simply not filled by this rule. Same points, different outcome for C. The calculator below lets you pick either reading.</p>
+
+<h2>4. Hamilton's quirks that apply here</h2>
+<p><b>Population paradox: your points and your share both rise, and you lose a seat.</b> Three holders, 3 seats:</p>
+<table><tr><th>Holder</th><th>GEN, start day</th><th>Points, day 5</th><th>Seats, day 5</th><th>Points, day 6</th><th>Seats, day 6</th></tr>
+<tr><td>A</td><td>126,000 from day 4</td><td>126,000 (13.0%)</td><td>1</td><td>252,000 (15.8%)</td><td><b>0</b></td></tr>
+<tr><td>B</td><td>84,000 from day 0</td><td>420,000</td><td>1</td><td>504,000</td><td>1</td></tr>
+<tr><td>C</td><td>420,000 from day 4</td><td>420,000</td><td>1</td><td>840,000</td><td>2</td></tr></table>
+<p>On day 5, A's quota is 0.391 and wins the one leftover seat (B and C are at 1.304). On day 6, A's quota rises to 0.474, but B's falls to 0.947 and C's rises to 1.579. Two leftover seats now exist and both fractional parts beat A's. Nobody's caps bind. The order of fractional parts is not monotone in your own points, so a snapshot one day earlier or later can flip a seat even when your position improved.</p>
+<p><b>Alabama paradox: the program gets one more seat and you lose yours.</b> Holders with 42,000, 126,000 and 126,000 GEN, all from day 0 (points ratio 1 : 3 : 3). With 3 seats, quotas are 0.429, 1.286, 1.286 and the small holder wins the leftover seat: <b>1, 1, 1</b>. With 4 seats, quotas are 0.571, 1.714, 1.714 and both leftover seats go to the 0.714s: <b>0, 2, 2</b>. This only matters if the program's seat count can move (for example when the sub-42k pool is sized), but it means "more seats" is not automatically good for every holder.</p>
+<p><b>Exact ties.</b> Points come in whole GEN-days, and 42,000 is a round number many people will stake on day one. If 600 people each stake exactly 42,000 GEN on the same day and the program has 514 seats, every quota is 0.857, every whole part is 0, and all 514 seats are leftover seats decided among 600 identical fractional parts. The published rule doesn't say how that tie breaks. (The calculator breaks ties by larger points, then by order, and says when a tie sits at the cutoff.)</p>
+<p><b>Where the cutoff lands.</b> Across all holders, the fractional parts add up to exactly the number of leftover seats. In one synthetic field (2,000 holders with stakes of 1 to 10 × 42k and random start days, 514 seats, day-60 snapshot, seed 104), <b>428 of the 514 seats</b> were leftover seats, won by fractional parts of <b>0.286 or more</b>, and 462 holders were seated. A different field gives a different cutoff; the point is that it is set by everyone else's fractions, not by a fixed 0.5.</p>
+
+<h2>5. Referrals</h2>
+<p>A referrer with ≥ 42k staked earns 10% of referees' points each day. If referees stake alongside you for the same days, every 420,000 GEN of referees adds the points of one more 42,000 GEN stake. Two limits: the bonus does not count toward the 42k-per-seat eligibility (that is GEN staked, not points), so it can only help up to your cap; and if the bonus counts in total_points, it also dilutes everyone else. The post does not say which.</p>
+
+<h2>6. Seat calculator</h2>
+<div class="card">
+<div class="calc">
+<label>Your GEN staked<input id="g" type="number" value="42000" min="0" step="1000"></label>
+<label>Start day<input id="d" type="number" value="0" min="0" step="1"></label>
+<label>Snapshot day (scenario)<input id="T" type="number" value="60" min="1" step="1"></label>
+<label>Average GEN staked in the program (scenario)<input id="G" type="number" value="15000000" min="1" step="100000"></label>
+<label>Seats in the program (≤ 514)<input id="S" type="number" value="514" min="1" max="1543" step="1"></label>
+<label>Your referees' GEN, same days<input id="r" type="number" value="0" min="0" step="1000"></label>
+<label>Points beyond your cap<select id="mode"><option value="1">Cap, then re-share</option><option value="0">Cap, then forfeit</option></select></label>
+</div>
+<div class="kpis" id="out"></div>
+<button class="run" id="sim">Run exact Hamilton against a simulated field</button>
+<div id="simout" class="meta" style="margin-top:10px"></div>
+<p class="meta">Total program points = average stake × snapshot day (your points included). Referral bonus applies only at ≥ 42,000 GEN. The simulated field fills the rest of the total with holders staking 1, 2, 3, 5 or 10 × 42k (60/20/10/6/4%) from random start days, seed 104, then runs the full largest-remainder allocation over everyone with exact integer arithmetic (<code>seat-math-core.js</code>, cross-checked against the Python version).</p>
+</div>
+
+<h2>7. Context from Clarke today</h2>
+<p>From this site's <a href="research.html">validator set snapshot</a> (block 799,243, 2 December 2026): 47 validators registered on Clarke, <b>32 at or above 42,000 GEN</b>, holding 1,347,024 testnet GEN. That is testnet stake, not program stake, so it says nothing about total points. It does say that the operators running Clarke today are, almost to a person, sitting at exactly the minimum, which is the pattern that makes ties and remainder-round outcomes matter.</p>
+
+<h2>8. Method and limits</h2>
+<ul>
+<li>All allocations use exact integer arithmetic (points are whole GEN-days; referral bonuses are carried in tenths). No floating point decides a seat.</li>
+<li><code>seatmath.py</code> computes every table above. <code>verify.py</code> recomputes each number with an independent implementation (Python <code>fractions</code>), checks the numbers printed on this page, and runs this page's JavaScript allocator against the Python one on 400 random cases.</li>
+<li>Not modelled: withdrawals mid-window (points are kept, earning stops), the sub-42k random selection, the 30-day node activation requirement, and how Foundation delegation is sized. The toy examples are small on purpose; the same mechanics apply at 514 seats.</li>
+</ul>
+
+<script src="seat-math-core.js"></script>
+<script>
+(function(){
+const $=id=>document.getElementById(id), f=n=>Math.round(n).toLocaleString('en-US');
+// chart
+const svg=$('chart'),W=760,H=340,m={l:70,r:120,t:20,b:44},xMax=45,yMax=200000;
+const x=v=>m.l+v/xMax*(W-m.l-m.r), y=v=>H-m.b-v/yMax*(H-m.t-m.b);
+let s='';
+for(let v=0;v<=yMax;v+=50000){s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="#1c3550"/><text x="${m.l-8}" y="${y(v)+4}" fill="#97a6ba" font-size="12" text-anchor="end">${v/1000}k</text>`}
+for(let v=0;v<=xMax;v+=15){s+=`<text x="${x(v)}" y="${H-m.b+18}" fill="#97a6ba" font-size="12" text-anchor="middle">day ${v}</text>`}
+s+=`<text x="${(m.l+W-m.r)/2}" y="${H-6}" fill="#97a6ba" font-size="12" text-anchor="middle">start day</text>`;
+const series=[{T:60,c:'#d9b25c'},{T:90,c:'#3dd6b0'}];
+for(const sr of series){let p='';for(let d=0;d<=xMax;d+=0.5){const v=42000*sr.T/(sr.T-d);if(v>yMax)break;p+=(p?'L':'M')+x(d).toFixed(1)+' '+y(v).toFixed(1)}
+ s+=`<path d="${p}" fill="none" stroke="${sr.c}" stroke-width="2"/>`;
+ const dl=sr.T===60?36:xMax, vl=42000*sr.T/(sr.T-dl);
+ s+=`<text x="${x(dl)+8}" y="${y(vl)+4}" fill="#eef2f7" font-size="13">snapshot day ${sr.T}</text>`}
+s+=`<circle cx="${x(30)}" cy="${y(84000)}" r="5" fill="#d9b25c" stroke="#0d1f33" stroke-width="2"/><text x="${x(30)-8}" y="${y(84000)-10}" fill="#eef2f7" font-size="13" text-anchor="end">day 30: 84,000 GEN (2×)</text>`;
+s+=`<line id="xh" y1="${m.t}" y2="${H-m.b}" stroke="#97a6ba" stroke-dasharray="3 3" visibility="hidden"/><rect x="${m.l}" y="${m.t}" width="${W-m.l-m.r}" height="${H-m.t-m.b}" fill="transparent" id="hit"/>`;
+svg.innerHTML=s;
+const tip=$('tip'),hit=$('hit'),xh=$('xh');
+hit.addEventListener('mousemove',e=>{const r=svg.getBoundingClientRect(),sx=(e.clientX-r.left)*W/r.width;const d=Math.max(0,Math.min(xMax,Math.round((sx-m.l)/(W-m.l-m.r)*xMax)));
+ xh.setAttribute('x1',x(d));xh.setAttribute('x2',x(d));xh.setAttribute('visibility','visible');
+ tip.style.display='block';tip.style.left=(e.clientX-r.left+14)+'px';tip.style.top=(e.clientY-r.top-10)+'px';
+ tip.innerHTML=`start day ${d}<br>snapshot 60: <b>${f(42000*60/(60-d))}</b> GEN<br>snapshot 90: <b>${f(42000*90/(90-d))}</b> GEN`});
+hit.addEventListener('mouseleave',()=>{tip.style.display='none';xh.setAttribute('visibility','hidden')});
+// calculator
+function read(){return{g:Math.max(0,Math.floor(+$('g').value||0)),d:Math.max(0,Math.floor(+$('d').value||0)),T:Math.max(1,Math.floor(+$('T').value||1)),G:Math.max(1,+$('G').value||1),S:Math.max(1,Math.floor(+$('S').value||1)),r:Math.max(0,Math.floor(+$('r').value||0)),re:$('mode').value==='1'}}
+function mine(v){const days=Math.max(0,v.T-v.d);const bonus10=v.g>=SEAT_GEN?v.r*days:0; // tenths of a point
+ const p10=v.g*days*10+bonus10; const P10=Math.max(Math.round(v.G*v.T)*10,p10);return{days,p10,P10}}
+function kpi(b,t){return `<div class="kpi"><b>${b}</b><span>${t}</span></div>`}
+function calc(){const v=read(),{days,p10,P10}=mine(v);const cap=Math.floor(v.g/SEAT_GEN);
+ const quota=v.S*p10/P10, whole=Math.floor(quota), fr=quota-whole, price=P10/10/v.S;
+ const regime=cap===0?'below 42k: not eligible for a program seat (sub-42k pool is a weighted lottery)':(quota>=cap?'capped: your points exceed what your GEN can hold, GEN is the limit':'below your cap: days and points are the limit');
+ $('out').innerHTML=kpi(f(p10/10),'your Staking Points')+kpi((100*p10/P10).toFixed(4)+'%','share of total points')+kpi(quota.toFixed(3),'quota (seats × share)')+kpi(cap,'cap: seats your GEN allows')+kpi(Math.min(whole,cap),'whole seats, guaranteed')+kpi(quota>=cap?'n/a':fr.toFixed(3),quota>=cap?'fractional part (you are at your cap)':'fractional part, competes for leftovers')+kpi(f(price),'points per seat (total / seats)')+kpi(days?f(price/days):'n/a','GEN from your start day for 1 full seat quota')+`<div class="kpi" style="grid-column:1/-1"><span>${regime}</span></div>`;
+ $('simout').textContent='';}
+function rng(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+$('sim').onclick=()=>{const v=read(),{p10,P10}=mine(v);const R=rng(104),mult=[1,2,3,5,10],w=[60,20,10,6,4];
+ const pts=[p10],caps=[Math.floor(v.g/SEAT_GEN)];let tot=p10;
+ while(tot<P10&&pts.length<60000){let u=R()*100,k=0;while(u>=w[k]){u-=w[k];k++}const g=SEAT_GEN*mult[k],sd=Math.floor(R()*v.T);const p=g*(v.T-sd)*10;if(p<=0)continue;pts.push(p);caps.push(g/SEAT_GEN);tot+=p}
+ const res=hamilton(pts,v.S,caps,v.re);const i=res.info;
+ const cut=i.cutoffNum===null?'none':(Number(i.cutoffNum*10000n/i.cutoffDen)/10000).toFixed(4);
+ const seated=res.seats.filter(x=>x>0).length;
+ $('simout').innerHTML=`Field: ${f(pts.length-1)} other holders, ${f(tot/10)} total points. <span class="big">You: ${res.seats[0]} seat${res.seats[0]===1?'':'s'}</span> · leftover seats: ${i.remainderSeats} · lowest fractional part that won one: ${cut}${i.tieAtCutoff?' (exact tie at the cutoff)':''} · holders seated: ${f(seated)}${i.unfilled?' · seats left unfilled by the cap: '+i.unfilled:''}`};
+['g','d','T','G','S','r','mode'].forEach(id=>$(id).addEventListener('input',calc));calc();
+})();
+</script>
+<footer>ForeignRiches Capital · GenLayer Clarke testnet validators · open source: <a href="https://github.com/yoyoblair333-wq/clarke-validator-kit">clarke-validator-kit</a> · <a href="https://github.com/yoyoblair333-wq/clarke-network-dashboard">dashboard source</a></footer>
+</div></body></html>

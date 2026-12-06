@@ -5,6 +5,12 @@ A live, real-time monitoring dashboard for the **GenLayer Clarke testnet** (chai
 **Live:** https://yoyoblair333-wq.github.io/clarke-network-dashboard/
 
 
+## Seat math for Pre-Mainnet Staking (new)
+
+A worked analysis of the Pre-Mainnet Staking seat rule: points as GEN × days, the 42k-per-seat cap against the share formula, the largest-remainder (Hamilton) method with its population and Alabama paradoxes, referrals, and an interactive seat calculator that runs the exact allocation against a simulated field. Scenarios, not predictions. Every number is recomputed by `research/seat-math/verify.py` (independent implementation, page strings, and the page's JavaScript allocator against Python on 400 random cases).
+
+**Live:** https://yoyoblair333-wq.github.io/clarke-network-dashboard/seat-math.html · **Source:** `src/pages/seat-math.html`, `docs/seat-math-core.js`, `research/seat-math/`
+
 ## Clarke Explorer (new)
 
 A full block explorer for chain 4221 that understands GenLayer consensus: blocks, transactions, decoded consensus votes, GenLayer transaction pages with per-validator votes, validators, system-contract registries and live network statistics. It is also deployment-aware: Clarke, Bradbury and a third GenLayer deployment share this chain.
