@@ -1,0 +1,6 @@
+<!doctype html><meta charset=utf-8><title>relay</title><body>loading…<script>
+(async()=>{const b=await (await fetch('genlayer-agent-tutorial.mp4')).arrayBuffer();
+document.body.textContent='sending '+b.byteLength;
+if(window.opener){window.opener.postMessage({glvid:b},'https://x.com',[b]);document.body.textContent='sent';}
+else document.body.textContent='no opener';})();
+</script>
