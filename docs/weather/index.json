@@ -1,7 +1,39 @@
 {
  "v": 1,
- "updated": "2026-12-16",
+ "updated": "2026-12-17",
  "days": [
+  {
+   "date": "2026-12-17",
+   "condition": "sunny",
+   "headline": "Sunny over Bradbury and Clarke",
+   "backfilled": false,
+   "deps": {
+    "clarke": {
+     "condition": "sunny",
+     "finalized": 564,
+     "finalityP50": 1842,
+     "activeValidators": 80,
+     "idleShare": 0.009996,
+     "timeoutRate": 0.009996,
+     "strikes": 0,
+     "bans": 0,
+     "appeals": 3,
+     "partial": false
+    },
+    "bradbury": {
+     "condition": "sunny",
+     "finalized": 716,
+     "finalityP50": 1843,
+     "activeValidators": 48,
+     "idleShare": 0.027922,
+     "timeoutRate": 0.027922,
+     "strikes": 0,
+     "bans": 0,
+     "appeals": 8,
+     "partial": false
+    }
+   }
+  },
   {
    "date": "2026-12-16",
    "condition": "cloudy",
