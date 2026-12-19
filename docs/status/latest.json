@@ -1,9 +1,9 @@
 {
  "v": 1,
  "repo": "yoyoblair333-wq/clarke-network-dashboard",
- "generatedAt": "2026-12-19T20:51:57.000Z",
+ "generatedAt": "2026-12-19T23:42:50.000Z",
  "firstRun": 1796352711,
- "runs": 42,
+ "runs": 43,
  "intervalSec": 900,
  "thresholds": {
   "timeoutMs": 10000,
@@ -97,49 +97,49 @@
   }
  ],
  "last": {
-  "t": 1797713517,
+  "t": 1797723770,
   "r": {
    "chain-rpc": {
     "s": 1,
     "code": 200,
-    "ms": 621,
-    "head": 1150590,
-    "age": 0
+    "ms": 558,
+    "head": 1152515,
+    "age": 13
    },
    "chain-explorer": {
     "s": 1,
     "code": 200,
-    "ms": 266
+    "ms": 277
    },
    "faucet": {
     "s": 1,
     "code": 200,
-    "ms": 260
+    "ms": 417
    },
    "studionet-rpc": {
     "s": 1,
     "code": 200,
-    "ms": 383
+    "ms": 409
    },
    "studio": {
     "s": 1,
     "code": 200,
-    "ms": 309
+    "ms": 260
    },
    "studionet-explorer": {
     "s": 1,
     "code": 200,
-    "ms": 551
+    "ms": 293
    },
    "docs": {
     "s": 1,
     "code": 200,
-    "ms": 829
+    "ms": 676
    },
    "portal": {
     "s": 1,
     "code": 200,
-    "ms": 251
+    "ms": 685
    }
   }
  }
