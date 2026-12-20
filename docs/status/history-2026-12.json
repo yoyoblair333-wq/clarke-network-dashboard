@@ -44,5 +44,6 @@
 {"t":1797723770,"p":{"chain-rpc":[1,200,558,1152515,13],"chain-explorer":[1,200,277],"faucet":[1,200,417],"studionet-rpc":[1,200,409],"studio":[1,200,260],"studionet-explorer":[1,200,293],"docs":[1,200,676],"portal":[1,200,685]}},
 {"t":1797733494,"p":{"chain-rpc":[1,200,621,1154019,4],"chain-explorer":[1,200,217],"faucet":[1,200,441],"studionet-rpc":[1,200,524],"studio":[1,200,175],"studionet-explorer":[1,200,283],"docs":[1,200,327],"portal":[1,200,640]}},
 {"t":1797755650,"p":{"chain-rpc":[1,200,821,1158094,8],"chain-explorer":[1,200,291],"faucet":[1,200,570],"studionet-rpc":[1,200,651],"studio":[1,200,292],"studionet-explorer":[1,200,437],"docs":[1,200,613],"portal":[1,200,598]}},
-{"t":1797778266,"p":{"chain-rpc":[1,200,833,1161809,24],"chain-explorer":[1,200,328],"faucet":[1,200,626],"studionet-rpc":[1,200,661],"studio":[1,200,283],"studionet-explorer":[1,200,348],"docs":[1,200,544],"portal":[1,200,589]}}
+{"t":1797778266,"p":{"chain-rpc":[1,200,833,1161809,24],"chain-explorer":[1,200,328],"faucet":[1,200,626],"studionet-rpc":[1,200,661],"studio":[1,200,283],"studionet-explorer":[1,200,348],"docs":[1,200,544],"portal":[1,200,589]}},
+{"t":1797793300,"p":{"chain-rpc":[1,200,247,1164571,26],"chain-explorer":[1,200,179],"faucet":[1,200,463],"studionet-rpc":[1,200,242],"studio":[1,200,189],"studionet-explorer":[1,200,488],"docs":[1,200,569],"portal":[1,200,145]}}
 ]}
