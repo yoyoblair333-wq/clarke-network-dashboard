@@ -6,7 +6,7 @@ import ABIS from '../stake-abis.json';
 const RPC = 'https://rpc.testnet-chain.genlayer.com';
 const EXPLORER = 'https://scan.testnet-chain.genlayer.com';
 const STAKING = ABIS.staking;
-const DEFAULT_VALIDATORS = ['0x0C1200dEDB4B2663a9ff082EFfC7183BA652d261', '0x74BA5d8A0dc03c48BC2dD102C716816D400ADF7F'];
+const DEFAULT_VALIDATORS = ['0x0C1200dEDB4B2663a9ff082EFfC7183BA652d261', '0x74BA5d8A0dc03c48BC2dD102C716816D400ADF7F', '0x37be9b048d2eB5D45E396d1D559154D8711eA8Ed', '0x919043425497b85BC5940d49b63917Ec053a1B3C'];
 const BRAND = { name: 'ForeignRiches Capital', roman: ['I', 'II', 'III', 'IV', 'V'] };
 const chain = { id: 4221, name: 'GenLayer Clarke Testnet', nativeCurrency: { name: 'GEN', symbol: 'GEN', decimals: 18 }, rpcUrls: { default: { http: [RPC] } }, blockExplorers: { default: { name: 'GenLayer Explorer', url: EXPLORER } } };
 const pub = createPublicClient({ chain, transport: http(RPC, { retryCount: 4, retryDelay: 800 }) });
@@ -50,7 +50,7 @@ async function loadValidators() {
     state.vals.push({
       address: v, owner, identity, self, del, delegators: Number(delegators),
       name: identity?.moniker || `${BRAND.name} | ${BRAND.roman[i] || i + 1}`,
-      status: sel.has(v.toLowerCase()) ? 'Active' : self >= parseEther('42000') ? 'Pending activation (next epoch)' : 'Awaiting self-stake top-up',
+      status: sel.has(v.toLowerCase()) ? 'Active' : self >= parseEther('42000') ? 'Pending activation (next epoch)' : self + (view?.vDeposit ?? 0n) >= parseEther('42000') ? 'Activating (stake pending)' : 'Awaiting self-stake top-up',
     });
   }
   renderValidators();
