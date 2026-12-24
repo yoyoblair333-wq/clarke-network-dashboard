@@ -1,7 +1,39 @@
 {
  "v": 1,
- "updated": "2026-12-22",
+ "updated": "2026-12-23",
  "days": [
+  {
+   "date": "2026-12-23",
+   "condition": "cloudy",
+   "headline": "Cloudy on Clarke, partly cloudy on Bradbury",
+   "backfilled": false,
+   "deps": {
+    "clarke": {
+     "condition": "cloudy",
+     "finalized": 142,
+     "finalityP50": 1852,
+     "activeValidators": 87,
+     "idleShare": 0.037859,
+     "timeoutRate": 0.036364,
+     "strikes": 28,
+     "bans": 7,
+     "appeals": 3,
+     "partial": false
+    },
+    "bradbury": {
+     "condition": "partly",
+     "finalized": 602,
+     "finalityP50": 1835,
+     "activeValidators": 47,
+     "idleShare": 0.042927,
+     "timeoutRate": 0.042927,
+     "strikes": 3,
+     "bans": 1,
+     "appeals": 5,
+     "partial": false
+    }
+   }
+  },
   {
    "date": "2026-12-22",
    "condition": "cloudy",
